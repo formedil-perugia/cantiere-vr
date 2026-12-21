@@ -1,0 +1,490 @@
+{
+ "versione": "2026-12-21",
+ "fonte": "Schede POS Rev. 03 del libro «Ogni gesto conta»",
+ "collegamenti": [
+  {
+   "ID elemento": "TUT1",
+   "Oggetto nella scena (non cambiare)": "ingresso-dpi",
+   "Tempo": "Ingresso",
+   "Tipo": "Gesto da fare",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "All'ingresso: elmetto con sottogola e imbracatura da indossare prima di salire",
+   "Righe schede collegate": "FL-330-4.2, FL-330-4.8",
+   "Riga o prescrizione giusta": "FL-330-4.2",
+   "Distrattore 1 (ID o testo)": "",
+   "Distrattore 2 (ID o testo)": "",
+   "Spiegazione breve": "È la riga della scheda FL-330: il sottogola si allaccia a terra, prima di salire in quota.",
+   "Correzione (prima e dopo)": "",
+   "Suggerimento": ""
+  },
+  {
+   "ID elemento": "A1",
+   "Oggetto nella scena (non cambiare)": "ponteggio-parapetto-incompleto",
+   "Tempo": "1 Giro del cantiere",
+   "Tipo": "Cantiere",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Tratto del secondo impalcato senza corrente intermedio e fermapiede verso il vuoto",
+   "Righe schede collegate": "OP-011-OB.8, OP-011-5.12, OP-011-NF.2, OP-011-R.2",
+   "Riga o prescrizione giusta": "OP-011-OB.8",
+   "Distrattore 1 (ID o testo)": "OP-011-DV.4",
+   "Distrattore 2 (ID o testo)": "OP-011-DV.6",
+   "Spiegazione breve": "Carenza del cantiere: verso il vuoto servono corrente superiore, intermedio e fermapiede. Il tratto si completa prima di lavorarci.",
+   "Correzione (prima e dopo)": "Il ponteggiatore monta corrente intermedio e fermapiede.",
+   "Suggerimento": "Guarda il bordo esterno del secondo impalcato."
+  },
+  {
+   "ID elemento": "A2",
+   "Oggetto nella scena (non cambiare)": "copertura-lucernario-scoperto",
+   "Tempo": "1 Giro del cantiere",
+   "Tipo": "Cantiere",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Lucernario sulla falda senza rete, griglia o parapetto",
+   "Righe schede collegate": "OP-024-OB.3, OP-024-NF.1, OP-024-R.2, FL-330-OB.2, FL-330-NF.1",
+   "Riga o prescrizione giusta": "OP-024-OB.3",
+   "Distrattore 1 (ID o testo)": "OP-024-AV.2",
+   "Distrattore 2 (ID o testo)": "FL-340-OB.3",
+   "Spiegazione breve": "Carenza del cantiere: il lucernario non regge il peso di una persona. Va protetto con rete, griglia o parapetto prima di salire in copertura.",
+   "Correzione (prima e dopo)": "La squadra fissa una griglia sul lucernario.",
+   "Suggerimento": "Dall'ultimo impalcato guarda la falda: c'è un punto dove il tetto non regge?"
+  },
+  {
+   "ID elemento": "A3",
+   "Oggetto nella scena (non cambiare)": "operaio-sottogola-slacciato",
+   "Tempo": "1 Giro del cantiere",
+   "Tipo": "Gesto",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Operaio sul secondo impalcato con il sottogola dell'elmetto slacciato",
+   "Righe schede collegate": "OP-011-4.2",
+   "Riga o prescrizione giusta": "OP-011-4.2",
+   "Distrattore 1 (ID o testo)": "Usare correttamente l'elmetto di protezione.",
+   "Distrattore 2 (ID o testo)": "Non salire sul ponteggio con il sottogola slacciato.",
+   "Spiegazione breve": "Gesto a rischio: l'elmetto c'è, ma senza sottogola in quota può volare via al primo urto.",
+   "Correzione (prima e dopo)": "L'operaio allaccia il sottogola.",
+   "Suggerimento": "Guarda gli elmetti di chi lavora sul ponteggio."
+  },
+  {
+   "ID elemento": "A4",
+   "Oggetto nella scena (non cambiare)": "impalcato-materiale-accatastato",
+   "Tempo": "1 Giro del cantiere",
+   "Tipo": "Gesto",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Pila di laterizi sul terzo impalcato, oltre quello che serve al lavoro in corso",
+   "Righe schede collegate": "OP-011-5.19, OP-011-DV.4, FL-340-OB.2",
+   "Riga o prescrizione giusta": "OP-011-5.19",
+   "Distrattore 1 (ID o testo)": "Mantenere in ordine il ponteggio.",
+   "Distrattore 2 (ID o testo)": "Non accatastare materiale sugli impalcati.",
+   "Spiegazione breve": "Gesto a rischio: il materiale in più ingombra il passaggio e può cadere. Si ripone sul solaio al termine di ogni fase.",
+   "Correzione (prima e dopo)": "Il materiale in più viene riposto sul solaio.",
+   "Suggerimento": "Percorri il terzo impalcato: si passa bene?"
+  },
+  {
+   "ID elemento": "R1",
+   "Oggetto nella scena (non cambiare)": "ponteggio-parapetto-completo",
+   "Tempo": "1 Giro del cantiere",
+   "Tipo": "In regola",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Tratti di ponteggio con corrente superiore, intermedio e fermapiede",
+   "Righe schede collegate": "OP-011-OB.8",
+   "Riga o prescrizione giusta": "",
+   "Distrattore 1 (ID o testo)": "",
+   "Distrattore 2 (ID o testo)": "",
+   "Spiegazione breve": "In regola: verso il vuoto ci sono corrente superiore, intermedio e fermapiede.",
+   "Correzione (prima e dopo)": "",
+   "Suggerimento": ""
+  },
+  {
+   "ID elemento": "R2",
+   "Oggetto nella scena (non cambiare)": "operaio-sottogola-allacciato",
+   "Tempo": "1 Giro del cantiere",
+   "Tipo": "In regola",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Operaio con l'elmetto e il sottogola allacciato",
+   "Righe schede collegate": "OP-011-4.2",
+   "Riga o prescrizione giusta": "",
+   "Distrattore 1 (ID o testo)": "",
+   "Distrattore 2 (ID o testo)": "",
+   "Spiegazione breve": "In regola: elmetto con il sottogola allacciato.",
+   "Correzione (prima e dopo)": "",
+   "Suggerimento": ""
+  },
+  {
+   "ID elemento": "R3",
+   "Oggetto nella scena (non cambiare)": "montacarichi-cancello-chiuso",
+   "Tempo": "1 Giro del cantiere",
+   "Tipo": "In regola",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Montacarichi con il cancello di piano chiuso",
+   "Righe schede collegate": "AT-203-5.7",
+   "Riga o prescrizione giusta": "",
+   "Distrattore 1 (ID o testo)": "",
+   "Distrattore 2 (ID o testo)": "",
+   "Spiegazione breve": "In regola: il cancello di piano è chiuso dopo lo scarico.",
+   "Correzione (prima e dopo)": "",
+   "Suggerimento": ""
+  },
+  {
+   "ID elemento": "AGG1",
+   "Oggetto nella scena (non cambiare)": "accesso-copertura",
+   "Tempo": "Accesso copertura",
+   "Tipo": "Gesto da fare",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "Prima di salire in copertura il corsista aggancia il proprio cordino alla linea vita",
+   "Righe schede collegate": "OP-024-4.4",
+   "Riga o prescrizione giusta": "OP-024-4.4",
+   "Distrattore 1 (ID o testo)": "",
+   "Distrattore 2 (ID o testo)": "",
+   "Spiegazione breve": "Hai fatto il gesto che osserverai nella squadra: il momento giusto è prima di mettere piede sulla copertura.",
+   "Correzione (prima e dopo)": "",
+   "Suggerimento": ""
+  },
+  {
+   "ID elemento": "OSS1",
+   "Oggetto nella scena (non cambiare)": "salite-copertura",
+   "Tempo": "2 Osservazione",
+   "Tipo": "Osservazione",
+   "Livello": "Base",
+   "Attivo": "SÌ",
+   "Cosa si vede": "La squadra sale in copertura dal ponteggio, più volte, in ordine casuale",
+   "Righe schede collegate": "OP-024-4.4",
+   "Riga o prescrizione giusta": "OP-024-4.4",
+   "Distrattore 1 (ID o testo)": "",
+   "Distrattore 2 (ID o testo)": "",
+   "Spiegazione breve": "Una tacca per ogni passaggio: sicura se si aggancia prima di salire, a rischio se no, N/A se non sale.",
+   "Correzione (prima e dopo)": "",
+   "Suggerimento": ""
+  }
+ ],
+ "frasi": [
+  {
+   "Gruppo": "Feedback correttivo",
+   "Testo": "Prima di salire sulla copertura aggancia il cordino alla linea vita: è quel gesto che ti tiene.",
+   "Efficace": "SÌ",
+   "Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+  },
+  {
+   "Gruppo": "Feedback correttivo",
+   "Testo": "Ragazzi, mi raccomando, state attenti lassù.",
+   "Efficace": "NO",
+   "Perché": "È generico: non dice quale gesto fare né quando."
+  },
+  {
+   "Gruppo": "Feedback correttivo",
+   "Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+   "Efficace": "NO",
+   "Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+  },
+  {
+   "Gruppo": "Feedback positivo",
+   "Testo": "Ti ho visto agganciarti prima di salire: è proprio il gesto giusto.",
+   "Efficace": "SÌ",
+   "Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+  },
+  {
+   "Gruppo": "Feedback positivo",
+   "Testo": "Non dico niente: agganciarsi è il suo dovere.",
+   "Efficace": "NO",
+   "Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+  },
+  {
+   "Gruppo": "Feedback positivo",
+   "Testo": "Bravi tutti, oggi va bene.",
+   "Efficace": "NO",
+   "Perché": "È vago: non dice quale gesto ripetere."
+  },
+  {
+   "Gruppo": "Note e azioni correttive",
+   "Testo": "Feedback subito sul gesto, a chi si aggancia e a chi no",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Note e azioni correttive",
+   "Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Note e azioni correttive",
+   "Testo": "Ripasso in squadra del gesto prima di salire",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Note e azioni correttive",
+   "Testo": "Verifica della linea vita e del punto di accesso alla copertura",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Domande per l'aula",
+   "Testo": "Quale anomalia hai trovato per ultima? Che cosa te la nascondeva?",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Domande per l'aula",
+   "Testo": "In quale passaggio hai avuto un dubbio sulla tacca? Perché?",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Domande per l'aula",
+   "Testo": "Da dove hai osservato? La squadra poteva vederti?",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Domande per l'aula",
+   "Testo": "Nel tuo cantiere, in quale punto preciso si vede questo gesto?",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Apertura",
+   "Testo": "È martedì. Sono le sette e quaranta.",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Apertura",
+   "Testo": "Oggi sei il preposto. La squadra rifà la copertura della palazzina.",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Apertura",
+   "Testo": "Il tuo lavoro è vedere i gesti e le carenze prima che diventino incidenti.",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Epilogo",
+   "Testo": "Il preposto osserva, segna la tacca e parla subito, con una frase sola.",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Epilogo",
+   "Testo": "Il giorno dopo lo vede ancora, e glielo dice: «Così si fa.»",
+   "Efficace": "",
+   "Perché": ""
+  },
+  {
+   "Gruppo": "Epilogo",
+   "Testo": "Il terzo giorno nessuno deve dire niente. Il gesto è diventato abitudine.",
+   "Efficace": "",
+   "Perché": ""
+  }
+ ],
+ "righe": {
+  "AT-203-5.7": {
+   "id": "AT-203-5.7",
+   "codice": "AT-203",
+   "titolo": "Montacarichi e ascensori da cantiere a cremagliera",
+   "sezione": "5 Sequenza operativa",
+   "contesto": "C. CORSA · passo 3 · Comandare la salita e sbarcare ai piani.",
+   "testo": "Chiude il cancello di piano dopo lo scarico.",
+   "riferimento": "",
+   "livello": ""
+  },
+  "FL-330-4.2": {
+   "id": "FL-330-4.2",
+   "codice": "FL-330",
+   "titolo": "Rifacimento di copertura",
+   "sezione": "4 DPI",
+   "contesto": "Elmetto di protezione con sottogola",
+   "testo": "Allaccia il sottogola dell'elmetto prima di salire in quota.",
+   "riferimento": "",
+   "livello": ""
+  },
+  "FL-330-4.8": {
+   "id": "FL-330-4.8",
+   "codice": "FL-330",
+   "titolo": "Rifacimento di copertura",
+   "sezione": "4 DPI",
+   "contesto": "Sistema di trattenuta o, se non applicabile, di arresto caduta: imbracatura, cordini, connettori",
+   "testo": "Aggancia il cordino all'ancoraggio prima di lavorare in quota.",
+   "riferimento": "",
+   "livello": ""
+  },
+  "FL-330-NF.1": {
+   "id": "FL-330-NF.1",
+   "codice": "FL-330",
+   "titolo": "Rifacimento di copertura",
+   "sezione": "Non fare mai",
+   "contesto": "",
+   "testo": "Camminare sui lucernari",
+   "riferimento": "",
+   "livello": ""
+  },
+  "FL-330-OB.2": {
+   "id": "FL-330-OB.2",
+   "codice": "FL-330",
+   "titolo": "Rifacimento di copertura",
+   "sezione": "Obbligo",
+   "contesto": "",
+   "testo": "Lucernari e aperture protetti con parapetti o tavoloni fissati; camminamenti su superfici non portanti con tavole ripartitrici.",
+   "riferimento": "Art. 146; art. 148",
+   "livello": ""
+  },
+  "FL-340-OB.2": {
+   "id": "FL-340-OB.2",
+   "codice": "FL-340",
+   "titolo": "Rimozione di manti di copertura",
+   "sezione": "Obbligo",
+   "contesto": "",
+   "testo": "Depositi temporanei sulla copertura vincolati contro caduta e scivolamento; materiali sul ponteggio entro il necessario.",
+   "riferimento": "All. VI p.to 1.7; art. 124",
+   "livello": ""
+  },
+  "FL-340-OB.3": {
+   "id": "FL-340-OB.3",
+   "codice": "FL-340",
+   "titolo": "Rimozione di manti di copertura",
+   "sezione": "Obbligo",
+   "contesto": "",
+   "testo": "Zona di caduta dei materiali delimitata e segnalata; transito impedito nelle aree a rischio; materiale mai gettato dall'alto.",
+   "riferimento": "Artt. 114, 153-154",
+   "livello": ""
+  },
+  "OP-011-4.2": {
+   "id": "OP-011-4.2",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "4 DPI",
+   "contesto": "",
+   "testo": "Allaccia il sottogola dell'elmetto prima di salire sul ponteggio.",
+   "riferimento": "",
+   "livello": ""
+  },
+  "OP-011-5.12": {
+   "id": "OP-011-5.12",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "5 Sequenza operativa",
+   "contesto": "B. MONTAGGIO · passo 9 · Posare impalcati completi e fissati, sottoponte, parapetti con fermapiede su facciata e testate.",
+   "testo": "Completa parapetto e fermapiede verso il vuoto prima di passare al livello successivo.",
+   "riferimento": "",
+   "livello": ""
+  },
+  "OP-011-5.19": {
+   "id": "OP-011-5.19",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "5 Sequenza operativa",
+   "contesto": "C. CONSEGNA E USO · passo 13 · Utilizzare il ponteggio accedendo solo dalle scale interne; tenere gli impalcati sgombri e puliti.",
+   "testo": "Ripone sul solaio il materiale eccedente al termine di ogni fase.",
+   "riferimento": "",
+   "livello": ""
+  },
+  "OP-011-DV.4": {
+   "id": "OP-011-DV.4",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "Divieto",
+   "contesto": "",
+   "testo": "Vietato depositare sugli impalcati materiale oltre quello strettamente necessario alla lavorazione in corso.",
+   "riferimento": "Art. 124",
+   "livello": ""
+  },
+  "OP-011-DV.6": {
+   "id": "OP-011-DV.6",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "Divieto",
+   "contesto": "",
+   "testo": "Vietato montare ponti su cavalletti sugli impalcati del ponteggio.",
+   "riferimento": "Art. 139 c.1",
+   "livello": ""
+  },
+  "OP-011-NF.2": {
+   "id": "OP-011-NF.2",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "Non fare mai",
+   "contesto": "",
+   "testo": "Togliere parapetti, tavole o ancoraggi",
+   "riferimento": "",
+   "livello": ""
+  },
+  "OP-011-OB.8": {
+   "id": "OP-011-OB.8",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "Obbligo",
+   "contesto": "",
+   "testo": "Installare parapetti su tutti i lati verso il vuoto, comprese le testate: corrente superiore, corrente intermedio e fermapiede. Nei ponteggi autorizzati: parapetto ≥ 95 cm e fermapiede ≥ 15 cm dal piano di calpestio.",
+   "riferimento": "Art. 126; art. 138 c.5; All. XVIII 2.1.5",
+   "livello": ""
+  },
+  "OP-011-R.2": {
+   "id": "OP-011-R.2",
+   "codice": "OP-011",
+   "titolo": "Ponteggio metallico fisso",
+   "sezione": "Rischio",
+   "contesto": "Montaggio/smontaggio con parapetti non ancora installati; impalcati incompleti o con fessure; distanza ponteggio–edificio > 20 cm; salita lungo i montanti; rimozione di parapetti",
+   "testo": "Caduta dall'alto di persone",
+   "riferimento": "",
+   "livello": "NOTEVOLE"
+  },
+  "OP-024-4.4": {
+   "id": "OP-024-4.4",
+   "codice": "OP-024",
+   "titolo": "Protezioni di aperture, lucernari e coperture non portanti",
+   "sezione": "4 DPI",
+   "contesto": "Sistema di trattenuta o, se non applicabile, di arresto caduta: imbracatura, cordini, connettori",
+   "testo": "Aggancia il cordino alla linea vita prima di salire sulla copertura.",
+   "riferimento": "",
+   "livello": ""
+  },
+  "OP-024-AV.2": {
+   "id": "OP-024-AV.2",
+   "codice": "OP-024",
+   "titolo": "Protezioni di aperture, lucernari e coperture non portanti",
+   "sezione": "Avvertimento",
+   "contesto": "",
+   "testo": "Un coperchio non fissato si sposta al passaggio di carrelli e materiali.",
+   "riferimento": "Art. 146",
+   "livello": ""
+  },
+  "OP-024-NF.1": {
+   "id": "OP-024-NF.1",
+   "codice": "OP-024",
+   "titolo": "Protezioni di aperture, lucernari e coperture non portanti",
+   "sezione": "Non fare mai",
+   "contesto": "",
+   "testo": "Camminare su lastre e lucernari",
+   "riferimento": "",
+   "livello": ""
+  },
+  "OP-024-OB.3": {
+   "id": "OP-024-OB.3",
+   "codice": "OP-024",
+   "titolo": "Protezioni di aperture, lucernari e coperture non portanti",
+   "sezione": "Obbligo",
+   "contesto": "",
+   "testo": "Lucernari e lastre non portanti protetti con reti o griglie, o attraversati solo su passerelle con parapetti.",
+   "riferimento": "Art. 148",
+   "livello": ""
+  },
+  "OP-024-R.2": {
+   "id": "OP-024-R.2",
+   "codice": "OP-024",
+   "titolo": "Protezioni di aperture, lucernari e coperture non portanti",
+   "sezione": "Rischio",
+   "contesto": "Passaggio su coperture non portanti",
+   "testo": "Sfondamento di lucernari e lastre",
+   "riferimento": "",
+   "livello": "ALTO"
+  }
+ }
+}

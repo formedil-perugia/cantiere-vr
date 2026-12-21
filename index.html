@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cantiere VR · Ogni gesto conta</title>
+  <meta name="description" content="Cantiere virtuale per la formazione sulla sicurezza: trova le anomalie, osserva la squadra, segna le tacche come un preposto. Basato sul libro «Ogni gesto conta» di FORMEDIL Perugia.">
+  <meta name="theme-color" content="#E8711A">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icona-192.png">
+  <link rel="stylesheet" href="css/stile.css">
+  <script src="js/aframe-1.8.0.min.js"></script>
+  <script src="js/base.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/scena.js"></script>
+  <script src="js/operai.js"></script>
+  <script src="js/movimento.js"></script>
+  <script src="js/gioco.js"></script>
+</head>
+<body>
+  <div id="caricamento">Preparo il cantiere…</div>
+
+  <main id="cruscotto">
+    <header>
+      <div class="marchio">FORMEDIL PERUGIA</div>
+      <h1>Cantiere VR <span>Ogni gesto conta</span></h1>
+      <p class="sotto">Cruscotto docente · rifacimento della copertura di una palazzina</p>
+    </header>
+
+    <section class="griglia">
+      <label>Codice sessione<input id="c-sessione" autocomplete="off" placeholder="es. 2026-12-21"></label>
+      <label>Squadra<input id="c-squadra" autocomplete="off" placeholder="es. Squadra 1"></label>
+    </section>
+    <p class="nota">Mai nomi dei lavoratori: il risultato è della squadra.</p>
+
+    <fieldset>
+      <legend>Quando il corsista trova un'anomalia</legend>
+      <label class="scelta"><input type="radio" name="c-modo" value="subito" checked> <b>Spiegazione subito</b><small>gesto o cantiere, riga giusta, spiegazione</small></label>
+      <label class="scelta"><input type="radio" name="c-modo" value="primadopo"> <b>Prima e dopo</b><small>come sopra, poi l'anomalia si corregge davanti agli occhi</small></label>
+      <label class="scelta"><input type="radio" name="c-modo" value="conferma"> <b>Solo conferma</b><small>nessuna risposta durante il giro, spiegazioni alla fine (verifica)</small></label>
+    </fieldset>
+
+    <section class="griglia">
+      <fieldset>
+        <legend>Livello</legend>
+        <label class="scelta"><input type="radio" name="c-liv" value="Base" checked> <b>Base</b><small>4 anomalie evidenti</small></label>
+        <label class="scelta disattivo"><input type="radio" name="c-liv" value="Intermedio" disabled> Intermedio <small>in arrivo</small></label>
+        <label class="scelta disattivo"><input type="radio" name="c-liv" value="Avanzato" disabled> Avanzato <small>in arrivo</small></label>
+      </fieldset>
+      <fieldset>
+        <legend>Corsista</legend>
+        <label class="scelta"><input type="radio" name="c-mano" value="destra" checked> Mano dominante destra</label>
+        <label class="scelta"><input type="radio" name="c-mano" value="sinistra"> Mano dominante sinistra</label>
+        <label class="scelta"><input type="radio" name="c-pos" value="piedi" checked> In piedi</label>
+        <label class="scelta"><input type="radio" name="c-pos" value="seduti"> Seduto</label>
+      </fieldset>
+    </section>
+
+    <details>
+      <summary>Collegamento al Foglio Google e risultati</summary>
+      <label>Indirizzo dell'app web (Apps Script, termina con /exec)<input id="c-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <div class="riga-pulsanti"><button id="b-prova" type="button">Prova il collegamento</button></div>
+      <p id="c-dati" class="stato"></p>
+      <p id="c-attesa" class="stato"></p>
+      <div class="riga-pulsanti">
+        <button id="b-invia" type="button">Invia i risultati in attesa</button>
+        <button id="b-csv" type="button">Scarica i risultati (CSV)</button>
+      </div>
+    </details>
+
+    <label class="scelta piccola"><input type="checkbox" id="c-nuova"> Ricomincia da capo anche se c'è una partita in corso</label>
+
+    <footer>
+      <button id="b-vr" class="grande" type="button">Entra in VR</button>
+      <button id="b-pc" class="grande secondario" type="button">Prova sul computer</button>
+    </footer>
+    <p id="c-nota-vr" class="nota"></p>
+    <p class="piede">Schede POS Rev. 03 del libro «Ogni gesto conta» · <span id="c-versione"></span></p>
+  </main>
+  <button id="b-esci" class="nascosto" type="button">Cruscotto</button>
+
+  <a-scene renderer="antialias: true; colorManagement: true; highRefreshRate: false; foveationLevel: 1"
+           xr-mode-ui="enabled: false" loading-screen="enabled: false" device-orientation-permission-ui="enabled: false"
+           webxr="referenceSpaceType: local-floor" fog="type: linear; color: #dde7ef; near: 45; far: 170"
+           background="color: #cfe0ee" cvr-motore>
+    <a-entity id="rig" position="0 0 15.6">
+      <a-entity id="testa" camera="near: 0.05; far: 400" look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false" position="0 1.6 0"></a-entity>
+      <a-entity id="mano-dom"></a-entity>
+      <a-entity id="mano-non"></a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script src="js/avvio.js"></script>
+</body>
+</html>

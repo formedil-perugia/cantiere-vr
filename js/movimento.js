@@ -1,0 +1,215 @@
+/* Cantiere VR · Ogni gesto conta
+   Movimento: teletrasporto ad arco sullo stesso livello, scale del ponteggio, rotazione a scatti,
+   dissolvenza, cordino del corsista. Su computer: clic sul pavimento e trascinamento del mouse. */
+(function () {
+  'use strict';
+  const CVR = window.CVR;
+  const THREE = window.THREE;
+  const M = (CVR.Mov = {});
+  M.livello = 'terra';
+  M.desktop = false;
+  M.offsetSeduto = 0;
+
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion();
+
+  M.init = function (desktop) {
+    M.desktop = desktop;
+    M.offsetSeduto = CVR.impostazioni.posizione === 'seduti' && !desktop ? 0.45 : 0;
+    const rig = (M.rig = document.getElementById('rig'));
+    const dom = CVR.impostazioni.mano === 'sinistra' ? 'left' : 'right';
+    const non = dom === 'right' ? 'left' : 'right';
+    const md = document.getElementById('mano-dom'), mn = document.getElementById('mano-non');
+    CVR.manoDominante = md; CVR.manoNonDominante = mn;
+    if (!desktop) {
+      md.setAttribute('laser-controls', { hand: dom });
+      md.setAttribute('raycaster', { objects: '.clic, .solido', far: 45, interval: 40, lineColor: '#E8711A', lineOpacity: 0.9 });
+      mn.setAttribute('meta-touch-controls', { hand: non });
+      md.addEventListener('thumbstickmoved', M.levetta);
+      mn.addEventListener('thumbstickmoved', M.levettaGiro);
+      CVR.raggioAttivo = () => md.components.raycaster;
+    } else {
+      const sc = CVR.scena;
+      sc.setAttribute('raycaster', { objects: '.clic, .nav', far: 60, interval: 30, enabled: true });
+      sc.setAttribute('cursor', { rayOrigin: 'mouse', fuse: false });
+      CVR.raggioAttivo = () => sc.components.raycaster;
+      document.querySelectorAll('.nav').forEach((el) => el.addEventListener('click', (e) => {
+        if (!M.desktop || !e.detail.intersection) return;
+        M.teletrasporta(e.detail.intersection.point, el.dataset.livello);
+      }));
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'q' || e.key === 'Q') M.gira(Math.PI / 6);
+        if (e.key === 'e' || e.key === 'E') M.gira(-Math.PI / 6);
+      });
+    }
+    // arco e bersaglio del teletrasporto
+    const N = 40;
+    M.arcoG = new THREE.BufferGeometry(); M.arcoG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    M.arco = new THREE.Line(M.arcoG, new THREE.LineBasicMaterial({ color: 0xE8711A, fog: false }));
+    M.arco.frustumCulled = false; M.arco.visible = false; CVR.scena.object3D.add(M.arco);
+    M.bersaglio = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 28), new THREE.MeshBasicMaterial({ color: 0xE8711A, fog: false, side: THREE.DoubleSide }));
+    M.bersaglio.rotation.x = -Math.PI / 2; M.bersaglio.visible = false; CVR.scena.object3D.add(M.bersaglio);
+    // dissolvenza
+    M.velo = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, side: THREE.BackSide, depthTest: false, fog: false }));
+    M.velo.renderOrder = 999; M.velo.visible = false; CVR.camera.object3D.add(M.velo);
+    // cordino del corsista
+    M.cordino = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 6, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2c200, emissive: 0x403000 }));
+    M.cordino.visible = false; CVR.scena.object3D.add(M.cordino);
+    M.creaSegnali();
+  };
+
+  /* posizione dei piedi del corsista nel mondo */
+  M.piedi = function (out) {
+    out = out || new THREE.Vector3();
+    CVR.camera.object3D.getWorldPosition(out);
+    out.y = M.rig.object3D.position.y - M.offsetSeduto;
+    return out;
+  };
+  M.testa = function (out) { out = out || new THREE.Vector3(); return CVR.camera.object3D.getWorldPosition(out); };
+
+  M.dissolvi = function (fn) {
+    const m = M.velo.material; M.velo.visible = true;
+    let t = 0, fatto = false;
+    CVR.anima((dt) => {
+      t += dt / 180;
+      if (t < 1) { m.opacity = t; return true; }
+      if (!fatto) { fatto = true; fn(); }
+      m.opacity = Math.max(0, 2 - t);
+      if (t >= 2) { M.velo.visible = false; m.opacity = 0; return false; }
+      return true;
+    });
+  };
+
+  /* porta i piedi in "pos", sul livello indicato; facoltativo: guarda verso un punto */
+  M.vai = function (livello, pos, guarda, subito) {
+    const fai = () => {
+      const rig = M.rig.object3D;
+      if (guarda) {
+        CVR.camera.object3D.getWorldQuaternion(q1);
+        const e = new THREE.Euler().setFromQuaternion(q1, 'YXZ');
+        const voluto = Math.atan2(-(guarda.x - pos.x), -(guarda.z - pos.z));
+        rig.rotation.y += voluto - e.y;
+        rig.updateMatrixWorld(true);
+        const lc = CVR.camera.components['look-controls'];
+        if (M.desktop && lc && lc.pitchObject) {
+          const oriz = Math.hypot(guarda.x - pos.x, guarda.z - pos.z);
+          lc.pitchObject.rotation.x = Math.max(-1.2, Math.min(1.2, Math.atan2(guarda.y - (pos.y + 1.6), oriz)));
+        }
+      }
+      CVR.camera.object3D.getWorldPosition(v1);
+      rig.position.x += pos.x - v1.x; rig.position.z += pos.z - v1.z;
+      rig.position.y = pos.y + M.offsetSeduto;
+      rig.updateMatrixWorld(true);
+      const prima = M.livello; M.livello = livello;
+      M.aggiornaSegnali();
+      CVR.Suoni.impostaVento(pos.y);
+      if (CVR.Gioco && prima !== livello) CVR.Gioco.cambioLivello(livello, prima);
+      if (CVR.Gioco && CVR.Gioco.ripiazza) CVR.Gioco.ripiazza();
+    };
+    if (subito) fai(); else M.dissolvi(fai);
+  };
+  M.teletrasporta = function (punto, livello) {
+    if (livello !== M.livello) { CVR.avviso('Per cambiare livello usa le scale.', null, 1800); return; }
+    if (livello === 'tetto' && !CVR.giocatoreAgganciato) return;
+    M.vai(livello, punto.clone());
+  };
+  M.gira = function (ang) {
+    const rig = M.rig.object3D;
+    CVR.camera.object3D.getWorldPosition(v1);
+    const dx = rig.position.x - v1.x, dz = rig.position.z - v1.z;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    rig.position.x = v1.x + dx * c + dz * s; rig.position.z = v1.z - dx * s + dz * c;
+    rig.rotation.y += ang;
+  };
+
+  /* levetta della mano dominante: avanti per mirare, rilascio per saltare; destra/sinistra per girare */
+  let mira = false, giroPronto = true;
+  M.levetta = function (e) {
+    const x = e.detail.x, y = e.detail.y;
+    if (y < -0.6 && Math.abs(x) < 0.7) { mira = true; return; }
+    if (mira && Math.abs(x) < 0.3 && Math.abs(y) < 0.3) {
+      mira = false; M.arco.visible = false; M.bersaglio.visible = false;
+      if (M.valido) M.teletrasporta(M.punto.clone(), M.livello);
+      return;
+    }
+    if (!mira) M.levettaGiro(e);
+  };
+  M.levettaGiro = function (e) {
+    const x = e.detail.x;
+    if (Math.abs(x) < 0.3) { giroPronto = true; return; }
+    if (giroPronto && Math.abs(x) > 0.75) { giroPronto = false; M.gira(x > 0 ? -Math.PI / 6 : Math.PI / 6); }
+  };
+  const rc = new THREE.Raycaster();
+  M.punto = new THREE.Vector3(); M.valido = false;
+  M.tick = function () {
+    // cordino del corsista
+    if (CVR.giocatoreAgganciato && M.livello === 'tetto') {
+      M.testa(v1); v1.y -= 0.75;
+      const lv = CVR.Operaio.prototype.puntoLinea(v1.clone());
+      const len = v1.distanceTo(lv);
+      M.cordino.position.copy(v1).add(lv).multiplyScalar(0.5); M.cordino.scale.set(1, len, 1);
+      M.cordino.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lv.clone().sub(v1).normalize());
+      M.cordino.visible = true;
+    } else M.cordino.visible = false;
+    if (!mira || M.desktop) return;
+    const mano = CVR.manoDominante.object3D;
+    mano.getWorldPosition(v1);
+    mano.getWorldQuaternion(q1);
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(q1);
+    const vel = dir.multiplyScalar(7.5), g = -9.8;
+    const pos = M.arcoG.attributes.position;
+    let prec = v1.clone(), colpito = null, nPunti = pos.count;
+    const oggetti = CVR.S.nav.concat(CVR.S.ostacoli);
+    for (let i = 0; i < pos.count; i++) {
+      const t = i * 0.05;
+      const p = new THREE.Vector3(v1.x + vel.x * t, v1.y + vel.y * t + 0.5 * g * t * t, v1.z + vel.z * t);
+      if (i > 0 && !colpito) {
+        const seg = p.clone().sub(prec), len = seg.length();
+        rc.set(prec, seg.normalize()); rc.far = len;
+        const hit = rc.intersectObjects(oggetti, false)[0];
+        if (hit) { colpito = hit; nPunti = i + 1; p.copy(hit.point); }
+      }
+      if (colpito && i >= nPunti) p.copy(colpito.point);
+      pos.setXYZ(i, p.x, p.y, p.z); prec = p;
+    }
+    pos.needsUpdate = true; M.arcoG.computeBoundingSphere();
+    M.arco.visible = true;
+    const lv = colpito && colpito.object.userData.livello;
+    M.valido = !!(lv && lv === M.livello && (lv !== 'tetto' || CVR.giocatoreAgganciato));
+    M.arco.material.color.set(M.valido ? 0xE8711A : 0x9aa0a6);
+    if (colpito) { M.punto.copy(colpito.point); M.bersaglio.position.copy(colpito.point).add(new THREE.Vector3(0, 0.03, 0)); M.bersaglio.visible = true; M.bersaglio.material.color.set(M.valido ? 0xE8711A : 0x9aa0a6); }
+    else M.bersaglio.visible = false;
+  };
+
+  /* segnali delle scale e dell'accesso alla copertura */
+  M.segnali = [];
+  M.creaSegnali = function () {
+    const S = CVR.S, P = S.P, L = S.livelli;
+    const xS = P.x0 + 0.45, zS = P.zOut + 0.05;
+    const add = (livello, testo, pos, azione, colore) => { const s = new CVR.Segnale({ testo, pos, azione, colore }); s.livelloSegnale = livello; M.segnali.push(s); return s; };
+    add('terra', '▲ Sali sul ponteggio', new THREE.Vector3(P.x0 + 1.0, 1.75, P.zOut + 0.55), () => M.vai('L1', new THREE.Vector3(P.x0 + 1.25, L.L1, 6.0)));
+    ['L1', 'L2', 'L3'].forEach((l, i) => {
+      const prossimo = ['L2', 'L3', 'L4'][i];
+      add(l, '▲ Sali', new THREE.Vector3(xS + 0.6, L[l] + 1.75, zS), () => M.vai(prossimo, new THREE.Vector3(P.x0 + 1.25, L[prossimo], 6.0)));
+    });
+    ['L1', 'L2', 'L3', 'L4'].forEach((l, i) => {
+      const sotto = i === 0 ? 'terra' : ['L1', 'L2', 'L3'][i - 1];
+      const dove = i === 0 ? new THREE.Vector3(P.x0 + 1.0, 0, P.zOut + 1.0) : new THREE.Vector3(P.x0 + 1.25, L[sotto], 6.0);
+      add(l, '▼ Scendi', new THREE.Vector3(xS + 0.6, L[l] + 1.32, zS), () => M.vai(sotto, dove));
+    });
+    // accesso alla copertura
+    M.segnaleAggancio = add('L4', 'Aggancia il tuo cordino alla linea vita', new THREE.Vector3(S.ancora.x + 0.1, S.ancora.y + 0.75, S.ancora.z - 0.1), () => CVR.Gioco.agganciaGiocatore(), '#E8711A');
+    M.segnaleSali = add('L4', '▲ Sali in copertura', new THREE.Vector3(S.ACC.x - 0.6, S.yTetto(3.9) + 0.95, 3.9), () => {
+      if (!CVR.giocatoreAgganciato) { CVR.Suoni.no(); CVR.avviso('Prima di salire: aggancia il cordino alla linea vita.', false, 2600); return; }
+      M.vai('tetto', S.punti.tettoBasso.clone(), new THREE.Vector3(S.ACC.x, S.yTetto(1), 1));
+    });
+    add('tetto', '▼ Torna sul ponteggio', new THREE.Vector3(S.ACC.x + 0.75, S.yTetto(4.9) + 1.5, 4.9), () => {
+      M.vai('L4', S.punti.accesso.clone());
+    });
+    M.aggiornaSegnali();
+  };
+  M.aggiornaSegnali = function () {
+    M.segnali.forEach((s) => s.mostra(s.livelloSegnale === M.livello && !M.nascondiSegnali));
+    if (M.segnaleAggancio) M.segnaleAggancio.mostra(M.livello === 'L4' && !CVR.giocatoreAgganciato && !M.nascondiSegnali && !!CVR.accessoAperto);
+    if (M.segnaleSali) M.segnaleSali.mostra(M.livello === 'L4' && !M.nascondiSegnali && !!CVR.accessoAperto);
+  };
+})();

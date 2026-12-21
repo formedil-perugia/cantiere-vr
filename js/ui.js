@@ -1,0 +1,329 @@
+/* Cantiere VR · Ogni gesto conta
+   Interfaccia nel visore: pannelli disegnati su canvas, pulsanti, cartellina, segnali, avvisi. */
+(function () {
+  'use strict';
+  const CVR = window.CVR;
+  const THREE = window.THREE;
+  const COL = {
+    arancio: '#E8711A', blu: '#1F3864', blu2: '#005BAA', testo: '#1d2024', grigio: '#6b7078',
+    carta: '#ffffff', fondo: '#f4f6f9', verde: '#1e7a3c', rosso: '#b3261e', filetto: '#d5dae1'
+  };
+  CVR.COL = COL;
+  const FONT = 'Montserrat, "Segoe UI", Roboto, Arial, sans-serif';
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function righeTesto(ctx, testo, larg) {
+    const out = [];
+    String(testo).split('\n').forEach((par) => {
+      const parole = par.split(' ');
+      let riga = '';
+      parole.forEach((p) => {
+        const prova = riga ? riga + ' ' + p : p;
+        if (ctx.measureText(prova).width > larg && riga) { out.push(riga); riga = p; } else riga = prova;
+      });
+      out.push(riga);
+    });
+    return out;
+  }
+
+  /* ---------- pannello generico ---------- */
+  class Pannello {
+    constructor(o) {
+      this.w = o.larghezza; this.h = o.altezza;
+      this.W = o.px || 1024; this.H = Math.round(this.W * this.h / this.w);
+      this.canvas = document.createElement('canvas'); this.canvas.width = this.W; this.canvas.height = this.H;
+      this.ctx = this.canvas.getContext('2d');
+      this.tex = new THREE.CanvasTexture(this.canvas);
+      this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
+      this.mat = new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, fog: false, side: THREE.DoubleSide, depthTest: o.sopra ? false : true });
+      this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(this.w, this.h), this.mat);
+      if (o.sopra) this.mesh.renderOrder = 20;
+      this.el = document.createElement('a-entity');
+      this.el.classList.add('clic');
+      this.el.setObject3D('mesh', this.mesh);
+      (o.genitore || CVR.scena).appendChild(this.el);
+      this.zone = []; this.hover = null; this.spec = null; this.ultimoClic = 0;
+      this.el.addEventListener('click', (ev) => this.clic(ev));
+      CVR.pannelli.add(this);
+    }
+    mostra(spec) { this.spec = spec; this.hover = null; this.disegna(); this.el.object3D.visible = true; this.el.classList.add('clic'); }
+    nascondi() { this.el.object3D.visible = false; this.el.classList.remove('clic'); this.spec = null; }
+    get visibile() { return this.el.object3D.visible && !!this.spec; }
+    distruggi() { CVR.pannelli.delete(this); if (this.el.parentNode) this.el.parentNode.removeChild(this.el); this.tex.dispose(); this.mat.dispose(); }
+    zonaDa(uv) {
+      if (!uv) return null;
+      const x = uv.x * this.W, y = (1 - uv.y) * this.H;
+      return this.zone.find((z) => !z.disattivo && x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) || null;
+    }
+    clic(ev) {
+      if (!this.visibile) return;
+      const now = performance.now();
+      if (now - this.ultimoClic < 280) return;
+      const it = ev.detail && ev.detail.intersection;
+      const z = this.zonaDa(it && it.uv);
+      if (!z) return;
+      this.ultimoClic = now;
+      CVR.Suoni.clic();
+      CVR.vibra(CVR.manoDominante, 0.45, 35);
+      if (this.spec && this.spec.azione) this.spec.azione(z.id, z);
+    }
+    aggiornaHover(uv) {
+      const z = this.zonaDa(uv);
+      const id = z ? z.id : null;
+      if (id !== this.hover) { this.hover = id; this.disegna(); if (id) CVR.vibra(CVR.manoDominante, 0.12, 12); }
+    }
+    disegna() {
+      const s = this.spec; if (!s) return;
+      const ctx = this.ctx, W = this.W, H = this.H;
+      let scala = 1;
+      for (let tent = 0; tent < 6; tent++) {
+        const alto = this.layout(s, scala, false);
+        if (alto <= H - 2) break;
+        scala *= 0.92;
+      }
+      ctx.clearRect(0, 0, W, H);
+      this.layout(s, scala, true);
+      this.tex.needsUpdate = true;
+    }
+    /* disegna (o misura) i blocchi; restituisce l'altezza usata */
+    layout(s, scala, disegna) {
+      const ctx = this.ctx, W = this.W, H = this.H;
+      const f = (s.corpo || W * 0.036) * scala;
+      const pad = W * 0.055;
+      const larg = W - pad * 2;
+      if (disegna) {
+        this.zone = [];
+        ctx.save();
+        rr(ctx, 4, 4, W - 8, H - 8, W * 0.03);
+        ctx.fillStyle = s.sfondo || COL.carta; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,56,100,0.25)'; ctx.stroke();
+        ctx.clip();
+        ctx.fillStyle = s.colBarra || COL.arancio; ctx.fillRect(0, 0, W, f * 0.42);
+        ctx.restore();
+      }
+      let y = f * 0.42 + pad * 0.75;
+      for (const b of s.blocchi || []) {
+        if (b.tipo === 'etichetta') {
+          ctx.font = `700 ${f * 0.62}px ${FONT}`;
+          if (disegna) { ctx.fillStyle = b.colore || COL.arancio; ctx.fillText(String(b.t).toUpperCase(), pad, y + f * 0.6); }
+          y += f * 1.05;
+        } else if (b.tipo === 'titolo') {
+          ctx.font = `800 ${f * 1.32}px ${FONT}`;
+          const rr2 = righeTesto(ctx, b.t, larg);
+          rr2.forEach((r, i) => { if (disegna) { ctx.fillStyle = b.colore || COL.blu; ctx.fillText(r, pad, y + f * 1.2 + i * f * 1.5); } });
+          y += rr2.length * f * 1.5 + f * 0.45;
+        } else if (b.tipo === 'testo') {
+          const fs = f * (b.dim || 1);
+          ctx.font = `${b.peso || 500} ${fs}px ${FONT}`;
+          const rr2 = righeTesto(ctx, b.t, larg - (b.rientro || 0));
+          rr2.forEach((r, i) => { if (disegna) { ctx.fillStyle = b.colore || COL.testo; ctx.fillText(r, pad + (b.rientro || 0), y + fs * 1.05 + i * fs * 1.36); } });
+          y += rr2.length * fs * 1.36 + fs * (b.dopo === undefined ? 0.5 : b.dopo);
+        } else if (b.tipo === 'riga') {
+          const fs = f * (b.dim || 1.04);
+          ctx.font = `700 ${fs}px ${FONT}`;
+          const rr2 = righeTesto(ctx, '«' + b.t + '»', larg - f * 1.4);
+          const alto = rr2.length * fs * 1.36 + fs * 0.9 + (b.codice ? f * 1.2 : 0);
+          if (disegna) {
+            rr(ctx, pad, y, larg, alto, f * 0.35); ctx.fillStyle = b.sfondo || '#fdf1e7'; ctx.fill();
+            ctx.fillStyle = b.bordo || COL.arancio; ctx.fillRect(pad, y, f * 0.32, alto);
+            ctx.fillStyle = COL.blu;
+            rr2.forEach((r, i) => ctx.fillText(r, pad + f * 0.9, y + fs * 1.2 + i * fs * 1.36));
+            if (b.codice) { ctx.font = `600 ${f * 0.72}px ${FONT}`; ctx.fillStyle = COL.grigio; ctx.fillText(b.codice, pad + f * 0.9, y + alto - f * 0.5); }
+          }
+          y += alto + f * 0.55;
+        } else if (b.tipo === 'esito') {
+          const ok = b.ok; const fs = f * 0.98;
+          ctx.font = `700 ${fs}px ${FONT}`;
+          const rr2 = righeTesto(ctx, b.t, larg - f * 1.6);
+          const alto = rr2.length * fs * 1.36 + fs * 0.7;
+          if (disegna) {
+            rr(ctx, pad, y, larg, alto, f * 0.35); ctx.fillStyle = ok ? '#e6f4ea' : (ok === false ? '#fce8e6' : COL.fondo); ctx.fill();
+            ctx.fillStyle = ok ? COL.verde : (ok === false ? COL.rosso : COL.blu2);
+            ctx.font = `800 ${fs * 1.1}px ${FONT}`; ctx.fillText(ok ? '✓' : (ok === false ? '✗' : 'i'), pad + f * 0.45, y + fs * 1.22);
+            ctx.font = `700 ${fs}px ${FONT}`;
+            rr2.forEach((r, i) => ctx.fillText(r, pad + f * 1.45, y + fs * 1.18 + i * fs * 1.36));
+          }
+          y += alto + f * 0.5;
+        } else if (b.tipo === 'dati') {
+          const fs = f * (b.dim || 0.92);
+          b.coppie.forEach(([k, v, colore]) => {
+            ctx.font = `600 ${fs}px ${FONT}`;
+            const rr2 = righeTesto(ctx, k, larg * 0.62);
+            if (disegna) {
+              ctx.fillStyle = COL.grigio; rr2.forEach((r, i) => ctx.fillText(r, pad, y + fs * 1.05 + i * fs * 1.3));
+              ctx.font = `800 ${fs * 1.02}px ${FONT}`; ctx.fillStyle = colore || COL.blu;
+              const tw = ctx.measureText(String(v)).width; ctx.fillText(String(v), pad + larg - tw, y + fs * 1.05);
+              ctx.fillStyle = COL.filetto; ctx.fillRect(pad, y + rr2.length * fs * 1.3 + fs * 0.25, larg, 2);
+            }
+            y += rr2.length * fs * 1.3 + fs * 0.55;
+          });
+          y += f * 0.3;
+        } else if (b.tipo === 'tacche') {
+          const fs = f * 0.95;
+          const voci = [['Sicure', b.s, COL.verde], ['A rischio', b.r, COL.rosso], ['N/A', b.na, COL.grigio]];
+          const cw = larg / 3;
+          voci.forEach(([nome, n, c], i) => {
+            const x = pad + i * cw;
+            if (disegna) {
+              ctx.font = `600 ${fs * 0.72}px ${FONT}`; ctx.fillStyle = COL.grigio; ctx.fillText(nome.toUpperCase(), x, y + fs * 0.8);
+              ctx.font = `800 ${fs * 1.25}px ${FONT}`; ctx.fillStyle = c;
+              ctx.fillText(n > 0 ? 'I'.repeat(Math.min(n, 12)).split('').join(' ') : '–', x, y + fs * 2.2);
+            }
+          });
+          y += fs * 2.8;
+        } else if (b.tipo === 'barra') {
+          const alto = f * 0.5;
+          if (disegna) {
+            rr(ctx, pad, y, larg, alto, alto / 2); ctx.fillStyle = COL.fondo; ctx.fill();
+            const v = Math.max(0, Math.min(1, b.valore));
+            if (v > 0) { rr(ctx, pad, y, Math.max(alto, larg * v), alto, alto / 2); ctx.fillStyle = b.colore || COL.arancio; ctx.fill(); }
+          }
+          y += alto + f * 0.6;
+        } else if (b.tipo === 'spazio') {
+          y += f * (b.h || 0.6);
+        } else if (b.tipo === 'bottoni') {
+          const n = b.colonne || 1, gap = f * 0.45;
+          const bw = (larg - gap * (n - 1)) / n;
+          const fs = f * (b.dim || 0.98);
+          ctx.font = `700 ${fs}px ${FONT}`;
+          let righeH = [];
+          const blocchi = b.voci.map((v) => righeTesto(ctx, v.t, bw - f * 1.4));
+          for (let i = 0; i < b.voci.length; i += n) {
+            const gr = blocchi.slice(i, i + n);
+            righeH.push(Math.max(...gr.map((l) => l.length)) * fs * 1.3 + fs * (b.alto || 1.25));
+          }
+          b.voci.forEach((v, i) => {
+            const r = Math.floor(i / n), c = i % n;
+            const x = pad + c * (bw + gap);
+            const yy = y + righeH.slice(0, r).reduce((a, h) => a + h + gap, 0);
+            const h = righeH[r];
+            if (disegna) {
+              const hov = this.hover === v.id && !v.disattivo;
+              const stile = v.stile || 'opzione';
+              let fondo = '#eef2f7', bordo = '#c9d3df', col = COL.blu;
+              if (stile === 'primario') { fondo = COL.arancio; bordo = COL.arancio; col = '#fff'; }
+              if (stile === 'sicura') { fondo = '#e6f4ea'; bordo = COL.verde; col = COL.verde; }
+              if (stile === 'rischio') { fondo = '#fce8e6'; bordo = COL.rosso; col = COL.rosso; }
+              if (stile === 'na') { fondo = '#f1f3f4'; bordo = '#9aa0a6'; col = '#3c4043'; }
+              if (v.sel) { fondo = COL.blu; bordo = COL.blu; col = '#fff'; }
+              if (v.esito === true) { fondo = '#e6f4ea'; bordo = COL.verde; col = COL.verde; }
+              if (v.esito === false) { fondo = '#fce8e6'; bordo = COL.rosso; col = COL.rosso; }
+              if (v.disattivo) { fondo = '#f4f5f7'; bordo = '#e1e4e8'; col = '#a0a4ab'; }
+              rr(ctx, x, yy, bw, h, f * 0.38);
+              ctx.fillStyle = fondo; ctx.fill();
+              ctx.lineWidth = hov ? 8 : 3; ctx.strokeStyle = hov ? COL.arancio : bordo; ctx.stroke();
+              ctx.fillStyle = col; ctx.font = `700 ${fs}px ${FONT}`;
+              const lin = blocchi[i];
+              const y0 = yy + (h - lin.length * fs * 1.3) / 2 + fs * 0.98;
+              lin.forEach((l, k) => {
+                const tw = ctx.measureText(l).width;
+                const xx = v.sinistra ? x + f * 0.7 : x + (bw - tw) / 2;
+                ctx.fillText(l, xx, y0 + k * fs * 1.3);
+              });
+              this.zone.push({ id: v.id, x, y: yy, w: bw, h, disattivo: !!v.disattivo });
+            }
+          });
+          y += righeH.reduce((a, h) => a + h, 0) + gap * (righeH.length - 1) + f * 0.55;
+        }
+      }
+      if (s.piede) {
+        ctx.font = `500 ${f * 0.62}px ${FONT}`;
+        if (disegna) { ctx.fillStyle = COL.grigio; ctx.fillText(s.piede, pad, H - pad * 0.45); }
+        y += f * 1.1;
+      }
+      return y + pad * 0.3;
+    }
+  }
+  CVR.Pannello = Pannello;
+  CVR.pannelli = new Set();
+
+  /* ---------- pannello davanti agli occhi (resta fermo nel mondo) ---------- */
+  CVR.davanti = function (pann, distanza, alzata) {
+    const cam = CVR.camera.object3D;
+    const p = new THREE.Vector3(); cam.getWorldPosition(p);
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));
+    dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(0, 0, -1); dir.normalize();
+    let d = distanza || 1.15;
+    // se davanti c'è un muro o il tetto, il pannello si avvicina (e si rimpicciolisce) per non finirci dentro
+    if (CVR.S && CVR.S.ostacoli) {
+      const rc = new THREE.Raycaster(p.clone(), dir.clone(), 0, d + 0.15);
+      const hit = rc.intersectObjects(CVR.S.ostacoli, false)[0];
+      if (hit) d = Math.max(0.5, hit.distance - 0.12);
+    }
+    pann.el.object3D.scale.setScalar(d / (distanza || 1.15));
+    const pos = p.clone().add(dir.multiplyScalar(d));
+    pos.y = p.y + (alzata || -0.08) * d / (distanza || 1.15);
+    const o = pann.el.object3D;
+    o.position.copy(pos);
+    o.lookAt(p.x, pos.y, p.z);
+  };
+
+  /* ---------- avviso breve ---------- */
+  CVR.avviso = function (testo, ok, ms) {
+    if (!CVR._avviso) CVR._avviso = new Pannello({ larghezza: 0.62, altezza: 0.17, px: 900, sopra: true });
+    const a = CVR._avviso;
+    a.mostra({ corpo: 42, blocchi: [{ tipo: 'esito', ok: ok, t: testo }] });
+    a.el.classList.remove('clic');
+    CVR.davanti(a, 1.0, -0.36);
+    clearTimeout(CVR._avvisoT);
+    CVR._avvisoT = setTimeout(() => a.nascondi(), ms || 2200);
+  };
+
+  /* ---------- segnale cliccabile (scale, aggancio, punti) ---------- */
+  class Segnale {
+    constructor(o) {
+      this.p = new Pannello({ larghezza: o.larghezza || 0.62, altezza: o.altezza || 0.2, px: 620, genitore: o.genitore });
+      this.p.mostra({
+        corpo: 36, colBarra: o.colore || COL.blu2,
+        blocchi: [{ tipo: 'bottoni', voci: [{ id: 'vai', t: o.testo, stile: 'primario' }], alto: 0.9 }],
+        azione: () => o.azione && o.azione()
+      });
+      this.el = this.p.el;
+      this.el.object3D.position.copy(o.pos);
+      this.billboard = o.billboard !== false;
+      CVR.segnali.add(this);
+    }
+    mostra(v) { if (v) { this.p.el.object3D.visible = true; this.p.el.classList.add('clic'); } else { this.p.el.object3D.visible = false; this.p.el.classList.remove('clic'); } }
+    testo(t) { this.p.spec.blocchi[0].voci[0].t = t; this.p.disegna(); }
+  }
+  CVR.Segnale = Segnale;
+  CVR.segnali = new Set();
+  const tmpV = new THREE.Vector3();
+  CVR.aggiornaSegnali = function () {
+    if (!CVR.camera) return;
+    CVR.camera.object3D.getWorldPosition(tmpV);
+    CVR.segnali.forEach((s) => {
+      if (!s.billboard || !s.el.object3D.visible) return;
+      const o = s.el.object3D; o.lookAt(tmpV.x, o.position.y, tmpV.z);
+    });
+    CVR.seguiAvviso();
+  };
+  /* l'avviso breve segue con calma lo sguardo finché resta visibile */
+  const tmpQ = new THREE.Quaternion(), tmpD = new THREE.Vector3(), tmpT = new THREE.Vector3();
+  CVR.seguiAvviso = function () {
+    const a = CVR._avviso;
+    if (!a || !a.visibile) return;
+    const cam = CVR.camera.object3D;
+    cam.getWorldPosition(tmpV);
+    tmpD.set(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(tmpQ));
+    tmpD.y = 0; if (tmpD.lengthSq() < 1e-4) return; tmpD.normalize();
+    const o = a.el.object3D, s = o.scale.x || 1;
+    // con un pannello aperto l'avviso scende sotto il pannello, così non lo copre
+    const alz = CVR.Gioco && CVR.Gioco.pannelloAperto ? 0.62 : 0.36;
+    tmpT.copy(tmpV).addScaledVector(tmpD, 1.0 * s); tmpT.y = tmpV.y - alz * s;
+    if (o.position.distanceTo(tmpT) > 1.5) o.position.copy(tmpT); else o.position.lerp(tmpT, 0.06);
+    o.lookAt(tmpV.x, o.position.y, tmpV.z);
+  };
+  CVR.aggiornaHover = function () {
+    const rc = CVR.raggioAttivo && CVR.raggioAttivo();
+    CVR.pannelli.forEach((p) => {
+      if (!p.visibile) return;
+      let uv = null;
+      if (rc) { const it = rc.getIntersection(p.el); if (it) uv = it.uv; }
+      p.aggiornaHover(uv);
+    });
+  };
+})();
