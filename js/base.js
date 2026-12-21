@@ -17,7 +17,11 @@
   CVR.scriviLocale = function (k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   };
+  /* indirizzo dell'app web del Foglio «VR Ogni gesto conta - collegamenti e risultati»:
+     vale per ogni computer e visore; dal cruscotto se ne può mettere un altro su un singolo dispositivo */
+  CVR.URL_FOGLIO = 'https://script.google.com/macros/s/AKfycbzEE_gMBIo6Xgh0KBEvcD9CE-cjqEhMj3B55Bsuy-jMZQBuLmBPZC3AodruAVhmkDGxjA/exec';
   Object.assign(CVR.impostazioni, CVR.leggiLocale(CHIAVE, {}));
+  if (!String(CVR.impostazioni.scriptUrl || '').trim()) CVR.impostazioni.scriptUrl = CVR.URL_FOGLIO;
   CVR.salvaImpostazioni = function () { CVR.scriviLocale(CHIAVE, CVR.impostazioni); };
 
   /* ---------- dati: copia interna, poi foglio Google se collegato ---------- */
