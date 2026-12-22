@@ -1,5 +1,5 @@
 /* Cantiere VR · Ogni gesto conta
-   I quattro cantieri: che cosa cambia da uno all'altro (riga da osservare, DPI, testi, imprevisti)
+   I cinque cantieri: che cosa cambia da uno all'altro (riga da osservare, DPI, testi, imprevisti)
    e il motore delle anomalie dei cantieri nuovi. Scene, anomalie e percorsi stanno in siti/*.js.
    Gli operai sono personaggi inventati. */
 (function () {
@@ -115,6 +115,33 @@
         { k: 'fornitore', chi: 'Mihai', voce: V('Preposto, è arrivato il camion dell\'asfalto: l\'autista ti aspetta con la bolla.'), dove: P3(2.4, 0, 12.4), cosa: V('Firmi la bolla dell\'asfalto.') },
         { k: 'montacarichi', chi: 'Ardit', voce: V('Preposto, il banco della finitrice non scalda: puoi venire a vedere?'), dove: P3(5.0, 0, 11.2), cosa: V('Guardi la finitrice con Ardit.') },
         { k: 'collega', chi: 'Giorgio', voce: V('Mi tieni la paletta un attimo? Faccio subito.'), dove: P3(9.0, 0, 11.6), cosa: V('Tieni la paletta a Giorgio.') }
+      ]
+    },
+
+    ple: {
+      k: 'ple', nome: 'PLE', titolo: 'Manutenzione della gronda con piattaforma autocarrata',
+      procedura: () => CVR.PLE,
+      riga: 'OP-005-5.9', idTut: 'TUT5', rigaDpi: 'OP-005-4.1', idGate: 'AGG5', livGate: 'terra', livMeta: 'cestello', livB: 'terra', casco: true, cordino: true,
+      x: {
+        metaOk: T_('PLE usata in sei passi'), metaDa: T_('Usa la PLE di destra in sei passi'), metaNo: T_('Non hai completato i sei passi della PLE.'),
+        prevedi: T_('Si aggancerà nel cestello?'), naPrev: T_('Non è salito: previsione non contata.'), dpi2: T_('Imbracatura'),
+        dpiClic: V('Sul tavolo c\'è l\'elmetto, sul supporto l\'imbracatura. Puntali e clicca per indossarli.'),
+        dpiVR: V('Sul tavolo c\'è l\'elmetto, sul supporto l\'imbracatura. Puntali e premi il grilletto per indossarli.'),
+        sottoOk: V('Sottogola allacciato: il gesto si fa a terra, prima di salire nel cestello.'), dpi2Ok: V('Imbracatura indossata, cordino di trattenuta pronto.'),
+        giro: V('Ci sono {n} anomalie sulla PLE della squadra, a sinistra. Quando ne vedi una, puntala e {p}. La PLE di destra la usi tu: segui i segnali arancioni, in sei passi.'),
+        gateLontano: '', gateOk: 'Agganciato al punto del cestello: ora puoi manovrare.', vento: '',
+        oss1: V('Per ogni passaggio segna una tacca: sicura se si aggancia appena chiuso il cancelletto, a rischio se si solleva senza agganciarsi, N/A se nessuno sale.'),
+        oss2: V('Prima di ogni salita prevedi sulla cartellina se si aggancerà.'),
+        puntoA: T_('Da lontano, vicino alla recinzione'), puntoB: T_('Vicino al cestello'),
+        ferma: V('Aspetta, prima aggancia il cordino!'), proprioOra: T_('Proprio ora qualcuno sta per salire nel cestello. Che cosa fai?'),
+        perso: T_('Passaggio {n}: {chi} è salito nel cestello mentre eri via'), persoOk: T_('Si era agganciato.'), persoNo: T_('Non si era agganciato: nessuno l\'ha visto.'),
+        vicino: T_('In {n} passaggi eri a meno di 5 metri dal cestello.'), fbNo: T_('A chi si è sollevato senza agganciarsi dici:'), fbSi: T_('E a chi si è agganciato nel cestello?'),
+        tuttiOk: T_('Nella seconda osservazione tutti si sono agganciati nel cestello: il lavoro poteva continuare.'), alzaClic: '', alzaVR: ''
+      },
+      imprevisti: [
+        { k: 'fornitore', chi: 'Mihai', voce: V('Preposto, è arrivato il furgone con il canale di gronda: ti aspetta al cancello con la bolla.'), dove: P3(0.2, 0, 13.6), cosa: V('Firmi la bolla del canale di gronda al cancello.') },
+        { k: 'montacarichi', chi: 'Ardit', voce: V('Preposto, un condomino vuole passare sotto il cestello: puoi parlarci tu?'), dove: P3(-9.0, 0, 5.4), cosa: V('Accompagni il condomino dall\'altro ingresso, fuori dalle transenne.') },
+        { k: 'collega', chi: 'Giorgio', voce: V('Mi dai una mano con le staffe? Faccio subito.'), dove: P3(9.2, 0, 6.2), cosa: V('Aiuti Giorgio a contare le staffe.') }
       ]
     }
   };

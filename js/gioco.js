@@ -102,7 +102,7 @@
       b.push({ tipo: 'etichetta', t: t('Tempo 1 · Giro del cantiere') }, { tipo: 'titolo', t: t('Anomalie {a} su {b}', { a: trov, b: tot }) });
       b.push({ tipo: 'barra', valore: tot ? trov / tot : 0 });
       G.trovate.forEach((id) => b.push({ tipo: 'testo', t: '✓ ' + nomi[id], peso: 700, colore: CVR.COL.verde, dim: 0.86, dopo: 0.12 }));
-      b.push({ tipo: 'testo', t: G.tetto ? '✓ ' + t(X.metaOk) : '○ ' + t(X.metaDa), peso: 600, colore: G.tetto ? CVR.COL.verde : CVR.COL.grigio, dim: 0.86 });
+      b.push({ tipo: 'testo', t: G.tetto ? '✓ ' + t(X.metaOk) : '○ ' + (C.procedura ? C.procedura().testoMeta() : t(X.metaDa)), peso: 600, colore: G.tetto ? CVR.COL.verde : CVR.COL.grigio, dim: 0.86 });
       if (G.mano) b.push({ tipo: 'esito', ok: null, t: t('In mano: portalo al punto arancione') });
       const voci = [];
       if (G.suggerimentoPronto()) voci.push({ id: 'sugg', t: t('Suggerimento') });
@@ -370,6 +370,7 @@
     G.fase = 'giro'; G.inizioGiro = Date.now(); G.ultimaScoperta = Date.now();
     CVR.accessoAperto = true; CVR.Mov.nascondiSegnali = false; CVR.Mov.aggiornaSegnali();
     CVR.S.attivaZone(true);
+    if (C.procedura) C.procedura().inizio();   // PLE: i sei passi in prima persona
     aggiornaCartellina();
   }
   G.suggerimentoPronto = () => G.fase === 'giro' && Date.now() - G.ultimaScoperta > 60000 && G.trovate.length < G.attive.length;
@@ -627,6 +628,7 @@
 
   /* ---------- aggancio del corsista, livelli, vento, caduta trattenuta ---------- */
   G.agganciaGiocatore = function () {
+    if (C.procedura) return;   // PLE: ci si aggancia nel cestello, al quarto passo
     if (CVR.giocatoreAgganciato || !CVR.accessoAperto || CVR.Mov.livello !== C.livGate) return;
     CVR.Mov.piedi(v1);
     if (v1.distanceTo(CVR.S.ancora) > 4) { avviso(X.gateLontano, null, 1800); return; }
@@ -647,7 +649,7 @@
     }
   }
   G.cambioLivello = function (nuovo, prima) {
-    if (nuovo === C.livMeta && G.fase === 'giro' && !G.tetto) { G.tetto = true; aggiornaCartellina(); verificaFineGiro(); if (opz('caduta') && C.caduta && !G.caduta) setTimeout(proponiCaduta, 1600); }
+    if (!C.procedura && nuovo === C.livMeta && G.fase === 'giro' && !G.tetto) { G.tetto = true; aggiornaCartellina(); verificaFineGiro(); if (opz('caduta') && C.caduta && !G.caduta) setTimeout(proponiCaduta, 1600); }
     if (prima === C.livMeta && nuovo === C.livGate) { CVR.giocatoreAgganciato = false; CVR.Mov.aggiornaSegnali(); }
     else if (X.vento && nuovo === C.livGate && G.fase === 'giro' && !CVR.giocatoreAgganciato && opz('vento')) segnaleQuota();
   };
@@ -728,6 +730,7 @@
     CVR.Anomalie.liberaPerOsservazione();
     CVR.accessoAperto = false; CVR.Mov.nascondiSegnali = true;
     if (CVR.Mov.livello === C.livMeta) { CVR.giocatoreAgganciato = false; CVR.Mov.vai(C.livGate, CVR.S.punti.accesso.clone(), null, true); }
+    if (C.procedura) C.procedura().allaSquadra();
     CVR.Mov.aggiornaSegnali();
     const x = X.oss1, x2 = X.oss2;
     const blocchi = [{ tipo: 'etichetta', t: t('Tempo 2 · Osservazione') }, { tipo: 'titolo', t: t('Osserva la squadra') }];
@@ -1111,6 +1114,7 @@
     coppie.push([t('Elementi in regola segnalati per errore'), String(G.falsi.length), G.falsi.length ? CVR.COL.arancio : CVR.COL.verde]);
     if (opz('previsione')) coppie.push([t('Previsioni giuste'), st.prevFatte ? `${st.prevGiuste} ${t('su')} ${st.prevFatte}` : '–']);
     coppie.push([t('Passaggi segnati giusti'), `${st.giusti} ${t('su')} ${st.totali}`]);
+    if (C.procedura && C.procedura().fermate.fatte) coppie.push([t('Fermarsi o andare avanti: scelte giuste'), `${C.procedura().fermate.giuste} ${t('su')} ${C.procedura().fermate.fatte}`]);
     if (G.aMano.length) coppie.push([t('Corrette con le tue mani'), String(G.aMano.length), CVR.COL.verde]);
     coppie.push([t('Feedback efficaci'), `${(G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0)} ${t('su')} 2`]);
     const blocchi = [{ tipo: 'etichetta', t: t('Il tuo occhio da preposto') }, { tipo: 'dati', dim: 0.8, coppie }];
@@ -1238,7 +1242,7 @@
       'Passaggi segnati giusti': st.giusti, 'Passaggi totali': st.totali,
       'Passaggi osservati da vicino': b.vicini + d.vicini,
       'Feedback correttivo efficace': G.fbCorr ? 'SÌ' : 'NO', 'Feedback positivo efficace': G.fbPos ? 'SÌ' : 'NO',
-      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + ' · cantiere ' + C.k + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
+      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
       'Prima partita': G.primaPartita === null ? '' : (G.primaPartita ? 'SÌ' : 'NO'), 'Giorno': G.giornoNome || '',
       'Domande a memoria giuste': G.memoria ? G.memoria.giuste : '', 'Domande a memoria fatte': G.memoria ? G.memoria.fatte : 0,
       'Risposte sicure': st.risposteSicure, 'Errori sicuri': st.erroriSicuri,
@@ -1351,6 +1355,7 @@
     }
   };
   G.Regia = Regia;
+  Object.assign(G, { apri, chiudi, avviso, testoV, vignetta, verificaFineGiro });   // per la PLE
 
   /* ---------- ciclo per fotogramma ---------- */
   G.tick = function (ora) {
@@ -1369,6 +1374,7 @@
   };
   /* grilletto: sottogola (mano sotto il mento) oppure pezzo da posare (mano vicina al punto arancione) */
   G.grilletto = function () {
+    if (C.procedura && C.procedura().grilletto()) return;
     const mano = new THREE.Vector3(), testa = new THREE.Vector3();
     CVR.manoDominante.object3D.getWorldPosition(mano); CVR.camera.object3D.getWorldPosition(testa);
     if (G.fase === 'dpi' && G.attesaSottogola) { if (mano.distanceTo(testa) < 0.32 && mano.y < testa.y) allacciaSottogola(); return; }

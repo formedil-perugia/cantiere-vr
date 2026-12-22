@@ -52,7 +52,7 @@
     M.velo = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, side: THREE.BackSide, depthTest: false, fog: false }));
     M.velo.renderOrder = 999; M.velo.visible = false; CVR.camera.object3D.add(M.velo);
     // cordino del corsista
-    M.cordino = new CVR.Cordino('guidato');
+    M.cordino = new CVR.Cordino(CVR.Cantiere.procedura ? 'trattenuta' : 'guidato');
     M.creaSegnali();
   };
 
@@ -120,6 +120,7 @@
     });
   };
   M.teletrasporta = function (punto, livello) {
+    if (M.livello === 'cestello') { CVR.avviso(CVR.t('Sei nel cestello: si scende solo con il braccio a riposo.'), null, 2200); return; }
     if (livello !== M.livello) { CVR.avviso(CVR.t('Per cambiare livello usa le scale.'), null, 1800); return; }
     if (livello === CVR.Cantiere.livMeta && !CVR.giocatoreAgganciato) return;
     M.vai(livello, punto.clone());
@@ -159,7 +160,7 @@
       M.testa(v1); CVR.camera.object3D.getWorldQuaternion(q1); v2.set(0, 0, -1).applyQuaternion(q1); v2.y = 0; v2.normalize();
       v1.addScaledVector(v2, 0.12); v1.y -= 0.42;
       M.cordino.suolo = M.rig.object3D.position.y - M.offsetSeduto + 0.03;
-      M.cordino.disegna(v1, null, CVR.Operaio.prototype.puntoLinea(v1.clone()));
+      M.cordino.disegna(v1, null, CVR.Cantiere.procedura ? CVR.PLE.A.ancora() : CVR.Operaio.prototype.puntoLinea(v1.clone()));
     } else M.cordino.visible = false;
     if (!mira || M.desktop) return;
     const mano = CVR.manoDominante.object3D;

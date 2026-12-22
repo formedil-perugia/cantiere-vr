@@ -128,3 +128,4 @@ body.con-velo #cruscotto { overflow: hidden; }
 .def-gradi input:checked + span b, .def-gradi input:checked + span small { color: #fff; }
 .def-gradi input:focus-visible + span { outline: 3px solid var(--arancio); outline-offset: 2px; }
 @media (max-width: 760px) { .def-gradi { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) { #scelta-cantiere .def-gradi { grid-template-columns: repeat(5, 1fr); } }

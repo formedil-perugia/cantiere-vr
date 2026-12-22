@@ -319,13 +319,13 @@
   }
   CVR.Segnale = Segnale;
   CVR.segnali = new Set();
-  const tmpV = new THREE.Vector3();
+  const tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
   CVR.aggiornaSegnali = function () {
     if (!CVR.camera) return;
     CVR.camera.object3D.getWorldPosition(tmpV);
     CVR.segnali.forEach((s) => {
       if (!s.billboard || !s.el.object3D.visible) return;
-      const o = s.el.object3D; o.lookAt(tmpV.x, o.position.y, tmpV.z);
+      const o = s.el.object3D; o.getWorldPosition(tmpW); o.lookAt(tmpV.x, tmpW.y, tmpV.z);
     });
     CVR.seguiAvviso();
   };

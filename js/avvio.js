@@ -239,6 +239,7 @@
     });
     sc.addEventListener('exit-vr', () => { notaFluidita(); $('cruscotto').classList.remove('nascosto'); aggiornaStato(); });
     $('mano-dom').addEventListener('triggerdown', () => CVR.Gioco.grilletto());
+    $('mano-dom').addEventListener('triggerup', () => CVR.PLE.rilascio());
     $('b-vr').addEventListener('click', CVR.avviaVR);
     $('b-pc').addEventListener('click', CVR.avviaDesktop);
     $('b-quest').addEventListener('click', apriSulQuest);

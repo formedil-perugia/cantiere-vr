@@ -22,6 +22,8 @@
   <script src="js/siti/solaio.js"></script>
   <script src="js/siti/trincea.js"></script>
   <script src="js/siti/strada.js"></script>
+  <script src="js/ple.js"></script>
+  <script src="js/siti/ple.js"></script>
   <script src="js/movimento.js"></script>
   <script src="js/gioco.js"></script>
   <script src="js/qrcode.js"></script>
@@ -45,6 +47,7 @@
           <label><input type="radio" name="c-cantiere" value="solaio"><span><b>Carpenteria</b><small>solaio in cemento armato al secondo piano · si osserva chi si aggancia prima del bordo</small></span></label>
           <label><input type="radio" name="c-cantiere" value="trincea"><span><b>Trincea</b><small>posa di una fognatura a 2,5 metri · si osserva chi scende con la scala</small></span></label>
           <label><input type="radio" name="c-cantiere" value="strada"><span><b>Strada</b><small>asfaltatura con traffico alternato · si osserva chi cammina sulla banchina</small></span></label>
+          <label><input type="radio" name="c-cantiere" value="ple"><span><b>PLE</b><small>piattaforma autocarrata: la usi tu in sei passi · si osserva chi si aggancia nel cestello</small></span></label>
         </div>
         <p class="nota">Cambiando cantiere la pagina si ricarica da sola. Livelli, modalità e board valgono per tutti i cantieri.</p>
       </div>
@@ -107,7 +110,7 @@
         <button id="b-richiamo" type="button">QR dei richiami</button>
       </div>
       <label class="corta">Traguardo della classe: media dei passaggi sicuri dopo il feedback (%)<input id="c-traguardo" type="number" min="50" max="100" step="5" autocomplete="off"></label>
-      <p class="nota">Stampe e pagine: <a href="#" id="l-checklist">check list per l'aula</a> · <a href="#" id="l-ruoli">carte dei ruoli</a> · <a href="#" id="l-cantiere-carta">osservazione in cantiere (carta)</a> · <a href="#" id="l-cantiere-tel">osservazione in cantiere (telefono)</a> · <a href="#" id="l-richiamo-carta">richiami a 7 e 30 giorni (carta)</a></p>
+      <p class="nota">Stampe e pagine: <a href="img/ple-schema.pdf" target="_blank" rel="noopener">schema A4 della PLE</a> · <a href="#" id="l-checklist">check list per l'aula</a> · <a href="#" id="l-ruoli">carte dei ruoli</a> · <a href="#" id="l-cantiere-carta">osservazione in cantiere (carta)</a> · <a href="#" id="l-cantiere-tel">osservazione in cantiere (telefono)</a> · <a href="#" id="l-richiamo-carta">richiami a 7 e 30 giorni (carta)</a></p>
     </details>
 
     <details>

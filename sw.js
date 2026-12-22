@@ -1,16 +1,16 @@
 /* Cantiere VR: copia locale dei file del gioco (le voci si salvano quando si sceglie la lingua sul cruscotto).
    Con la rete prende la versione pubblicata (così gli aggiornamenti arrivano da soli);
    senza rete, o con una rete che non risponde entro 4 secondi, usa la copia salvata sul visore. */
-const CACHE = 'cantiere-vr-0.5';
+const CACHE = 'cantiere-vr-0.6';
 const TEX = ['intonaco.jpg', 'zoccolo.jpg', 'coppi.jpg', 'impalcato.jpg', 'legno.jpg', 'ghiaia.jpg', 'asfalto.jpg', 'marciapiede.jpg', 'erba.jpg',
   'persiana.jpg', 'facciata1.jpg', 'facciata2.jpg', 'lamiera.jpg', 'cielo.jpg', 'colline.webp', 'terra.jpg', 'calcestruzzo.jpg'].map((f) => 'img/tex/' + f);
 const FILE = ['./', 'index.html', 'osserva.html', 'stampa.html', 'richiamo.html', 'css/stile.css', 'css/telefono.css', 'css/stampa.css',
   'font/Montserrat.woff2', 'font/Montserrat-ext.woff2',
-  'js/config.js', 'js/aframe-1.8.0.min.js', 'js/base.js', 'js/ui.js', 'js/scena.js', 'js/cantieri.js', 'js/siti/comune.js', 'js/siti/solaio.js', 'js/siti/trincea.js', 'js/siti/strada.js', 'js/operai.js', 'js/persone.js', 'js/anomalie.js', 'js/movimento.js', 'js/gioco.js',
+  'js/config.js', 'js/aframe-1.8.0.min.js', 'js/base.js', 'js/ui.js', 'js/scena.js', 'js/cantieri.js', 'js/siti/comune.js', 'js/siti/solaio.js', 'js/siti/trincea.js', 'js/siti/strada.js', 'js/ple.js', 'js/siti/ple.js', 'js/operai.js', 'js/persone.js', 'js/anomalie.js', 'js/movimento.js', 'js/gioco.js',
   'js/qrcode.js', 'js/aula.js', 'js/avvio.js', 'js/telefono.js', 'js/stampa.js', 'js/richiamo.js', 'data/dati.json', 'data/cantieri.json', 'modelli/dpi.glb', 'modelli/movimenti.json', 'modelli/cantiere.bin', 'data/voci.json',
   'data/lingue/en.json', 'data/lingue/fr.json', 'data/lingue/es.json', 'data/lingue/ro.json', 'data/lingue/sq.json',
-  'img/icona-192.png', 'img/icona-512.png', 'manifest.webmanifest'].concat(TEX, ['rosa', 'franco', 'giorgio', 'sandro', 'luca', 'paolo', 'ardit', 'mihai', 'ionut'].map((n) => `modelli/media/${n}.glb`),
-  ['solaio', 'trincea', 'strada', 'auto-a', 'auto-b', 'auto-c'].flatMap((n) => [`modelli/${n}.bin`, `modelli/${n}-bassa.bin`]));
+  'img/ple-fronte.webp', 'img/ple-retro.webp', 'img/ple-schema.pdf', 'img/icona-192.png', 'img/icona-512.png', 'manifest.webmanifest'].concat(TEX, ['rosa', 'franco', 'giorgio', 'sandro', 'luca', 'paolo', 'ardit', 'mihai', 'ionut'].map((n) => `modelli/media/${n}.glb`),
+  ['solaio', 'trincea', 'strada', 'ple', 'auto-a', 'auto-b', 'auto-c'].flatMap((n) => [`modelli/${n}.bin`, `modelli/${n}-bassa.bin`]));
 const ATTESA = 4000;
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });

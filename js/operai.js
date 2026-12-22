@@ -34,7 +34,8 @@
   const TIPI_CORDINO = {
     doppio: { lung: 1.75, largo: 0.028, assorbitore: true },     // cordino doppio con assorbitore (EN 355), ganci da ponteggio
     retrattile: { lung: 0, largo: 0.018, blocco: true },          // dispositivo retrattile: nastro sempre teso
-    guidato: { lung: 0.95, largo: 0.024, assorbitore: true, cursore: true }   // dispositivo che scorre sulla linea
+    guidato: { lung: 0.95, largo: 0.024, assorbitore: true, cursore: true },   // dispositivo che scorre sulla linea
+    trattenuta: { lung: 0.95, largo: 0.026 }   // cordino corto di trattenuta per il cestello: non lascia uscire dal parapetto
   };
   const matNastro = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const matFerro = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x555555 });

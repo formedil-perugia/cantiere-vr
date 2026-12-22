@@ -336,6 +336,16 @@
     },
     clacson() { this.tono(392, 0.35, 'sawtooth', 0.06); this.tono(392, 0.45, 'sawtooth', 0.06, 0.45); },
     scivolata() { this.tono(160, 0.3, 'sawtooth', 0.08); this.tono(90, 0.25, 'square', 0.1, 0.28); this.tono(2200, 0.04, 'square', 0.08, 0.3); },
+    /* pompa e idraulica della PLE: 0 = parte, -1 = si ferma, altrimenti dura quei millisecondi */
+    motore(ms) {
+      if (!this.ctx) return;
+      const c = this.ctx, t0 = c.currentTime;
+      if (this._mot) { const m = this._mot; this._mot = null; m.g.gain.setTargetAtTime(0.0001, t0, 0.12); m.o.forEach((o) => o.stop(t0 + 0.7)); }
+      if (ms < 0) return;
+      const g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, t0); g.gain.setTargetAtTime(0.035, t0, 0.15); f.connect(g); g.connect(c.destination);
+      const o = [58, 117, 176].map((h, i) => { const x = c.createOscillator(); x.type = i ? 'triangle' : 'sawtooth'; x.frequency.value = h; x.connect(f); x.start(t0); return x; });
+      if (ms > 0) { g.gain.setTargetAtTime(0.0001, t0 + ms / 1000, 0.12); o.forEach((x) => x.stop(t0 + ms / 1000 + 0.7)); } else this._mot = { g, o };
+    },
     impostaVento(altezza) {
       if (!this.vento || !this.ctx) return;
       const v = Math.max(0, Math.min(0.11, (altezza - 1.5) * 0.013));

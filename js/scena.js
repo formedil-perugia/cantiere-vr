@@ -246,7 +246,7 @@
         g.setAttribute('color', new THREE.BufferAttribute(c, 3));
         g.setIndex(new THREE.BufferAttribute(new Uint32Array(b, o + d.ind, d.ni), 1));
         const m = new THREE.Mesh(g, d.lucido ? new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x4a4a4a }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
-        m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = d.lucido ? 'macchine-lucide' : 'macchine';
+        m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = d.lucido ? 'macchine-lucide' : 'macchine'; m.userData.parte = d.parte;
         return m;
       });
     } catch (e) { console.warn('Macchine realistiche non caricate, uso quelle semplici:', e && e.message); return null; }
@@ -338,7 +338,7 @@
     S.anello.visible = false; root.add(S.anello);
     S.h = { scatola, tubo, posa, colora, uvMondo, lambert, variaz, zona, ostacolo, TX, root, ang: 0, tela, piano, aggiungi, lotto, navPiano, palazzo, albero, ricca, leggera, sole, macchine };
     if (CVR.Cantiere.k !== 'copertura') {   // gli altri cantieri stanno in cantieri.js e siti/
-      if (macchine) macchine.forEach((m) => root.add(m));
+      if (macchine) macchine.forEach((m) => { if (!m.userData.parte) root.add(m); });   // le parti mobili le monta il cantiere
       CVR.Cantiere.sito.scena(S.h, S);
       Object.keys(LOTTI).forEach((k) => unisci(k, root));
       CVR.Anomalie.usa(CVR.Cantiere.sito);
