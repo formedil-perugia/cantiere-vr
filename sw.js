@@ -1,9 +1,15 @@
-/* Cantiere VR: copia locale dei file del gioco.
+/* Cantiere VR: copia locale dei file del gioco (le voci si salvano quando si sceglie la lingua sul cruscotto).
    Con la rete prende la versione pubblicata (così gli aggiornamenti arrivano da soli);
    senza rete, o con una rete che non risponde entro 4 secondi, usa la copia salvata sul visore. */
-const CACHE = 'cantiere-vr';
-const FILE = ['./', 'index.html', 'css/stile.css', 'font/Montserrat.woff2', 'js/aframe-1.8.0.min.js', 'js/base.js', 'js/ui.js',
-  'js/scena.js', 'js/operai.js', 'js/movimento.js', 'js/gioco.js', 'js/avvio.js', 'data/dati.json', 'img/icona-192.png', 'img/icona-512.png', 'manifest.webmanifest'];
+const CACHE = 'cantiere-vr-0.3';
+const TEX = ['intonaco.jpg', 'zoccolo.jpg', 'coppi.jpg', 'impalcato.jpg', 'legno.jpg', 'ghiaia.jpg', 'asfalto.jpg', 'marciapiede.jpg', 'erba.jpg',
+  'persiana.jpg', 'facciata1.jpg', 'facciata2.jpg', 'lamiera.jpg', 'cielo.jpg', 'colline.webp'].map((f) => 'img/tex/' + f);
+const FILE = ['./', 'index.html', 'osserva.html', 'stampa.html', 'richiamo.html', 'css/stile.css', 'css/telefono.css', 'css/stampa.css',
+  'font/Montserrat.woff2', 'font/Montserrat-ext.woff2',
+  'js/config.js', 'js/aframe-1.8.0.min.js', 'js/base.js', 'js/ui.js', 'js/scena.js', 'js/operai.js', 'js/anomalie.js', 'js/movimento.js', 'js/gioco.js',
+  'js/qrcode.js', 'js/aula.js', 'js/avvio.js', 'js/telefono.js', 'js/stampa.js', 'js/richiamo.js', 'data/dati.json', 'data/voci.json',
+  'data/lingue/en.json', 'data/lingue/fr.json', 'data/lingue/es.json', 'data/lingue/ro.json', 'data/lingue/sq.json',
+  'img/icona-192.png', 'img/icona-512.png', 'manifest.webmanifest'].concat(TEX);
 const ATTESA = 4000;
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });

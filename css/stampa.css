@@ -1,0 +1,67 @@
+@font-face { font-family: 'Montserrat'; src: url('../font/Montserrat.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --arancio: #E8711A; --blu: #1F3864; --blu2: #005BAA; --grigio: #5f646b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; font-family: Montserrat, Arial, sans-serif; color: #1d2024; background: #e9edf2; }
+@page { size: A4; margin: 9mm; }
+.barra { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 3px solid var(--arancio); }
+.barra a { color: var(--blu2); font-weight: 700; text-decoration: none; padding: 8px 12px; border-radius: 8px; }
+.barra a.att { background: var(--blu); color: #fff; }
+.barra button { margin-left: auto; font: 800 15px Montserrat, Arial, sans-serif; background: var(--arancio); color: #fff; border: none; border-radius: 10px; padding: 10px 20px; cursor: pointer; }
+.foglio { width: 192mm; min-height: 277mm; margin: 14px auto; background: #fff; padding: 0; box-shadow: 0 2px 10px rgba(0,0,0,.15); page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+.foglio:last-child { page-break-after: auto; break-after: auto; }
+.marchio { font-weight: 800; letter-spacing: .16em; color: var(--arancio); font-size: 8pt; }
+h2 { margin: 1mm 0 2mm; color: var(--blu); font-size: 17pt; }
+h3 { margin: 0 0 1.5mm; color: var(--arancio); font-size: 10pt; text-transform: uppercase; letter-spacing: .06em; }
+.riga { border-left: 3mm solid var(--arancio); background: #fdf1e7; padding: 2.5mm 3.5mm; border-radius: 2mm; font-weight: 700; color: var(--blu); font-size: 11pt; margin: 2mm 0; }
+.riga small { display: block; color: var(--grigio); font-weight: 600; font-size: 8pt; margin-top: 1mm; }
+.istr { font-size: 9pt; margin: 1.5mm 0 2.5mm; line-height: 1.35; }
+.campi { display: flex; gap: 6mm; font-size: 10pt; flex-wrap: wrap; margin: 1mm 0 2mm; }
+.campi span { flex: 1 1 60mm; border-bottom: 0.3mm solid #9aa0a6; padding-bottom: 1mm; }
+.campi b { color: var(--blu); }
+.piede { font-size: 8pt; color: var(--grigio); margin-top: auto; padding-top: 2mm; }
+/* check list per l'aula: due copie per foglio */
+.copia { flex: 1; padding: 5mm 8mm 3mm; display: flex; flex-direction: column; }
+.copia h2 { font-size: 14pt; margin: 0.5mm 0 1.5mm; }
+.copia .riga { font-size: 10pt; margin: 1.5mm 0; padding: 2mm 3mm; }
+.copia .istr { font-size: 8.5pt; margin: 1mm 0 2mm; }
+.copia table.tacche th, .copia table.tacche td { height: 5.6mm; padding: 0.6mm 1.5mm; }
+.copia .formula { margin-top: 1.5mm; }
+.taglio { border-top: 0.4mm dashed #9aa0a6; position: relative; height: 0; }
+.taglio span { position: absolute; left: 4mm; top: -3.2mm; background: #fff; padding: 0 1.5mm; font-size: 9pt; color: #9aa0a6; }
+.tabelle { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+table.tacche { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.tacche th, table.tacche td { border: 0.3mm solid #b8c0ca; padding: 1.2mm 1.5mm; text-align: center; height: 7mm; }
+table.tacche thead th { background: #eef2f7; color: var(--blu); font-size: 8pt; }
+table.tacche td.n { width: 9mm; color: var(--grigio); font-weight: 700; }
+table.tacche tfoot td { font-weight: 800; color: var(--blu); background: #f7f9fb; }
+.formula { font-size: 9pt; margin: 2.5mm 0 0; color: var(--blu); font-weight: 700; }
+.formula span { display: inline-block; min-width: 18mm; border-bottom: 0.3mm solid #9aa0a6; }
+/* carte dei ruoli: quattro per foglio */
+.carte { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.carta { padding: 8mm; border: 0.3mm dashed #b8c0ca; display: flex; flex-direction: column; }
+.carta .num { width: 11mm; height: 11mm; border-radius: 50%; background: var(--arancio); color: #fff; font-weight: 800; font-size: 15pt; display: flex; align-items: center; justify-content: center; margin-bottom: 3mm; }
+.carta h2 { font-size: 15pt; }
+.carta ul { margin: 2mm 0; padding-left: 5mm; font-size: 10pt; line-height: 1.4; }
+.carta li { margin-bottom: 1.5mm; }
+.carta .scrivi { margin-top: auto; font-size: 9pt; color: var(--grigio); border-top: 0.3mm solid #dde2e8; padding-top: 2mm; }
+.carta .scrivi i { display: block; border-bottom: 0.3mm solid #9aa0a6; height: 6mm; }
+/* osservazione in cantiere */
+.cantiere { padding: 8mm 9mm 6mm; flex: 1; display: flex; flex-direction: column; }
+.due { display: grid; grid-template-columns: 1fr 44mm; gap: 6mm; align-items: start; }
+.qr svg { width: 44mm; height: 44mm; display: block; }
+.qr p { font-size: 7.5pt; color: var(--grigio); margin: 1mm 0 0; text-align: center; }
+.cantiere table.tacche td, .cantiere table.tacche th { height: 6.4mm; padding: 0.8mm 1.5mm; }
+.consigli { font-size: 9pt; margin: 2mm 0; padding-left: 5mm; line-height: 1.4; }
+/* richiami: quattro biglietti per foglio */
+.carta.richiamo h2 { font-size: 14pt; margin-bottom: 3mm; }
+.due-r { display: grid; grid-template-columns: 40mm 1fr; gap: 5mm; align-items: center; }
+.due-r .qr svg { width: 40mm; height: 40mm; }
+.due-r ol { margin: 0; padding-left: 5mm; font-size: 9.5pt; line-height: 1.4; }
+.due-r li { margin-bottom: 1.2mm; }
+.r-dati { font-size: 9.5pt; color: var(--blu); font-weight: 700; margin: 4mm 0 1mm; }
+.r-nota { font-size: 7.5pt; color: var(--grigio); margin: auto 0 0; }
+@media print {
+  html, body { background: #fff; }
+  .barra { display: none; }
+  .foglio { margin: 0; box-shadow: none; width: auto; min-height: 279mm; }
+}

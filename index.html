@@ -9,13 +9,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icona-192.png">
   <link rel="stylesheet" href="css/stile.css">
+  <script src="js/config.js"></script>
   <script src="js/aframe-1.8.0.min.js"></script>
   <script src="js/base.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/scena.js"></script>
   <script src="js/operai.js"></script>
+  <script src="js/anomalie.js"></script>
   <script src="js/movimento.js"></script>
   <script src="js/gioco.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/aula.js"></script>
 </head>
 <body>
   <div id="caricamento">Preparo il cantiere…</div>
@@ -43,9 +47,10 @@
     <section class="griglia">
       <fieldset>
         <legend>Livello</legend>
-        <label class="scelta"><input type="radio" name="c-liv" value="Base" checked> <b>Base</b><small>4 anomalie evidenti</small></label>
-        <label class="scelta disattivo"><input type="radio" name="c-liv" value="Intermedio" disabled> Intermedio <small>in arrivo</small></label>
-        <label class="scelta disattivo"><input type="radio" name="c-liv" value="Avanzato" disabled> Avanzato <small>in arrivo</small></label>
+        <label class="scelta"><input type="radio" name="c-liv" value="Base" checked> <b>Base</b><small>4 anomalie evidenti, 6 passaggi da osservare</small></label>
+        <label class="scelta"><input type="radio" name="c-liv" value="Intermedio"> <b>Intermedio</b><small>5 anomalie, anche meno evidenti; 8 passaggi con Paolo e Ionuț</small></label>
+        <label class="scelta"><input type="radio" name="c-liv" value="Avanzato"> <b>Avanzato</b><small>6 anomalie, rumore di cantiere, chiamate alla radio e una trappola</small></label>
+        <label class="in-riga">Anomalie per partita <select id="c-nanom"><option value="0">come da livello</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
       </fieldset>
       <fieldset>
         <legend>Corsista</legend>
@@ -55,6 +60,32 @@
         <label class="scelta"><input type="radio" name="c-pos" value="seduti"> Seduto</label>
       </fieldset>
     </section>
+
+    <fieldset id="board">
+      <legend>Board delle opzioni</legend>
+      <p class="nota">Ogni funzione del gioco si accende o si spegne qui. Le scelte restano su questo dispositivo e viaggiano con «Apri sul Meta Quest».</p>
+      <div id="board-gruppi" class="board-gruppi"></div>
+      <div class="riga-pulsanti"><button id="b-consigliato" type="button">Come consigliato</button><span id="c-board-stato" class="stato"></span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Grafica</legend>
+      <label class="scelta"><input type="radio" name="c-grafica" value="realistica" checked> <b>Realistica</b><small>texture, ombre del sole, tre palazzine vicine e colline intorno</small></label>
+      <label class="scelta"><input type="radio" name="c-grafica" value="leggera"> <b>Leggera</b><small>senza ombre, senza palazzine e con meno pixel nel visore: la pagina si ricarica</small></label>
+    </fieldset>
+
+    <details id="aula">
+      <summary>Aula: telefoni degli osservatori, debriefing, stampe</summary>
+      <p class="nota">Mentre un corsista gioca, il resto dell'aula guarda la trasmissione sulla TV e segna le tacche sul telefono o su carta. Alla fine il debriefing mette a confronto visore, aula e valori veri.</p>
+      <div class="riga-pulsanti">
+        <button id="b-qr" type="button">QR per i telefoni dell'aula</button>
+        <button id="b-debrief" type="button">Debriefing sullo schermo</button>
+        <button id="b-regia" type="button">Regia dal computer</button>
+        <button id="b-richiamo" type="button">QR dei richiami</button>
+      </div>
+      <label class="corta">Traguardo della classe: media dei passaggi sicuri dopo il feedback (%)<input id="c-traguardo" type="number" min="50" max="100" step="5" autocomplete="off"></label>
+      <p class="nota">Stampe e pagine: <a href="#" id="l-checklist">check list per l'aula</a> · <a href="#" id="l-ruoli">carte dei ruoli</a> · <a href="#" id="l-cantiere-carta">osservazione in cantiere (carta)</a> · <a href="#" id="l-cantiere-tel">osservazione in cantiere (telefono)</a> · <a href="#" id="l-richiamo-carta">richiami a 7 e 30 giorni (carta)</a></p>
+    </details>
 
     <details>
       <summary>Collegamento al Foglio Google e risultati</summary>
@@ -73,15 +104,76 @@
     <footer>
       <button id="b-vr" class="grande" type="button">Entra in VR</button>
       <button id="b-pc" class="grande secondario" type="button">Prova sul computer</button>
+      <button id="b-quest" class="grande secondario" type="button">Apri sul Meta Quest</button>
     </footer>
     <p id="c-nota-vr" class="nota"></p>
+    <p id="c-nota-quest" class="nota">«Apri sul Meta Quest» manda il gioco al visore acceso, con sessione, squadra, modalità, livello, lingua e board scelti qui. La prima volta la pagina di Meta chiede di entrare con lo stesso account Meta del visore.</p>
     <p class="piede">Schede POS Rev. 03 del libro «Ogni gesto conta» · <span id="c-versione"></span></p>
   </main>
   <button id="b-esci" class="nascosto" type="button">Cruscotto</button>
 
+  <div id="velo-qr" class="velo nascosto" role="dialog" aria-label="Codice QR per i telefoni">
+    <div class="velo-scheda qr-scheda">
+      <div class="marchio">FORMEDIL PERUGIA · CANTIERE VR</div>
+      <h2>Osserva anche tu</h2>
+      <p>Inquadra il codice con la fotocamera del telefono e segna le tacche mentre guardi la partita.</p>
+      <div id="qr-immagine"></div>
+      <p class="qr-dati">Sessione <b id="qr-sessione"></b> · <b id="qr-squadra"></b></p>
+      <p class="qr-indirizzo"><a id="qr-link" target="_blank" rel="noopener"></a></p>
+      <p id="qr-nota" class="nota"></p>
+      <div class="riga-pulsanti"><button id="qr-debrief" type="button">Debriefing</button><button id="qr-chiudi" type="button">Chiudi</button></div>
+    </div>
+  </div>
+
+  <div id="velo-debrief" class="velo nascosto" role="dialog" aria-label="Debriefing">
+    <div class="velo-scheda db-scheda">
+      <header class="db-testa">
+        <div><div class="marchio">DEBRIEFING · SESSIONE <span id="db-sessione"></span></div><h2>Ogni gesto conta</h2></div>
+        <div class="db-comandi"><select id="db-squadra" aria-label="Squadra"></select><button id="db-aggiorna" type="button">Aggiorna</button><button id="db-chiudi" type="button">Chiudi</button></div>
+      </header>
+      <p id="db-fonte" class="nota"></p>
+      <div id="db-corpo"></div>
+    </div>
+  </div>
+
+  <div id="velo-regia" class="velo nascosto" role="dialog" aria-label="Regia dal computer">
+    <div class="velo-scheda regia-scheda">
+      <header class="db-testa">
+        <div><div class="marchio">REGIA · SESSIONE <span id="rg-sessione"></span> · <span id="rg-squadra"></span></div><h2>Chi si aggancia?</h2></div>
+        <div class="db-comandi"><button id="rg-chiudi" type="button">Chiudi</button></div>
+      </header>
+      <p class="nota">Il comando arriva al visore tramite il Foglio, con 2 o 3 secondi di ritardo: dallo prima che l'operaio arrivi all'accesso. Nel board del visore deve essere acceso «Regista dal computer».</p>
+      <div id="rg-stato" class="regia-stato">In attesa del visore…</div>
+      <h3 class="regia-titolo">Prossimo passaggio</h3>
+      <div class="regia-pulsanti">
+        <button type="button" data-azione="S" class="rg-si">Si aggancia</button>
+        <button type="button" data-azione="R" class="rg-no">Non si aggancia</button>
+        <button type="button" data-azione="auto">Decide il gioco</button>
+      </div>
+      <h3 class="regia-titolo">Imprevisto, al prossimo passaggio</h3>
+      <div class="regia-pulsanti">
+        <button type="button" data-imprevisto="fornitore">Fornitore al cancello</button>
+        <button type="button" data-imprevisto="montacarichi">Montacarichi fermo</button>
+        <button type="button" data-imprevisto="collega">Collega che chiede aiuto</button>
+      </div>
+      <p id="rg-esito" class="stato"></p>
+    </div>
+  </div>
+
+  <div id="velo-richiamo" class="velo nascosto" role="dialog" aria-label="Richiami">
+    <div class="velo-scheda qr-scheda">
+      <div class="marchio">FORMEDIL PERUGIA · CANTIERE VR</div>
+      <h2>Ricordalo tra 7 e 30 giorni</h2>
+      <p>Inquadra il codice: il telefono mette nel tuo calendario due promemoria con cinque domande. Nessun dato personale.</p>
+      <div id="rc-immagine" class="qr-quadro"></div>
+      <p class="qr-indirizzo"><a id="rc-link" target="_blank" rel="noopener"></a></p>
+      <div class="riga-pulsanti"><button id="rc-chiudi" type="button">Chiudi</button></div>
+    </div>
+  </div>
+
   <a-scene renderer="antialias: true; colorManagement: true; highRefreshRate: false; foveationLevel: 1"
            xr-mode-ui="enabled: false" loading-screen="enabled: false" device-orientation-permission-ui="enabled: false"
-           webxr="referenceSpaceType: local-floor" fog="type: linear; color: #dde7ef; near: 45; far: 170"
+           webxr="referenceSpaceType: local-floor" fog="type: linear; color: #dbe4ea; near: 70; far: 480"
            background="color: #cfe0ee" cvr-motore>
     <a-entity id="rig" position="0 0 15.6">
       <a-entity id="testa" camera="near: 0.05; far: 400" look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false" position="0 1.6 0"></a-entity>

@@ -163,7 +163,7 @@
           y += f * 0.3;
         } else if (b.tipo === 'tacche') {
           const fs = f * 0.95;
-          const voci = [['Sicure', b.s, COL.verde], ['A rischio', b.r, COL.rosso], ['N/A', b.na, COL.grigio]];
+          const voci = [[CVR.t('Sicure'), b.s, COL.verde], [CVR.t('A rischio'), b.r, COL.rosso], ['N/A', b.na, COL.grigio]];
           const cw = larg / 3;
           voci.forEach(([nome, n, c], i) => {
             const x = pad + i * cw;
@@ -182,6 +182,31 @@
             if (v > 0) { rr(ctx, pad, y, Math.max(alto, larg * v), alto, alto / 2); ctx.fillStyle = b.colore || COL.arancio; ctx.fill(); }
           }
           y += alto + f * 0.6;
+        } else if (b.tipo === 'distintivi') {
+          // medaglie su due colonne: piene se conquistate, grigie se no
+          const gap = f * 0.4, bw = (larg - gap) / 2, fs = f * (b.dim || 0.8);
+          const h = fs * 3.15, nr = Math.ceil(b.voci.length / 2);
+          b.voci.forEach((v, i) => {
+            const x = pad + (i % 2) * (bw + gap), yy = y + Math.floor(i / 2) * (h + gap);
+            if (!disegna) return;
+            const ok = v.ok === true, attesa = v.ok === null;
+            rr(ctx, x, yy, bw, h, f * 0.32); ctx.fillStyle = ok ? '#fff4e8' : COL.fondo; ctx.fill();
+            ctx.lineWidth = ok ? 4 : 2; ctx.strokeStyle = ok ? COL.arancio : '#dde2e8'; ctx.stroke();
+            const cx = x + fs * 1.45, cy = yy + h / 2, R = fs * 1.0;
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = ok ? COL.arancio : '#cfd5dc'; ctx.fill();
+            ctx.beginPath();
+            for (let k = 0; k < 10; k++) {
+              const a = -Math.PI / 2 + k * Math.PI / 5, rk = k % 2 ? R * 0.27 : R * 0.62;
+              ctx[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rk, cy + Math.sin(a) * rk);
+            }
+            ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill();
+            ctx.fillStyle = ok ? COL.blu : '#8a9099'; ctx.font = `800 ${fs}px ${FONT}`;
+            const xt = x + fs * 2.85, lt = bw - fs * 3.15;
+            ctx.fillText(righeTesto(ctx, v.nome, lt)[0], xt, yy + fs * 1.3);
+            ctx.font = `500 ${fs * 0.74}px ${FONT}`; ctx.fillStyle = ok ? COL.testo : '#9aa0a6';
+            righeTesto(ctx, attesa ? (v.attesa || v.come) : v.come, lt).slice(0, 2).forEach((r, k) => ctx.fillText(r, xt, yy + fs * 2.25 + k * fs * 0.92));
+          });
+          y += nr * (h + gap) + f * 0.25;
         } else if (b.tipo === 'spazio') {
           y += f * (b.h || 0.6);
         } else if (b.tipo === 'bottoni') {
@@ -241,11 +266,13 @@
   CVR.pannelli = new Set();
 
   /* ---------- pannello davanti agli occhi (resta fermo nel mondo) ---------- */
-  CVR.davanti = function (pann, distanza, alzata) {
+  CVR.davanti = function (pann, distanza, alzata, angolo, verso) {
     const cam = CVR.camera.object3D;
     const p = new THREE.Vector3(); cam.getWorldPosition(p);
-    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));
+    // di solito davanti allo sguardo; con «verso» accanto a un punto del cantiere (per esempio chi parla)
+    const dir = verso ? verso.clone().sub(p) : new THREE.Vector3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));
     dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(0, 0, -1); dir.normalize();
+    if (angolo) dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), angolo);   // a lato, per lasciare in vista chi parla
     let d = distanza || 1.15;
     // se davanti c'è un muro o il tetto, il pannello si avvicina (e si rimpicciolisce) per non finirci dentro
     if (CVR.S && CVR.S.ostacoli) {
@@ -271,6 +298,7 @@
     clearTimeout(CVR._avvisoT);
     CVR._avvisoT = setTimeout(() => a.nascondi(), ms || 2200);
   };
+  CVR.togliAvviso = function () { clearTimeout(CVR._avvisoT); if (CVR._avviso) CVR._avviso.nascondi(); };
 
   /* ---------- segnale cliccabile (scale, aggancio, punti) ---------- */
   class Segnale {

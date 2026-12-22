@@ -1,7 +1,9 @@
-/* Cantiere VR · Ogni gesto conta
-   Percorso di gioco: ingresso con i DPI, Tempo 1 (giro delle anomalie), aggancio in copertura,
-   Tempo 2 (osservazione con tacche e effetto Hawthorne), feedback alla squadra, seconda osservazione,
-   riepilogo come la sezione 7 delle schede, epilogo. */
+/* Cantiere VR · Ogni gesto conta · versione 0.3
+   Percorso: prologo e domande a memoria, ingresso con i DPI e Rosa, Tempo 1 (giro delle anomalie estratte a caso,
+   «Quanto sei sicuro?», correzione con le proprie mani, vento sull'ultimo impalcato, caduta trattenuta facoltativa),
+   Tempo 2 (osservazione con «Si aggancerà?», imprevisti, effetto Hawthorne, regista dal computer), feedback alla squadra,
+   seconda osservazione con la squadra che si corregge, sezione 7, piano «Quando… allora…», distintivi, «Come ti senti?».
+   Ogni funzione si accende o si spegne dal board del cruscotto. I personaggi sono inventati. */
 (function () {
   'use strict';
   const CVR = window.CVR;
@@ -9,24 +11,41 @@
   const G = (CVR.Gioco = {});
   const v1 = new THREE.Vector3();
 
-  const ANOMALIE = ['A1', 'A2', 'A3', 'A4'];
-  const NOMI = { A1: 'Parapetto incompleto', A2: 'Lucernario scoperto', A3: 'Sottogola slacciato', A4: 'Materiale sull\'impalcato' };
   const RIGA_OSS = 'OP-024-4.4';
+  const GIORNI_RE = /^È\s+(lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)(?=[\s.,;:]|$)/i;
 
   /* ---------- utilità ---------- */
   const D = () => CVR.Dati;
+  const t = (x, v) => CVR.t(x, v);
+  const T_ = (x) => x;   // segna un testo da tradurre
+  const V = (x) => x;    // segna un testo da tradurre e da leggere con la voce
+  T_('Base'); T_('Intermedio'); T_('Avanzato');
+  const opz = (k) => CVR.opz(k);
+  const frase = (gruppo, i, riserva) => D().testi(gruppo)[i] || riserva;
+  const nomeDi = (chi) => (CVR.ASPETTI[chi] && CVR.ASPETTI[chi].nome) || t('Un operaio');
+  const premiIt = () => (CVR.Mov.desktop ? T_('clicca') : T_('premi il grilletto'));
+  const premi = () => t(premiIt());
+  const NOMI = () => Object.fromEntries(CVR.Anomalie.ID.map((id) => [id, t(CVR.Anomalie.TIPI[id].nome)]));
+  /* con la voce accesa il pannello mostra solo la prima frase: il resto lo legge la voce */
+  const primaFrase = (s) => { const m = String(s).match(/^(.+?[.!?»])(\s+\S)/); return m ? m[1] : s; };
+  const tv = (tpl, val) => {
+    const vt = {}; Object.keys(val || {}).forEach((k) => { vt[k] = typeof val[k] === 'string' ? t(val[k]) : val[k]; });
+    return { tipo: 'testo', t: t(tpl, vt), v: CVR.Lingua.riempi(tpl, val) };
+  };
+  const parlato = (x) => opz('voce') && CVR.Voce.disponibile(x);
+  const testoV = (x, extra) => Object.assign({ tipo: 'testo', t: (parlato(x) && opz('chiave')) ? primaFrase(t(x)) : t(x), v: x }, extra || {});
   function codiceRiga(id) {
     const m = String(id).match(/^((?:FL|AT|OP)-\d{3})-(.+)$/);
     if (!m) return '';
-    const sez = m[2].replace('NF.', 'Non fare mai ').replace('OB.', 'Obbligo ').replace('DV.', 'Divieto ').replace('AV.', 'Avvertimento ');
-    return `Scheda ${m[1]} · ${/^[45]\./.test(m[2]) ? 'riga ' + m[2] : sez}`;
+    const sez = m[2].replace('NF.', t('Non fare mai') + ' ').replace('OB.', t('Obbligo') + ' ').replace('DV.', t('Divieto') + ' ').replace('AV.', t('Avvertimento') + ' ');
+    return `${t('Scheda')} ${m[1]} · ${/^[45]\./.test(m[2]) ? t('riga') + ' ' + m[2] : sez}`;
   }
   function perche(distr) {
-    const t = D().testo(distr);
-    if (D().eId(distr)) return 'È una prescrizione vera della scheda, ma qui non è quella mancata.';
-    if (/^non\b/i.test(t)) return 'È un divieto: sta nel riquadro «Non fare mai». La check list descrive il gesto da fare.';
-    if (/^\S+(are|ere|ire)\b/i.test(t)) return 'È scritta all\'infinito, nella lingua del sapere: non dice un gesto che si vede e si conta.';
-    return 'Non descrive il gesto preciso da osservare.';
+    const testo = D().testo(distr);
+    if (D().eId(distr)) return V('È una prescrizione vera della scheda, ma qui non è quella mancata.');
+    if (/^non\b/i.test(testo)) return V('È un divieto: sta nel riquadro «Non fare mai». La check list descrive il gesto da fare.');
+    if (/^\S+(are|ere|ire)\b/i.test(testo)) return V('È scritta all\'infinito, nella lingua del sapere: non dice un gesto che si vede e si conta.');
+    return V('Non descrive il gesto preciso da osservare.');
   }
   const percentuale = (s, r) => (s + r > 0 ? Math.round((s / (s + r)) * 100) : null);
   const pct = (s, r) => { const p = percentuale(s, r); return p === null ? '–' : p + '%'; };
@@ -36,15 +55,25 @@
     if (!G.P) G.P = new CVR.Pannello({ larghezza: 0.92, altezza: 0.7, px: 1100 });
     return G.P;
   }
-  function apri(spec, distanza) {
+  function apri(spec, distanza, angolo, verso) {
     const p = pannello();
     p.mostra(spec);
-    CVR.davanti(p, distanza || 1.15, -0.05);
-    G.pannelloAperto = true;
+    CVR.davanti(p, distanza || 1.15, -0.05, angolo || 0, verso || null);
+    G.pannelloAperto = true; G.angoloPannello = angolo || 0; G.versoPannello = verso || null;
+    // la voce legge i testi segnati del pannello, nell'ordine
+    if (spec.voce !== false) {
+      const voce = (spec.voce || []).concat(spec.blocchi.filter((b) => b.v).map((b) => b.v));
+      if (voce.length && opz('voce')) CVR.Voce.sequenza(voce); else CVR.Voce.ferma();
+    }
+    if (CVR.Mov.desktop && verso) {
+      const piedi = new THREE.Vector3(); CVR.Mov.piedi(piedi);
+      CVR.Mov.vai(CVR.Mov.livello, piedi, p.el.object3D.position.clone().add(verso).multiplyScalar(0.5), true);
+    } else if (CVR.Mov.desktop) CVR.Mov.livellaSguardo();
   }
-  function chiudi() { if (G.P) G.P.nascondi(); G.pannelloAperto = false; }
-  /* dopo uno spostamento il pannello aperto torna davanti agli occhi */
-  G.ripiazza = function () { if (G.pannelloAperto && G.P && G.P.visibile) CVR.davanti(G.P, 1.15, -0.05); };
+  function chiudi() { if (G.P) G.P.nascondi(); G.pannelloAperto = false; CVR.Voce.ferma(); }
+  G.ripiazza = function () { if (G.pannelloAperto && G.P && G.P.visibile) CVR.davanti(G.P, 1.15, -0.05, G.angoloPannello || 0, G.versoPannello); };
+  const battuta = (i, riserva) => { const x = frase('Rosa', i, riserva); return { tipo: 'testo', t: '«' + t(x) + '»', peso: 600, colore: CVR.COL.blu2, dim: 0.98, v: x }; };
+  const avviso = (x, ok, ms, val) => { CVR.avviso(t(x, val), ok, ms); if (!val && opz('voce')) CVR.Voce.parla(x); };
 
   /* ---------- cartellina ---------- */
   function creaCartellina() {
@@ -56,34 +85,48 @@
     else { o.position.set(0, 0.1, 0.03); o.rotation.set(-0.8, 0, 0); }
     aggiornaCartellina();
   }
+  function eventoCorrente() {
+    const iniz = (G.eventi || []).filter((e) => e.iniziato);
+    return iniz[iniz.length - 1] || null;
+  }
   function aggiornaCartellina() {
     if (!G.C) return;
     const f = G.fase, b = [];
-    if (f === 'intro' || f === 'dpi') {
-      b.push({ tipo: 'etichetta', t: 'Ingresso' }, { tipo: 'titolo', t: 'DPI' });
-      b.push({ tipo: 'dati', coppie: [['Elmetto', G.dpi.casco ? '✓' : '·', CVR.COL.verde], ['Sottogola allacciato', G.dpi.sottogola ? '✓' : '·', CVR.COL.verde], ['Imbracatura', G.dpi.imbrac ? '✓' : '·', CVR.COL.verde]] });
+    if (f === 'intro' || f === 'memoria' || f === 'dpi') {
+      b.push({ tipo: 'etichetta', t: t('Ingresso') }, { tipo: 'titolo', t: t('DPI') });
+      b.push({ tipo: 'dati', coppie: [[t('Elmetto'), G.dpi.casco ? '✓' : '·', CVR.COL.verde], [t('Sottogola allacciato'), G.dpi.sottogola ? '✓' : '·', CVR.COL.verde], [t('Imbracatura'), G.dpi.imbrac ? '✓' : '·', CVR.COL.verde]] });
     } else if (f === 'giro') {
-      const tot = G.attive.length, trov = G.trovate.length;
-      b.push({ tipo: 'etichetta', t: 'Tempo 1 · Giro del cantiere' }, { tipo: 'titolo', t: `Anomalie ${trov} su ${tot}` });
+      const tot = G.attive.length, trov = G.trovate.length, nomi = NOMI();
+      b.push({ tipo: 'etichetta', t: t('Tempo 1 · Giro del cantiere') }, { tipo: 'titolo', t: t('Anomalie {a} su {b}', { a: trov, b: tot }) });
       b.push({ tipo: 'barra', valore: tot ? trov / tot : 0 });
-      G.trovate.forEach((id) => b.push({ tipo: 'testo', t: '✓ ' + NOMI[id], peso: 700, colore: CVR.COL.verde, dim: 0.9, dopo: 0.15 }));
-      b.push({ tipo: 'testo', t: G.tetto ? '✓ Copertura controllata' : '○ Sali anche in copertura', peso: 600, colore: G.tetto ? CVR.COL.verde : CVR.COL.grigio, dim: 0.88 });
+      G.trovate.forEach((id) => b.push({ tipo: 'testo', t: '✓ ' + nomi[id], peso: 700, colore: CVR.COL.verde, dim: 0.86, dopo: 0.12 }));
+      b.push({ tipo: 'testo', t: G.tetto ? '✓ ' + t('Copertura controllata') : '○ ' + t('Sali anche in copertura'), peso: 600, colore: G.tetto ? CVR.COL.verde : CVR.COL.grigio, dim: 0.86 });
+      if (G.mano) b.push({ tipo: 'esito', ok: null, t: t('In mano: portalo al punto arancione') });
       const voci = [];
-      if (G.suggerimentoPronto()) voci.push({ id: 'sugg', t: 'Suggerimento' });
-      voci.push({ id: 'fine', t: 'Ho finito il giro', stile: 'primario' });
+      if (G.suggerimentoPronto()) voci.push({ id: 'sugg', t: t('Suggerimento') });
+      voci.push({ id: 'fine', t: t('Ho finito il giro'), stile: 'primario' });
       b.push({ tipo: 'bottoni', voci, dim: 0.9 });
     } else if (f === 'base' || f === 'dopo') {
-      const ev = G.eventi, fatti = ev.filter((e) => e.iniziato).length;
-      b.push({ tipo: 'etichetta', t: f === 'base' ? 'Tempo 2 · Linea di base' : 'Tempo 2 · Dopo il feedback' });
-      b.push({ tipo: 'riga', t: D().testo(RIGA_OSS), codice: 'OP-024 · 4.4', dim: 0.86 });
-      b.push({ tipo: 'testo', t: `Passaggio ${Math.max(1, fatti)} di ${ev.length}`, peso: 700, colore: CVR.COL.blu2, dim: 0.86 });
-      const t = G.tacche;
-      b.push({ tipo: 'bottoni', colonne: 3, alto: 1.7, dim: 0.86, voci: [
-        { id: 'S', t: `I sicura\n${t.S}`, stile: 'sicura' }, { id: 'R', t: `I a rischio\n${t.R}`, stile: 'rischio' }, { id: 'NA', t: `N/A\n${t.NA}`, stile: 'na' }] });
-      b.push({ tipo: 'bottoni', voci: [{ id: 'annulla', t: 'Annulla l\'ultima tacca', disattivo: !G.storicoTacche.length }], dim: 0.78, alto: 0.9 });
+      const ev = G.eventi, fatti = ev.filter((e) => e.iniziato).length, cur = eventoCorrente();
+      b.push({ tipo: 'etichetta', t: f === 'base' ? t('Tempo 2 · Linea di base') : t('Tempo 2 · Dopo il feedback') });
+      b.push({ tipo: 'riga', t: t(D().testo(RIGA_OSS)), codice: 'OP-024 · 4.4', dim: 0.8 });
+      b.push({ tipo: 'testo', t: t('Passaggio {n} di {m}', { n: Math.max(1, fatti), m: ev.length }) + (cur && !cur.finito ? ' · ' + nomeDi(cur.chi) : ''), peso: 700, colore: CVR.COL.blu2, dim: 0.84, dopo: 0.3 });
+      const ep = G.esitoPrev;
+      if (opz('previsione') && cur && !cur.tDecisione && !G.assente) {
+        b.push({ tipo: 'testo', t: t('Si aggancerà prima di salire?'), peso: 800, colore: CVR.COL.arancio, dim: 0.86, dopo: 0.25 });
+        b.push({ tipo: 'bottoni', colonne: 2, dim: 0.84, alto: 0.95, voci: [
+          { id: 'prevS', t: t('Sì'), sel: cur.previsione === 'S' }, { id: 'prevR', t: t('No'), sel: cur.previsione === 'R' }] });
+      } else if (opz('previsione') && ep && !ep.pulito) {
+        const x = ep.ok === true ? t('Previsione giusta.') : ep.ok === false ? t('Non come previsto: l\'hai visto succedere.') : (ep.na ? t('Non è salito: previsione non contata.') : t('Nessuna previsione.'));
+        b.push({ tipo: 'esito', ok: ep.ok, t: x });
+      }
+      const tc = G.tacche;
+      b.push({ tipo: 'bottoni', colonne: 3, alto: 1.6, dim: 0.84, voci: [
+        { id: 'S', t: `I ${t('sicura')}\n${tc.S}`, stile: 'sicura' }, { id: 'R', t: `I ${t('a rischio')}\n${tc.R}`, stile: 'rischio' }, { id: 'NA', t: `N/A\n${tc.NA}`, stile: 'na' }] });
+      b.push({ tipo: 'bottoni', voci: [{ id: 'annulla', t: t('Annulla l\'ultima tacca'), disattivo: !G.storicoTacche.length }], dim: 0.74, alto: 0.85 });
     } else {
-      b.push({ tipo: 'etichetta', t: 'Cartellina del preposto' }, { tipo: 'titolo', t: 'Ogni gesto conta' });
-      b.push({ tipo: 'testo', t: 'Segui il pannello davanti a te.', dim: 0.9 });
+      b.push({ tipo: 'etichetta', t: t('Cartellina del preposto') }, { tipo: 'titolo', t: 'Ogni gesto conta' });
+      b.push({ tipo: 'testo', t: t('Segui il pannello davanti a te.'), dim: 0.9 });
     }
     G.C.mostra({ corpo: 28, blocchi: b, azione: cartellinaAzione, piede: 'OP-024 · Rev. 03' });
   }
@@ -92,97 +135,181 @@
     if (id === 'fine') return G.chiediFineGiro();
     if (id === 'S' || id === 'R' || id === 'NA') return G.tacca(id);
     if (id === 'annulla') return G.annullaTacca();
+    if (id === 'prevS' || id === 'prevR') return G.prevedi(id.slice(4));
   }
   G.aggiornaCartellina = aggiornaCartellina;
 
   /* ---------- avvio ---------- */
   G.avvia = function () {
+    const imp = CVR.impostazioni;
     G.fase = 'intro';
     G.inizio = Date.now();
+    G.livello = imp.livello;
     G.dpi = { casco: false, sottogola: false, imbrac: false };
-    G.attive = ANOMALIE.filter((id) => D().attivo(id));
-    G.trovate = []; G.esiti = {}; G.falsi = []; G.suggerimenti = 0; G.tetto = false;
+    G.scelte = CVR.Anomalie.scegli(G.livello, CVR.anomaliePerPartita(), opz('caso'));
+    G.attive = Object.keys(G.scelte);
+    G.trovate = []; G.esiti = {}; G.falsi = []; G.suggerimenti = 0; G.tetto = false; G.aMano = [];
     G.ultimaScoperta = Date.now(); G.segnalate = new Set();
-    G.tentativiBase = 0;
+    G.tentativiBase = 0; G.hawthorneRipetuto = false; G.puntoScelto = '';
+    G.primaPartita = null; G.memoria = null; G.serie = 0; G.segnaleVisto = false;
+    G.esitoPrev = null; G.piano = ''; G.distintivi = []; G.punteggio = null; G.benessere = '';
+    G.base = G.dopo = null; G.salvato = ''; G.mano = null;
+    G.imprevisto = null; G.correzioniSquadra = 0; G.caduta = ''; G.regia = {}; G.regiaSeq = 0; G.regiaUsata = false;
+    scegliGiorno();
+    CVR.Mov.traduciSegnali();
     CVR.giocatoreAgganciato = false; CVR.accessoAperto = false;
     preparaScena();
     if (!G.C) creaCartellina(); else aggiornaCartellina();
     CVR.Mov.vai('terra', CVR.S.punti.partenza.clone(), new THREE.Vector3(0, 1.6, 0), true);
     CVR.Mov.nascondiSegnali = true; CVR.Mov.aggiornaSegnali();
+    CVR.Suoni.rumore(G.livello === 'Avanzato');
     setTimeout(introduzione, 400);
   };
+  function scegliGiorno() {
+    const giorni = D().testi('Giorno');
+    if (!giorni.length || !opz('giorno')) { G.giorno = giorni[1] || V('È martedì. Sono le sette e quaranta.'); }
+    else {
+      const i = (Number(CVR.leggiLocale('cvr_giorno', -1)) + 1) % giorni.length;
+      CVR.scriviLocale('cvr_giorno', i);
+      G.giorno = giorni[i];
+    }
+    const m = G.giorno.match(GIORNI_RE);
+    G.giornoNome = m ? m[1].toLowerCase() : G.giorno.slice(0, 30);
+  }
 
   function preparaScena() {
     const S = CVR.S;
-    // operai del Tempo 1
-    CVR.operai.forEach((op) => CVR.togliOperaio(op));
-    G.opA3 = CVR.nuovoOperaio({ aspetto: 1, pos: new THREE.Vector3(2.9, S.livelli.L2, 5.75), direzione: Math.PI, posa: 'lavoro', sottogola: !D().attivo('A3') });
-    G.opR2 = CVR.nuovoOperaio({ aspetto: 2, pos: new THREE.Vector3(8.0, 0, 8.15), direzione: Math.PI * 0.9, posa: 'lavoro', sottogola: true });
-    G.opR2b = CVR.nuovoOperaio({ aspetto: 3, pos: new THREE.Vector3(-3.4, S.livelli.L1, 5.75), direzione: Math.PI, posa: 'lavoro', sottogola: true });
-    // zone degli operai
-    ['A3', 'R2'].forEach((id) => (S.zone[id] || []).forEach((el) => el.parentNode && el.parentNode.removeChild(el)));
-    S.zone.A3 = []; S.zone.R2 = [];
-    S.zona(D().attivo('A3') ? 'A3' : 'R2', 0.7, 1.9, 0.7, 2.9, S.livelli.L2 + 0.95, 5.75);
-    S.zona('R2', 0.7, 1.9, 0.7, 8.0, 0.95, 8.15);
-    S.zona('R2', 0.7, 1.9, 0.7, -3.4, S.livelli.L1 + 0.95, 5.75);
-    // stato iniziale delle anomalie (spente dal foglio = già in regola)
-    S.meshFixA1.visible = !D().attivo('A1');
-    S.grigliaLucernario.visible = !D().attivo('A2');
-    S.pilaA4.visible = D().attivo('A4');
-    (S.zone.A1 || []).forEach((el) => { el.dataset.zona = D().attivo('A1') ? 'A1' : 'R1'; });
-    // postazione DPI
-    if (!G.dpiObj) {
-      const g = new THREE.Group();
-      const casco = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-      const tesa = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.015, 18), casco.material);
-      const cg = new THREE.Group(); cg.add(casco, tesa); cg.position.set(-2.55, 1.04, 11.0); g.add(cg);
-      const imb = new THREE.Group();
-      const mc = new THREE.MeshLambertMaterial({ color: 0x1d1f22 });
-      [-0.09, 0.09].forEach((x) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.7, 0.02), mc); m.position.set(x, -0.35, 0); imb.add(m); });
-      const cint = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.03), mc); cint.position.y = -0.6; imb.add(cint);
-      const cord = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 14), new THREE.MeshLambertMaterial({ color: 0xf2c200 })); cord.position.set(0, -0.45, 0.04); imb.add(cord);
-      imb.position.set(-1.38, 1.72, 11.0); g.add(imb);
-      CVR.scena.object3D.add(g);
-      G.dpiObj = { casco: cg, imbrac: imb };
-      S.zona('DPI-casco', 0.45, 0.35, 0.45, -2.55, 1.12, 11.0);
-      S.zona('DPI-imbrac', 0.4, 0.9, 0.35, -1.38, 1.3, 11.0);
-      S.zona('ANCORA', 0.35, 0.4, 0.35, S.ancora.x, S.ancora.y, S.ancora.z);
+    if (G.rosa && CVR.operai.has(G.rosa)) CVR.togliOperaio(G.rosa);
+    CVR.operai.forEach((op) => { if (op.ruoloTempo2) CVR.togliOperaio(op); });
+    G.rosa = null;
+    if (opz('rosa')) {
+      const dRosa = S.punti.dpi.clone().sub(S.punti.rosa);
+      G.rosa = CVR.nuovoOperaio({ aspetto: 'rosa', pos: S.punti.rosa.clone(), direzione: Math.atan2(dRosa.x, dRosa.z), posa: 'fermo', sottogola: true });
+      const rosa = G.rosa; setTimeout(() => { if (rosa.libero && CVR.operai.has(rosa)) rosa.congela(); }, 1200);
     }
+    CVR.Anomalie.prepara(G.scelte);
+    if (!G.dpiObj) creaPostazioneDPI();
     G.dpiObj.casco.visible = true; G.dpiObj.imbrac.visible = true;
+    if (G.marcatoreCaduta) G.marcatoreCaduta.visible = false;
+    S.aggiornaOmbre();
   }
+  function creaPostazioneDPI() {
+    const S = CVR.S, g = new THREE.Group();
+    const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
+    const mBianco = lam(0xf4f4f2), mNero = lam(0x1d1f22), mGiallo = lam(0xf2c200), mMetallo = lam(0xb9bec4), mArancio = lam(0xe8711a);
+    const cg = new THREE.Group();
+    const calotta = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mBianco); calotta.scale.set(1, 0.9, 1.12);
+    const visiera = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 18, 1, false, -Math.PI / 2, Math.PI), mBianco); visiera.position.z = 0.03;
+    const nervatura = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.03, 0.24), mBianco); nervatura.position.y = 0.112;
+    const sotto = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 6, 16, Math.PI), mNero); sotto.rotation.set(0, Math.PI / 2, Math.PI);
+    cg.add(calotta, visiera, nervatura, sotto); cg.position.set(-2.55, 1.04, 11.0); cg.rotation.y = 0.5; g.add(cg);
+    const imb = new THREE.Group();
+    const cinghia = (w, h, x, y, rz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.012), mNero); m.position.set(x, y, 0); m.rotation.z = rz || 0; imb.add(m); };
+    cinghia(0.045, 0.62, -0.085, -0.31, 0.06); cinghia(0.045, 0.62, 0.085, -0.31, -0.06);
+    cinghia(0.2, 0.04, 0, -0.2); cinghia(0.34, 0.05, 0, -0.62);
+    [-0.1, 0.1].forEach((x) => { const c = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.014, 6, 14), mNero); c.position.set(x, -0.74, 0.02); c.rotation.x = 1.2; imb.add(c); });
+    const anello = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 12), mMetallo); anello.position.set(0, -0.06, -0.02); imb.add(anello);
+    const fibbia = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, 0.018), mMetallo); fibbia.position.set(0, -0.62, 0.012); imb.add(fibbia);
+    const rotolo = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 16), mGiallo); rotolo.position.set(0.02, -0.44, 0.05); imb.add(rotolo);
+    const assorb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.04), mArancio); assorb.position.set(0.1, -0.5, 0.06); imb.add(assorb);
+    const mosch = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12), mMetallo); mosch.scale.set(0.7, 1.3, 1); mosch.position.set(0.1, -0.62, 0.07); imb.add(mosch);
+    imb.position.set(-1.38, 1.72, 11.0); g.add(imb);
+    CVR.scena.object3D.add(g);
+    CVR.fondi(cg); CVR.fondi(imb);   // poche mesh: meno draw call
+    G.dpiObj = { casco: cg, imbrac: imb };
+    S.zona('DPI-casco', 0.45, 0.35, 0.45, -2.55, 1.12, 11.0);
+    S.zona('DPI-imbrac', 0.4, 0.9, 0.35, -1.38, 1.3, 11.0);
+    S.zona('ANCORA', 0.35, 0.4, 0.35, S.ancora.x, S.ancora.y, S.ancora.z);
+  }
+  function rosaParla(on) {
+    const r = G.rosa; if (!r) return;
+    if (on) {
+      CVR.camera.object3D.getWorldPosition(v1);
+      const d = v1.sub(r.g.position);
+      r.sequenza([{ tipo: 'posa', posa: 'parla', dur: 40, verso: Math.atan2(d.x, d.z) }]);
+    } else r.sequenza([{ tipo: 'posa', posa: 'fermo', dur: 0.6 }, { tipo: 'chiama', fn: (o) => setTimeout(() => { if (o.libero && CVR.operai.has(o)) o.congela(); }, 300) }]);
+  }
+  const versoRosa = () => (G.rosa ? G.rosa.g.position.clone().add(new THREE.Vector3(0, 1.5, 0)) : null);
 
-  /* ---------- prologo e DPI ---------- */
+  /* ---------- prologo, domande a memoria, DPI ---------- */
   function introduzione() {
-    const ap = D().frasi('Apertura').map((f) => f['Testo']);
+    const ap = D().testi('Apertura').filter((x) => !GIORNI_RE.test(x));
     const comandi = CVR.Mov.desktop
-      ? 'Clicca per scegliere. Clicca a terra per spostarti, trascina il mouse per guardarti intorno, Q ed E per girarti.'
-      : 'Punta con il raggio e premi il grilletto per scegliere. Spingi la levetta in avanti, mira e rilasciala per spostarti. Levetta a destra o a sinistra per girarti.';
+      ? T_('Clicca per scegliere. Clicca a terra per spostarti, trascina il mouse per guardarti intorno, Q ed E per girarti.')
+      : T_('Punta con il raggio e premi il grilletto per scegliere. Spingi la levetta in avanti, mira e rilasciala per spostarti. Levetta a destra o a sinistra per girarti.');
+    const memoria = opz('memoria') && D().domande().length;
+    const blocchi = [{ tipo: 'etichetta', t: t('Prologo') + (G.livello !== 'Base' ? ' · ' + t('Livello') + ' ' + t(G.livello) : '') },
+      { tipo: 'titolo', t: t(G.giorno), v: G.giorno }];
+    ap.forEach((x) => blocchi.push(testoV(x, { dopo: 0.15 })));
+    blocchi.push({ tipo: 'esito', ok: null, t: t(comandi) });
+    if (memoria) {
+      blocchi.push({ tipo: 'testo', t: t('Hai già giocato al Cantiere VR?'), peso: 700, colore: CVR.COL.blu, dim: 0.95, dopo: 0.3 });
+      blocchi.push({ tipo: 'bottoni', colonne: 2, voci: [{ id: 'prima', t: t('È la prima volta'), stile: 'primario' }, { id: 'gia', t: t('Ho già giocato') }] });
+    } else blocchi.push({ tipo: 'bottoni', voci: [{ id: 'prima', t: t('Entra'), stile: 'primario' }] });
     apri({
-      blocchi: [
-        { tipo: 'etichetta', t: 'Prologo' },
-        { tipo: 'titolo', t: ap[0] || 'È martedì. Sono le sette e quaranta.' },
-        { tipo: 'testo', t: ap.slice(1).join(' ') },
-        { tipo: 'spazio', h: 0.3 },
-        { tipo: 'esito', ok: null, t: comandi },
-        { tipo: 'bottoni', voci: [{ id: 'via', t: 'Comincia', stile: 'primario' }] }
-      ],
-      azione: () => { chiudi(); faseDPI(); },
+      blocchi,
+      azione: (id) => {
+        G.primaPartita = memoria ? id === 'prima' : null;
+        if (id === 'gia') domandeMemoria(() => { chiudi(); faseDPI(); });
+        else { chiudi(); faseDPI(); }
+      },
       piede: CVR.VERSIONE
     });
+  }
+  function domandeMemoria(poi) {
+    G.fase = 'memoria'; aggiornaCartellina();
+    const storia = CVR.leggiLocale('cvr_memoria', {});
+    const chiave = (q) => String(q['ID domanda'] || q['Domanda']).trim();
+    const peso = (q) => { const s = storia[chiave(q)] || {}; return (s.no || 0) * 2 - (s.si || 0) * 0.5 + (s.si || s.no ? 0 : 1) + Math.random() * 1.2; };
+    const scelte = D().domande().map((q) => ({ q, p: peso(q) })).sort((a, b) => b.p - a.p).slice(0, 3).map((x) => x.q);
+    G.memoria = { fatte: 0, giuste: 0 };
+    let i = 0;
+    const testata = () => ({ tipo: 'etichetta', t: t('A memoria · {n} di {m}', { n: i + 1, m: scelte.length }) });
+    const domanda = () => {
+      if (i >= scelte.length) return fine();
+      apri({
+        blocchi: [testata(), { tipo: 'titolo', t: t(scelte[i]['Domanda']), v: scelte[i]['Domanda'] },
+          { tipo: 'testo', t: t('Rispondi nella testa o a voce, senza aiuti. Poi guarda la risposta.'), dim: 0.9, colore: CVR.COL.grigio },
+          { tipo: 'bottoni', voci: [{ id: 'mostra', t: t('Mostra la risposta'), stile: 'primario' }] }],
+        azione: () => risposta(scelte[i])
+      });
+    };
+    const risposta = (q) => {
+      const riga = String(q['Riga collegata'] || '').trim();
+      apri({
+        blocchi: [testata(), { tipo: 'testo', t: t(q['Domanda']), peso: 700, colore: CVR.COL.blu, dim: 0.95 },
+          { tipo: 'riga', t: t(q['Risposta']), codice: D().eId(riga) ? codiceRiga(riga) : t('Risposta'), bordo: CVR.COL.blu2, sfondo: '#eaf2fb', v: q['Risposta'] },
+          { tipo: 'testo', t: t('Ti era venuta in mente?'), peso: 700, dim: 0.92, dopo: 0.3 },
+          { tipo: 'bottoni', colonne: 2, voci: [{ id: 'si', t: t('Sì, più o meno così') }, { id: 'no', t: t('No, non così') }] }],
+        azione: (id) => {
+          const s = storia[chiave(q)] || (storia[chiave(q)] = { si: 0, no: 0 });
+          s[id]++; CVR.scriviLocale('cvr_memoria', storia);
+          G.memoria.fatte++;
+          if (id === 'si') { G.memoria.giuste++; CVR.Suoni.ok(); }
+          i++; domanda();
+        }
+      });
+    };
+    const fine = () => {
+      const m = G.memoria, tutte = m.giuste === m.fatte;
+      const x = tutte ? V('Il ricordo è pronto: oggi lo metti alla prova in cantiere.') : V('Ripescare a memoria, anche sbagliando, aiuta a ricordare più a lungo. Le domande mancate tornano la prossima volta.');
+      apri({
+        blocchi: [{ tipo: 'etichetta', t: t('A memoria') }, { tipo: 'esito', ok: tutte ? true : null, t: t('{a} risposte su {b}.', { a: m.giuste, b: m.fatte }) }, testoV(x),
+          { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Vai all\'ingresso'), stile: 'primario' }] }],
+        azione: () => poi()
+      });
+    };
+    domanda();
   }
   function faseDPI() {
     G.fase = 'dpi'; aggiornaCartellina();
     CVR.Mov.vai('terra', CVR.S.punti.dpi.clone(), new THREE.Vector3(-2.0, 1.2, 11.0));
     setTimeout(() => {
-      apri({
-        blocchi: [
-          { tipo: 'etichetta', t: 'Ingresso in cantiere' },
-          { tipo: 'titolo', t: 'Prima di entrare: i tuoi DPI' },
-          { tipo: 'testo', t: 'Sul tavolo c\'è l\'elmetto, sul supporto l\'imbracatura. Puntali con il raggio e premi il grilletto per indossarli.' },
-          { tipo: 'bottoni', voci: [{ id: 'ok', t: 'Ho capito', stile: 'primario' }] }
-        ],
-        azione: () => chiudi()
-      }, 1.25);
+      const istr = CVR.Mov.desktop ? V('Sul tavolo c\'è l\'elmetto, sul supporto l\'imbracatura. Puntali e clicca per indossarli.') : V('Sul tavolo c\'è l\'elmetto, sul supporto l\'imbracatura. Puntali e premi il grilletto per indossarli.');
+      const blocchi = [{ tipo: 'etichetta', t: G.rosa ? t('Rosa · capocantiere') : t('Ingresso') }];
+      if (G.rosa) { rosaParla(true); blocchi.push(battuta(0, 'Buongiorno. Oggi il giro lo fai tu.')); }
+      blocchi.push({ tipo: 'titolo', t: t('Prima di entrare: i tuoi DPI') }, testoV(istr), { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Ho capito'), stile: 'primario' }] });
+      apri({ blocchi, azione: () => { rosaParla(false); chiudi(); } }, 1.1, G.rosa ? 0.62 : 0, versoRosa());
     }, 500);
   }
   function dpiCasco() {
@@ -191,12 +318,13 @@
     const riga = D().testo(D().campo('TUT1', 'Riga o prescrizione giusta') || 'FL-330-4.2');
     const desk = CVR.Mov.desktop;
     G.attesaSottogola = !desk;
+    const x = desk ? V('Premi il pulsante per allacciare il sottogola.') : V('Fallo davvero: porta la mano sotto il mento e premi il grilletto.');
     apri({
       blocchi: [
-        { tipo: 'etichetta', t: 'La prima riga della check list' },
-        { tipo: 'riga', t: riga, codice: 'FL-330 · Rifacimento di copertura' },
-        { tipo: 'testo', t: desk ? 'Premi il pulsante per allacciare il sottogola.' : 'Fallo davvero: porta la mano sotto il mento e premi il grilletto.' },
-        { tipo: 'bottoni', voci: [{ id: 'allaccia', t: 'Allaccia il sottogola', stile: desk ? 'primario' : 'opzione' }] }
+        { tipo: 'etichetta', t: t('La prima riga della check list') },
+        { tipo: 'riga', t: t(riga), codice: 'FL-330 · ' + t('Rifacimento di copertura'), v: riga },
+        testoV(x),
+        { tipo: 'bottoni', voci: [{ id: 'allaccia', t: t('Allaccia il sottogola'), stile: desk ? 'primario' : 'opzione' }] }
       ],
       azione: (id) => { if (id === 'allaccia') allacciaSottogola(); }
     }, 1.0);
@@ -206,28 +334,23 @@
     G.dpi.sottogola = true; G.attesaSottogola = false;
     CVR.Suoni.aggancio(); CVR.vibra(CVR.manoDominante, 0.8, 90);
     chiudi(); aggiornaCartellina();
-    CVR.avviso('Sottogola allacciato: il gesto si fa a terra, prima di salire.', true, 2600);
+    avviso(V('Sottogola allacciato: il gesto si fa a terra, prima di salire.'), true, 2600);
     controllaDPI();
   }
   function dpiImbrac() {
     if (G.dpi.imbrac) return;
     G.dpi.imbrac = true; G.dpiObj.imbrac.visible = false; CVR.Suoni.ok(); aggiornaCartellina();
-    CVR.avviso('Imbracatura indossata, cordino pronto.', true, 2000);
+    avviso(V('Imbracatura indossata, cordino pronto.'), true, 2000);
     controllaDPI();
   }
   function controllaDPI() {
     if (!(G.dpi.casco && G.dpi.sottogola && G.dpi.imbrac)) return;
     setTimeout(() => {
-      apri({
-        blocchi: [
-          { tipo: 'etichetta', t: 'Tempo 1 · Giro del cantiere' },
-          { tipo: 'titolo', t: 'Trova le anomalie' },
-          { tipo: 'testo', t: `Nel cantiere ci sono ${G.attive.length} anomalie, insieme a molte cose in regola. Quando ne vedi una, puntala e premi il grilletto.` },
-          { tipo: 'testo', t: 'Per ognuna dirai se è un gesto a rischio di chi lavora oppure una carenza del cantiere. Sali sul ponteggio con le scale e arriva fino alla copertura.' },
-          { tipo: 'bottoni', voci: [{ id: 'via', t: 'Entra in cantiere', stile: 'primario' }] }
-        ],
-        azione: () => { chiudi(); iniziaGiro(); }
-      });
+      const blocchi = [{ tipo: 'etichetta', t: t('Tempo 1 · Giro del cantiere') }, { tipo: 'titolo', t: t('Trova le anomalie') }];
+      if (G.rosa) { rosaParla(true); blocchi.push(battuta(1, 'Guarda tutto, anche quello che è in regola.')); }
+      blocchi.push(tv(V('Ci sono {n} anomalie, insieme a molte cose in regola. Quando ne vedi una, puntala e {p}. Sali con le scale fino alla copertura.'), { n: G.attive.length, p: premiIt() }));
+      blocchi.push({ tipo: 'bottoni', voci: [{ id: 'via', t: t('Entra in cantiere'), stile: 'primario' }] });
+      apri({ blocchi, azione: () => { rosaParla(false); chiudi(); iniziaGiro(); } }, 1.1, G.rosa ? 0.62 : 0, versoRosa());
     }, 900);
   }
 
@@ -243,7 +366,7 @@
     const manca = G.attive.find((id) => !G.trovate.includes(id));
     if (!manca) return;
     G.suggerimenti++; G.ultimaScoperta = Date.now() - 30000;
-    CVR.avviso('Suggerimento: ' + (D().campo(manca, 'Suggerimento') || 'guarda con calma ogni livello.'), null, 4200);
+    CVR.avviso(t('Suggerimento') + ': ' + (CVR.Anomalie.suggerimento(manca, D().campo(manca, 'Suggerimento')) || t('guarda con calma ogni livello.')), null, 4400);
     aggiornaCartellina();
   };
   G.zonaCliccata = function (id, el) {
@@ -251,120 +374,222 @@
     if (id === 'DPI-casco' && G.fase === 'dpi') return dpiCasco();
     if (id === 'DPI-imbrac' && G.fase === 'dpi') return dpiImbrac();
     if (id === 'ANCORA') return G.agganciaGiocatore();
+    if (id === 'MANO') return posaPezzo(true);
+    if (G.mano && G.mano.alza && el === G.mano.zonaAlza) return posaPezzo(true);
     if (G.fase !== 'giro' || G.pannelloAperto) return;
+    if (el.dataset.corretta) { avviso(T_('Già sistemata: ora è in regola.'), true, 1600); return; }
     el.object3D.getWorldPosition(v1);
     const modo = CVR.impostazioni.modalita;
-    if (/^A\d$/.test(id)) {
+    if (/^A\d+$/.test(id)) {
       if (!G.attive.includes(id)) return;
-      if (G.trovate.includes(id)) { CVR.avviso('L\'hai già segnalata.', null, 1500); return; }
+      if (G.trovate.includes(id)) { avviso('L\'hai già segnalata.', null, 1500); return; }
       G.ultimaScoperta = Date.now();
       if (modo !== 'conferma') { CVR.Suoni.trovato(); CVR.S.evidenzia(v1.clone()); } else CVR.Suoni.clic();
       CVR.vibra(CVR.manoDominante, 0.7, 60);
       scoperta(id);
-    } else if (/^R\d$/.test(id)) {
+    } else if (/^R\d+$/.test(id)) {
       const chiave = id + ':' + Math.round(v1.x * 2) + ':' + Math.round(v1.y);
       if (!G.segnalate.has(chiave)) { G.segnalate.add(chiave); G.falsi.push(id); }
-      if (modo === 'conferma') { CVR.Suoni.clic(); CVR.avviso('Segnalazione registrata.', null, 1500); return; }
+      if (modo === 'conferma') { CVR.Suoni.clic(); avviso('Segnalazione registrata.', null, 1500); return; }
       CVR.Suoni.no();
-      const sp = (D().campo(id, 'Spiegazione breve') || '').replace(/^in regola\s*[:.,]\s*/i, '');
-      CVR.avviso('Qui è in regola' + (sp ? ': ' + sp.charAt(0).toLowerCase() + sp.slice(1) : '.'), true, 3200);
+      const sp = D().campo(id, 'Spiegazione breve');
+      CVR.avviso(t(sp || 'Qui è in regola.'), true, 3600);
+      if (opz('voce') && sp) CVR.Voce.parla(sp);
     }
   };
-
+  function chiediSicurezza(poi) {
+    if (!opz('sicurezza')) return poi('');
+    apri({
+      blocchi: [
+        { tipo: 'etichetta', t: t('Prima di vedere la risposta') },
+        { tipo: 'titolo', t: t('Quanto sei sicuro?') },
+        { tipo: 'bottoni', colonne: 3, alto: 1.7, voci: [{ id: 'indovino', t: t('Tiro a indovinare') }, { id: 'abbastanza', t: t('Abbastanza') }, { id: 'sicuro', t: t('Sicuro') }] }
+      ],
+      azione: (id) => poi(id)
+    });
+  }
   function scoperta(id) {
     const tipo = D().campo(id, 'Tipo');
     const modo = CVR.impostazioni.modalita;
     apri({
       blocchi: [
-        { tipo: 'etichetta', t: 'Segnalazione' },
-        { tipo: 'titolo', t: 'Che cosa hai visto?' },
-        { tipo: 'testo', t: 'Decidi prima di sapere: è un comportamento della persona o una mancanza del cantiere?' },
+        { tipo: 'etichetta', t: t('Segnalazione') },
+        { tipo: 'titolo', t: t('Che cosa hai visto?') },
+        { tipo: 'testo', t: t('Decidi prima di sapere: è un comportamento della persona o una mancanza del cantiere?') },
         { tipo: 'bottoni', voci: [
-          { id: 'Gesto', t: 'Un gesto a rischio di chi lavora' },
-          { id: 'Cantiere', t: 'Una carenza del cantiere: protezioni, mezzi o DPI che mancano' }] }
+          { id: 'Gesto', t: t('Un gesto a rischio di chi lavora') },
+          { id: 'Cantiere', t: t('Una carenza del cantiere: protezioni, mezzi o DPI che mancano') }] }
       ],
       azione: (scelta) => {
         const giusto = scelta === tipo;
-        G.esiti[id] = { classe: scelta, classeOk: giusto, rigaOk: null };
+        G.esiti[id] = { classe: scelta, classeOk: giusto, rigaOk: null, sicurezza: '' };
         if (!G.trovate.includes(id)) G.trovate.push(id);
         aggiornaCartellina();
         if (modo === 'conferma') {
-          chiudi(); CVR.avviso('Segnalazione registrata.', null, 1500); verificaFineGiro(); return;
+          return chiediSicurezza((s) => {
+            G.esiti[id].sicurezza = s;
+            chiudi(); avviso('Segnalazione registrata.', null, 1500); verificaFineGiro();
+          });
         }
-        domandaRiga(id, giusto, scelta);
+        domandaRiga(id, giusto);
       }
     });
   }
-  function domandaRiga(id, classeOk, scelta) {
+  function domandaRiga(id, classeOk) {
     const tipo = D().campo(id, 'Tipo');
     const giusta = D().campo(id, 'Riga o prescrizione giusta');
     const distr = [D().campo(id, 'Distrattore 1 (ID o testo)'), D().campo(id, 'Distrattore 2 (ID o testo)')].filter(Boolean);
     const opzioni = CVR.mescola([{ id: 'giusta', t: D().testo(giusta) }].concat(distr.map((d, i) => ({ id: 'd' + i, t: D().testo(d), src: d }))));
-    const esitoClasse = classeOk
-      ? { tipo: 'esito', ok: true, t: tipo === 'Gesto' ? 'Giusto: è un gesto a rischio.' : 'Giusto: è una carenza del cantiere.' }
-      : { tipo: 'esito', ok: false, t: tipo === 'Gesto' ? 'Non proprio: qui il cantiere ha ciò che serve, è il gesto della persona a mancare.' : 'Non proprio: qui manca una protezione del cantiere, la persona non può rimediare da sola.' };
+    const x = classeOk
+      ? (tipo === 'Gesto' ? V('Giusto: è un gesto a rischio.') : V('Giusto: è una carenza del cantiere.'))
+      : (tipo === 'Gesto' ? V('Non proprio: qui il cantiere ha ciò che serve, è il gesto della persona a mancare.') : V('Non proprio: qui manca una protezione del cantiere, la persona non può rimediare da sola.'));
     apri({
       blocchi: [
-        esitoClasse,
-        { tipo: 'titolo', t: tipo === 'Gesto' ? 'Quale riga della check list osservi?' : 'Quale prescrizione non è rispettata?' },
-        { tipo: 'bottoni', voci: opzioni.map((o) => ({ id: o.id, t: o.t, sinistra: true })), dim: 0.9 }
+        { tipo: 'esito', ok: classeOk, t: t(x), v: x },
+        { tipo: 'titolo', t: tipo === 'Gesto' ? t('Quale riga della check list osservi?') : t('Quale prescrizione non è rispettata?') },
+        { tipo: 'bottoni', voci: opzioni.map((o) => ({ id: o.id, t: t(o.t), sinistra: true })), dim: 0.9 }
       ],
       azione: (scelta2) => {
-        const ok = scelta2 === 'giusta';
-        G.esiti[id].rigaOk = ok;
-        if (ok) CVR.Suoni.ok(); else CVR.Suoni.no();
         const scelto = opzioni.find((o) => o.id === scelta2);
-        const r = D().riga(giusta);
-        const blocchi = [
-          { tipo: 'esito', ok, t: ok ? 'Esatto.' : perche(scelto.src) },
-          { tipo: 'riga', t: D().testo(giusta), codice: codiceRiga(giusta) + (r && r.riferimento ? ' · ' + r.riferimento : '') },
-          { tipo: 'testo', t: D().campo(id, 'Spiegazione breve'), dim: 0.95 },
-          { tipo: 'bottoni', voci: [{ id: 'avanti', t: CVR.impostazioni.modalita === 'primadopo' ? 'Guarda la correzione' : 'Avanti', stile: 'primario' }] }
-        ];
-        apri({ blocchi, azione: () => { chiudi(); if (CVR.impostazioni.modalita === 'primadopo') correggi(id, true); verificaFineGiro(); } });
+        chiediSicurezza((s) => esitoRiga(id, scelta2 === 'giusta', scelto, s));
       }
     });
   }
-
-  /* correzione dell'anomalia (prima e dopo) */
+  function esitoRiga(id, ok, scelto, sicurezza) {
+    const e = G.esiti[id];
+    e.rigaOk = ok; e.sicurezza = sicurezza;
+    const tuttoGiusto = ok && e.classeOk;
+    const breve = opz('calano') && tuttoGiusto && G.serie >= 2;
+    G.serie = tuttoGiusto ? G.serie + 1 : 0;
+    if (ok) CVR.Suoni.ok(); else CVR.Suoni.no();
+    const giusta = D().campo(id, 'Riga o prescrizione giusta');
+    const r = D().riga(giusta);
+    const x = ok ? (sicurezza === 'indovino' ? V('Esatto, anche se tiravi a indovinare: ora sai perché.') : V('Esatto.')) : perche(scelto.src);
+    const testa = [{ tipo: 'esito', ok, t: t(x), v: x }];
+    const xs = V('Eri sicuro: è proprio l\'errore da ricordare, perché in cantiere si fa senza dubbi.');
+    if (!ok && sicurezza === 'sicuro') testa.push({ tipo: 'esito', ok: null, t: t(xs), v: xs });
+    testa.push({ tipo: 'riga', t: t(D().testo(giusta)), codice: codiceRiga(giusta) + (r && r.riferimento ? ' · ' + r.riferimento : '') });
+    const primadopo = CVR.impostazioni.modalita === 'primadopo';
+    const mano = opz('mani') && CVR.Anomalie.TIPI[id].mani;
+    const avanti = { id: 'avanti', t: mano ? t('Sistemala tu') : (primadopo ? t('Guarda la correzione') : t('Avanti')), stile: 'primario' };
+    const mostra = (aperta) => {
+      const sp = D().campo(id, 'Spiegazione breve');
+      const corpo = aperta || !breve ? [testoV(sp, { dim: 0.95 })] : [];
+      let voci = breve && !aperta ? [{ id: 'perche', t: t('Perché?') }, avanti] : [avanti];
+      if (mano) voci = voci.concat([{ id: 'dopo', t: t('Dopo') }]);
+      apri({
+        blocchi: testa.concat(corpo, [{ tipo: 'bottoni', colonne: Math.min(3, voci.length), voci }]),
+        azione: (z) => {
+          if (z === 'perche') return mostra(true);
+          chiudi();
+          if (z === 'avanti' && mano) return prendiPezzo(id);
+          if (primadopo || z === 'dopo') correggi(id, primadopo);
+          verificaFineGiro();
+        }
+      });
+    };
+    mostra(false);
+  }
   function correggi(id, mostra) {
-    const S = CVR.S;
     if (G.esiti[id]) G.esiti[id].corretta = true;
-    const pos = new THREE.Vector3();
-    if (id === 'A1') { S.meshFixA1.visible = true; pos.set((S.bayA1.x0 + S.bayA1.x1) / 2, S.bayA1.y + 0.5, S.P.zOut); }
-    if (id === 'A2') { S.grigliaLucernario.visible = true; pos.set(S.lucernario.x, S.yTetto(S.lucernario.z) + 0.2, S.lucernario.z); }
-    if (id === 'A3') {
-      const op = G.opA3; pos.copy(op.g.position).add(new THREE.Vector3(0, 1.6, 0));
-      op.sequenza([{ tipo: 'posa', posa: 'sottogola', dur: 1.6, meta: (o) => o.impostaSottogola(true) }, { tipo: 'posa', posa: 'lavoro', dur: 0.1 }]);
-      (S.zone.A3 || []).forEach((el) => { el.dataset.zona = 'R2'; });
-    }
-    if (id === 'A4') { S.pilaA4.visible = false; pos.set(S.pilaA4.position.x, S.pilaA4.position.y + 0.4, S.pilaA4.position.z); }
-    if (mostra) {
-      S.evidenzia(pos);
-      CVR.avviso('Correzione: ' + (D().campo(id, 'Correzione (prima e dopo)') || 'sistemato.'), true, 3200);
+    const pos = CVR.Anomalie.correggi(id);
+    if (mostra && pos) {
+      CVR.S.evidenzia(pos);
+      const c = D().campo(id, 'Correzione (prima e dopo)');
+      CVR.avviso(t('Correzione') + ': ' + t(c || 'sistemato.'), true, 3200);
     }
   }
+
+  /* ---------- correggere con le proprie mani ---------- */
+  function prendiPezzo(id) {
+    const m = CVR.Anomalie.daCorreggereAMano(id);
+    if (!m) { correggi(id, true); verificaFineGiro(); return; }
+    G.mano = Object.assign({ id }, m);
+    if (m.alza) {
+      // recinzione: si rialza puntandola e premendo il grilletto
+      G.mano.zonaAlza = m.alza.zonaTerra;
+      avviso(CVR.Mov.desktop ? V('Clicca la rete a terra per rialzarla.') : V('Punta la rete a terra e premi il grilletto per rialzarla.'), null, 3600);
+      CVR.S.evidenzia(m.bersaglio);
+      aggiornaCartellina();
+      return;
+    }
+    const gen = CVR.Mov.desktop ? CVR.camera.object3D : CVR.manoDominante.object3D;
+    m.pezzo.position.set(CVR.Mov.desktop ? 0.25 : 0, CVR.Mov.desktop ? -0.35 : 0, CVR.Mov.desktop ? -0.9 : -0.1);
+    if (CVR.Mov.desktop) m.pezzo.scale.multiplyScalar(0.6);
+    gen.add(m.pezzo);
+    // zona attorno al punto di arrivo: si posa puntandola (computer) o con la mano vicina (visore)
+    G.mano.zona = CVR.S.zona('MANO', 1.6, 1.0, 1.0, m.bersaglio.x, m.bersaglio.y, m.bersaglio.z);
+    G.mano.zona.classList.add('clic');
+    CVR.Suoni.aggancio();
+    avviso(CVR.Mov.desktop ? 'Ora clicca il punto arancione per posarlo.' : 'Portalo al punto arancione: avvicina la mano e premi il grilletto.', null, 4200);
+    aggiornaCartellina();
+  }
+  function posaPezzo(daClic) {
+    const m = G.mano; if (!m) return;
+    if (m.alza) {
+      if (!daClic) return;
+      const f = m.alza; G.mano = null;
+      CVR.Suoni.aggancio(); CVR.vibra(CVR.manoDominante, 0.8, 120);
+      CVR.Anomalie.rialza(f, () => { finePezzo(m.id); });
+      return;
+    }
+    if (!CVR.Mov.desktop && daClic) {
+      // nel visore il punto si raggiunge con la mano: dal raggio vale solo da vicino
+      CVR.Mov.testa(v1);
+      if (v1.distanceTo(m.bersaglio) > 2.6) { avviso('Avvicinati al punto arancione.', null, 1800); return; }
+    }
+    if (m.pezzo && m.pezzo.parent) m.pezzo.parent.remove(m.pezzo);
+    if (m.fantasma && m.fantasma.parent) m.fantasma.parent.remove(m.fantasma);
+    if (m.zona && m.zona.parentNode) {
+      Object.values(CVR.S.zone).forEach((l) => { const k = l.indexOf(m.zona); if (k >= 0) l.splice(k, 1); });
+      m.zona.parentNode.removeChild(m.zona);
+    }
+    G.mano = null;
+    CVR.Suoni.aggancio(); CVR.vibra(CVR.manoDominante, 0.9, 140);
+    finePezzo(m.id);
+  }
+  function finePezzo(id) {
+    G.aMano.push(id);
+    correggi(id, false);
+    CVR.Suoni.ok();
+    avviso(V('Fatto con le tue mani: ora è in regola.'), true, 2600);
+    aggiornaCartellina();
+    verificaFineGiro();
+  }
+  function annullaPezzo() {
+    const m = G.mano; if (!m) return;
+    if (m.pezzo && m.pezzo.parent) m.pezzo.parent.remove(m.pezzo);
+    if (m.fantasma && m.fantasma.parent) m.fantasma.parent.remove(m.fantasma);
+    if (m.zona && m.zona.parentNode) m.zona.parentNode.removeChild(m.zona);
+    G.mano = null;
+    correggi(m.id, false);
+  }
+
   function verificaFineGiro() {
-    if (G.fase === 'giro' && G.trovate.length >= G.attive.length && G.tetto) setTimeout(() => { if (!G.pannelloAperto) fineGiro(); }, 1800);
+    // la caduta trattenuta, se accesa, viene prima della fine del giro
+    if (opz('caduta') && !G.caduta && G.tetto) return;
+    if (G.fase === 'giro' && G.trovate.length >= G.attive.length && G.tetto && !G.mano) setTimeout(() => { if (!G.pannelloAperto && G.fase === 'giro') fineGiro(); }, 1800);
   }
   G.chiediFineGiro = function () {
     if (G.pannelloAperto) return;
     const manca = G.attive.length - G.trovate.length;
-    if (manca === 0 && G.tetto) return fineGiro();
+    if (manca === 0 && G.tetto && !G.mano) return fineGiro();
     const righe = [];
-    if (manca > 0) righe.push(`Hai trovato ${G.trovate.length} anomalie su ${G.attive.length}.`);
-    if (!G.tetto) righe.push('Non sei ancora salito in copertura.');
+    if (manca > 0) righe.push(t('Hai trovato {a} anomalie su {b}.', { a: G.trovate.length, b: G.attive.length }));
+    if (!G.tetto) righe.push(t('Non sei ancora salito in copertura.'));
+    if (G.mano) righe.push(t('Hai ancora in mano un pezzo da posare.'));
     apri({
       blocchi: [
-        { tipo: 'etichetta', t: 'Tempo 1' }, { tipo: 'titolo', t: 'Chiudi il giro?' },
+        { tipo: 'etichetta', t: t('Tempo 1') }, { tipo: 'titolo', t: t('Chiudi il giro?') },
         { tipo: 'testo', t: righe.join(' ') },
-        { tipo: 'bottoni', colonne: 2, voci: [{ id: 'cerca', t: 'Continuo a cercare' }, { id: 'chiudi', t: 'Chiudo il giro', stile: 'primario' }] }
+        { tipo: 'bottoni', colonne: 2, voci: [{ id: 'cerca', t: t('Continuo a cercare') }, { id: 'chiudi', t: t('Chiudo il giro'), stile: 'primario' }] }
       ],
       azione: (id) => { chiudi(); if (id === 'chiudi') fineGiro(); }
     });
   };
   function fineGiro() {
     if (G.fase !== 'giro') return;
+    annullaPezzo();
     G.fase = 'fineGiro'; G.fineGiroT = Date.now();
     CVR.S.attivaZone(false);
     // il cantiere viene sistemato per ciò che è stato segnalato
@@ -374,100 +599,231 @@
     sceltaPunto();
   }
   function rivediGiro(poi) {
+    const nomi = NOMI();
     const coppie = G.attive.map((id) => {
       const e = G.esiti[id];
-      if (!e) return [NOMI[id] + ': non trovata', '✗', CVR.COL.rosso];
-      return [`${NOMI[id]}: ${D().campo(id, 'Tipo').toLowerCase()}`, e.classeOk ? '✓' : '✗', e.classeOk ? CVR.COL.verde : CVR.COL.rosso];
+      if (!e) return [nomi[id] + ': ' + t('non trovata'), '✗', CVR.COL.rosso];
+      return [`${nomi[id]}: ${t(D().campo(id, 'Tipo') === 'Gesto' ? T_('gesto') : T_('cantiere'))}`, e.classeOk ? '✓' : '✗', e.classeOk ? CVR.COL.verde : CVR.COL.rosso];
     });
-    if (G.falsi.length) coppie.push(['Elementi in regola segnalati', String(G.falsi.length), CVR.COL.arancio]);
-    apri({
-      blocchi: [{ tipo: 'etichetta', t: 'Tempo 1 · Le tue segnalazioni' }, { tipo: 'titolo', t: 'Come è andato il giro' }, { tipo: 'dati', coppie },
-        { tipo: 'testo', t: 'Le spiegazioni complete sono nel riepilogo finale.', dim: 0.85, colore: CVR.COL.grigio },
-        { tipo: 'bottoni', voci: [{ id: 'ok', t: 'Avanti', stile: 'primario' }] }],
-      azione: () => { chiudi(); poi(); }
-    });
+    if (G.falsi.length) coppie.push([t('Elementi in regola segnalati'), String(G.falsi.length), CVR.COL.arancio]);
+    const sicuriSbagliati = G.trovate.filter((id) => G.esiti[id] && !G.esiti[id].classeOk && G.esiti[id].sicurezza === 'sicuro').length;
+    const blocchi = [{ tipo: 'etichetta', t: t('Tempo 1 · Le tue segnalazioni') }, { tipo: 'titolo', t: t('Come è andato il giro') }, { tipo: 'dati', coppie }];
+    if (sicuriSbagliati) blocchi.push({ tipo: 'esito', ok: null, t: t('Errori fatti con sicurezza: {n}. Sono i più utili da ricordare.', { n: sicuriSbagliati }) });
+    blocchi.push({ tipo: 'testo', t: t('Le spiegazioni complete sono nel riepilogo finale.'), dim: 0.85, colore: CVR.COL.grigio },
+      { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }] });
+    apri({ blocchi, azione: () => { chiudi(); poi(); } });
   }
 
-  /* ---------- aggancio del corsista e livelli ---------- */
+  /* ---------- aggancio del corsista, livelli, vento, caduta trattenuta ---------- */
   G.agganciaGiocatore = function () {
     if (CVR.giocatoreAgganciato || !CVR.accessoAperto || CVR.Mov.livello !== 'L4') return;
     CVR.Mov.piedi(v1);
-    if (v1.distanceTo(CVR.S.ancora) > 4) { CVR.avviso('Avvicinati all\'accesso alla copertura.', null, 1800); return; }
+    if (v1.distanceTo(CVR.S.ancora) > 4) { avviso('Avvicinati all\'accesso alla copertura.', null, 1800); return; }
     CVR.giocatoreAgganciato = true;
     CVR.Suoni.aggancio(); CVR.vibra(CVR.manoDominante, 0.9, 120);
     CVR.Mov.aggiornaSegnali();
     G.agganciato = true;
-    CVR.avviso(D().campo('AGG1', 'Spiegazione breve') || 'Agganciato: ora puoi salire.', true, 3600);
+    const sp = D().campo('AGG1', 'Spiegazione breve') || 'Agganciato: ora puoi salire.';
+    CVR.avviso(t(sp), true, 3600); if (opz('voce')) CVR.Voce.parla(sp);
   };
+  function segnaleQuota() {
+    CVR.Suoni.raffica();
+    [CVR.manoDominante, CVR.manoNonDominante].forEach((m) => CVR.vibra(m, 0.85, 280));
+    setTimeout(() => [CVR.manoDominante, CVR.manoNonDominante].forEach((m) => CVR.vibra(m, 0.5, 200)), 520);
+    if (!G.segnaleVisto) {
+      G.segnaleVisto = true;
+      setTimeout(() => avviso(V('Ultimo impalcato: sale il vento e si vede il bordo del tetto. È il momento di agganciarsi.'), null, 4600), 700);
+    }
+  }
   G.cambioLivello = function (nuovo, prima) {
-    if (nuovo === 'tetto' && G.fase === 'giro' && !G.tetto) { G.tetto = true; aggiornaCartellina(); verificaFineGiro(); }
+    if (nuovo === 'tetto' && G.fase === 'giro' && !G.tetto) { G.tetto = true; aggiornaCartellina(); verificaFineGiro(); if (opz('caduta') && !G.caduta) setTimeout(proponiCaduta, 1600); }
     if (prima === 'tetto' && nuovo === 'L4') { CVR.giocatoreAgganciato = false; CVR.Mov.aggiornaSegnali(); }
+    else if (nuovo === 'L4' && G.fase === 'giro' && !CVR.giocatoreAgganciato && opz('vento')) segnaleQuota();
   };
+  /* scena facoltativa: annunciata, si può saltare; il punto di vista scende di mezzo metro e il cordino trattiene */
+  function proponiCaduta() {
+    if (G.fase !== 'giro' || CVR.Mov.livello !== 'tetto' || G.pannelloAperto) { if (G.fase === 'giro' && !G.caduta) setTimeout(proponiCaduta, 2500); return; }
+    const x = V('Scena facoltativa: vicino al bordo il piede scivola e il cordino ti trattiene. È breve e senza vista nel vuoto. Vuoi provarla?');
+    apri({
+      blocchi: [{ tipo: 'etichetta', t: t('Caduta trattenuta') }, testoV(x), { tipo: 'bottoni', colonne: 2, voci: [{ id: 'si', t: t('Sì, sono pronto'), stile: 'primario' }, { id: 'no', t: t('No, salta') }] }],
+      azione: (id) => {
+        chiudi();
+        if (id === 'no') { G.caduta = 'saltata'; verificaFineGiro(); return; }
+        G.caduta = 'in attesa';
+        const S = CVR.S, z = 4.55, pos = new THREE.Vector3(S.ACC.x - 1.1, S.yTetto(z) + 0.02, z);
+        if (!G.marcatoreCaduta) {
+          G.marcatoreCaduta = new THREE.Mesh(new THREE.CircleGeometry(0.32, 24), new THREE.MeshBasicMaterial({ color: 0xE8711A, transparent: true, opacity: 0.75 }));
+          CVR.scena.object3D.add(G.marcatoreCaduta);
+          G.zonaCaduta = CVR.S.zona('CADUTA', 0.8, 0.3, 0.8, pos.x, pos.y + 0.1, pos.z);
+          G.zonaCaduta.addEventListener('click', () => { if (G.caduta === 'in attesa') CVR.Mov.vai('tetto', pos.clone(), pos.clone().add(new THREE.Vector3(0, 0.5, 3))); });
+        }
+        G.marcatoreCaduta.position.copy(pos); G.marcatoreCaduta.rotation.x = -Math.PI / 2 + Math.atan(0.32); G.marcatoreCaduta.visible = true;
+        G.puntoCaduta = pos;
+        avviso(V('Vai sul punto arancione vicino al bordo.'), null, 3200);
+      }
+    });
+  }
+  function tickCaduta() {
+    if (G.caduta !== 'in attesa' || CVR.Mov.livello !== 'tetto') return;
+    CVR.Mov.piedi(v1);
+    if (Math.hypot(v1.x - G.puntoCaduta.x, v1.z - G.puntoCaduta.z) > 0.75) return;
+    G.caduta = 'fatta'; G.marcatoreCaduta.visible = false;
+    CVR.togliAvviso(); chiudi();
+    const rig = CVR.Mov.rig.object3D, y0 = rig.position.y;
+    const velo = vignetta(true);
+    CVR.Suoni.scivolata();
+    [CVR.manoDominante, CVR.manoNonDominante].forEach((m) => CVR.vibra(m, 1, 380));
+    let tt = 0;
+    CVR.anima((dt) => {
+      tt += dt / CVR.velocita;
+      const s = tt / 1000;
+      let dy;
+      if (s < 0.32) dy = -0.5 * (s / 0.32) ** 2;                      // scivola
+      else if (s < 0.6) dy = -0.5 - 0.06 * Math.sin((s - 0.32) / 0.28 * Math.PI);   // il cordino tende
+      else if (s < 1.8) dy = -0.5;
+      else if (s < 3.3) dy = -0.5 * (1 - (s - 1.8) / 1.5);           // ti rialzi
+      else dy = 0;
+      rig.position.y = y0 + dy;
+      velo.material.opacity = s < 2.6 ? Math.min(0.85, s * 3) : Math.max(0, 0.85 - (s - 2.6) * 1.2);
+      if (s >= 3.4) {
+        rig.position.y = y0; vignetta(false);
+        const x = V('Il cordino agganciato alla linea vita ti ha trattenuto: è il gesto di prima, all\'accesso, che ti ha protetto.');
+        apri({ blocchi: [{ tipo: 'etichetta', t: t('Caduta trattenuta') }, { tipo: 'esito', ok: true, t: t(x), v: x }, { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }] }], azione: () => { chiudi(); verificaFineGiro(); } });
+        return false;
+      }
+      return true;
+    });
+  }
+  function vignetta(on) {
+    if (!G.velo) {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+      // tunnel: il centro resta chiaro, i lati si scuriscono (riduce il malessere da movimento)
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.18, 'rgba(0,0,0,0)'); gr.addColorStop(0.32, 'rgba(0,0,0,0.55)');
+      gr.addColorStop(0.45, 'rgba(0,0,0,0.93)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+      x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+      const tx = new THREE.CanvasTexture(c);
+      G.velo = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
+      G.velo.position.set(0, 0, -0.32); G.velo.renderOrder = 999;
+      CVR.camera.object3D.add(G.velo);
+    }
+    G.velo.visible = on; if (!on) G.velo.material.opacity = 0;
+    return G.velo;
+  }
 
   /* ---------- Tempo 2: punto di osservazione ---------- */
   function sceltaPunto() {
     G.fase = 'scelta'; aggiornaCartellina();
+    CVR.Anomalie.liberaPerOsservazione();
     CVR.accessoAperto = false; CVR.Mov.nascondiSegnali = true;
     if (CVR.Mov.livello === 'tetto') { CVR.giocatoreAgganciato = false; CVR.Mov.vai('L4', CVR.S.punti.accesso.clone(), null, true); }
     CVR.Mov.aggiornaSegnali();
+    const x = V('Per ogni passaggio segna una tacca: sicura se si aggancia prima di salire, a rischio se no, N/A se nessuno sale.');
+    const x2 = V('Prima di ogni salita prevedi sulla cartellina se si aggancerà.');
+    const blocchi = [{ tipo: 'etichetta', t: t('Tempo 2 · Osservazione') }, { tipo: 'titolo', t: t('Osserva la squadra') }];
+    if (G.rosa) blocchi.push(battuta(2, 'Adesso la squadra sale in copertura.'));
+    blocchi.push(testoV(x, { dim: 0.92 }));
+    if (opz('previsione')) blocchi.push(testoV(x2, { dim: 0.92 }));
+    blocchi.push({ tipo: 'riga', t: t(D().testo(RIGA_OSS)), codice: t('Scheda') + ' OP-024 · ' + t('riga') + ' 4.4', dim: 0.92 },
+      { tipo: 'testo', t: t('Da dove vuoi osservare?'), peso: 700 },
+      { tipo: 'bottoni', colonne: 2, voci: [{ id: 'A', t: t('Dal basso, fuori dalla recinzione') }, { id: 'B', t: t('Dal ponteggio, vicino all\'accesso') }] });
     apri({
-      blocchi: [
-        { tipo: 'etichetta', t: 'Tempo 2 · Osservazione' },
-        { tipo: 'titolo', t: 'Osserva la squadra' },
-        { tipo: 'testo', t: 'La squadra sale in copertura dal ponteggio. Per ogni passaggio segna una tacca sulla cartellina: sicura se si aggancia prima di salire, a rischio se non si aggancia, N/A se nessuno sale.' },
-        { tipo: 'riga', t: D().testo(RIGA_OSS), codice: 'Scheda OP-024 · riga 4.4' },
-        { tipo: 'testo', t: 'Da dove vuoi osservare?', peso: 700 },
-        { tipo: 'bottoni', colonne: 2, voci: [{ id: 'A', t: 'Dal basso, fuori dalla recinzione' }, { id: 'B', t: 'Dal ponteggio, vicino all\'accesso' }] }
-      ],
+      blocchi,
       azione: (id) => {
         chiudi();
         const S = CVR.S, guarda = S.punti.accesso.clone().add(new THREE.Vector3(0, 1.2, 0));
         if (id === 'A') CVR.Mov.vai('terra', S.punti.puntoA.clone(), guarda); else CVR.Mov.vai('L4', S.punti.puntoB.clone(), guarda);
-        G.puntoScelto = id;
+        G.puntoScelto = id; G.puntoOss = { livello: id === 'A' ? 'terra' : 'L4', pos: (id === 'A' ? S.punti.puntoA : S.punti.puntoB).clone() };
         setTimeout(() => iniziaOsservazione('base'), 1400);
       }
     });
   }
 
-  /* ---------- Tempo 2: passaggi della squadra ---------- */
-  function iniziaOsservazione(quale) {
-    G.fase = quale; G.tacche = { S: 0, R: 0, NA: 0 }; G.storicoTacche = [];
-    let tipi;
+  /* ---------- Tempo 2: la squadra (personaggi inventati) ---------- */
+  /* linea di base: Franco, l'esperto, si fida troppo; Luca, il giovane, fa come chi è salito prima; Mihai, Ardit e Paolo
+     si agganciano; Sandro e Ionuț dipendono dalla giornata; Giorgio porta su un secchio e non sale. */
+  function squadra(quale) {
+    const lungo = G.livello !== 'Base';
     if (quale === 'base') {
-      G.tentativiBase++;
-      const rischio = Math.random() < 0.5 ? 2 : 3;
-      tipi = CVR.mescola(['R', 'R', 'R'].slice(0, rischio).concat(['S', 'S', 'S', 'S', 'S'].slice(0, 5 - rischio)).concat(['NA']));
-    } else {
-      const ef = (G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0);
-      const rischio = ef === 2 ? 0 : ef === 1 ? 1 : 2;
-      tipi = CVR.mescola(['R', 'R'].slice(0, rischio).concat(['S', 'S', 'S', 'S'].slice(0, 4 - rischio)));
+      const piano = { franco: 'R', luca: 'copia', mihai: 'S', ardit: 'S', sandro: Math.random() < 0.5 ? 'R' : 'S', giorgio: 'NA' };
+      if (lungo) { piano.paolo = 'S'; piano.ionut = Math.random() < 0.4 ? 'R' : 'S'; }
+      let ordine = CVR.mescola(Object.keys(piano));
+      const rischi = Object.values(piano).filter((x) => x === 'R').length;
+      if (rischi < 2) { ordine = ordine.filter((c) => c !== 'luca'); ordine.splice(ordine.indexOf('franco') + 1, 0, 'luca'); }
+      return ordine.map((chi) => ({ chi, previsto: piano[chi] }));
     }
-    G.eventi = tipi.map((t, i) => ({ n: i + 1, previsto: t, reale: null, vicino: false, tacca: null, iniziato: false, finito: false, chiusura: Infinity }));
+    // dopo il feedback: due frasi efficaci, tutti agganciati; una, resta Franco; nessuna, anche Luca (e Ionuț) tornano indietro
+    const ef = (G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0);
+    const piano = { franco: ef === 2 ? 'S' : 'R', luca: ef === 0 ? 'R' : 'S', mihai: 'S', sandro: 'S' };
+    if (lungo) piano.ionut = ef === 0 ? 'R' : 'S';
+    return CVR.mescola(Object.keys(piano)).map((chi) => ({ chi, previsto: piano[chi] }));
+  }
+  function iniziaOsservazione(quale) {
+    G.fase = quale; G.tacche = { S: 0, R: 0, NA: 0 }; G.storicoTacche = []; G.esitoPrev = null;
+    if (quale === 'base') G.tentativiBase++;
+    G.eventi = squadra(quale).map((x, i) => ({ n: i + 1, chi: x.chi, previsto: x.previsto, reale: null, vicino: false, tacca: null,
+      iniziato: false, finito: false, chiusura: Infinity, previsione: null }));
     G.prossimo = 0; G.tProssimo = CVR.tempo + 1500;
+    // imprevisto: una sola volta, nella linea di base, mentre qualcuno sta per salire
+    G.imprevistoAl = (quale === 'base' && opz('imprevisti') && !G.imprevisto) ? 2 + Math.floor(Math.random() * (G.eventi.length - 3)) : -1;
     aggiornaCartellina();
-    CVR.avviso(quale === 'base' ? 'Osserva e segna una tacca per ogni passaggio.' : 'Seconda osservazione: stessa riga, stessa attenzione.', null, 2600);
+    avviso(quale === 'base' ? (opz('previsione') ? 'Prevedi, osserva, segna una tacca per ogni passaggio.' : 'Osserva e segna una tacca per ogni passaggio.') : 'Seconda osservazione: stessa riga, stessa attenzione.', null, 2800);
+    if (opz('regista')) Regia.avvia();
   }
   function lanciaEvento(ev) {
     const S = CVR.S, y = S.livelli.L4, z = 6.0;
     ev.iniziato = true; ev.tInizio = CVR.tempo;
-    const op = CVR.nuovoOperaio({ aspetto: Math.floor(Math.random() * 4), imbracatura: true, pos: new THREE.Vector3(0.4, y, z), direzione: Math.PI / 2 });
+    const op = CVR.nuovoOperaio({ aspetto: ev.chi, imbracatura: true, secchio: ev.previsto === 'NA', pos: new THREE.Vector3(0.4, y, z), direzione: Math.PI / 2 });
+    op.ruoloTempo2 = true;
     ev.op = op;
     const decisione = new THREE.Vector3(S.ACC.x - 0.35, y, z);
-    const passi = [{ tipo: 'vai', a: decisione, vel: 1.15 }, { tipo: 'chiama', fn: () => decidi(ev) }];
-    op.sequenza(passi);
+    op.sequenza([{ tipo: 'vai', a: decisione, vel: 1.15 }, { tipo: 'chiama', fn: (o) => {
+      ev.arrivato = CVR.tempo;
+      o.sequenza([{ tipo: 'posa', posa: 'fermo', dur: 30, verso: Math.PI }]);
+    } }]);
+    G.esitoPrev = null;
     aggiornaCartellina();
+    Regia.stato(ev);
+    if (ev.n === G.imprevistoAl || Regia.imprevistoChiesto) imprevisto(ev);
+    if (G.livello === 'Avanzato' && Math.random() < 0.35) chiamataRadio();
   }
+  G.prevedi = function (v) {
+    const cur = eventoCorrente();
+    if (!cur || cur.tDecisione || (G.fase !== 'base' && G.fase !== 'dopo')) return;
+    cur.previsione = v;
+    aggiornaCartellina();
+  };
   function decidi(ev) {
     const S = CVR.S, op = ev.op, y = S.livelli.L4;
+    // regista: il comando per questo passaggio (o per il prossimo) prevale sul personaggio
+    // regista: il comando del docente vale per il prossimo che sale (chi porta solo il secchio non lo consuma)
+    const cmd = ev.previsto !== 'NA' ? Regia.comandoPer(ev) : null;
+    if (cmd === 'S' || cmd === 'R') { ev.previsto = cmd; ev.regia = cmd; G.regiaUsata = true; }
+    if (ev.previsto === 'copia') {
+      const prima = G.eventi.slice(0, ev.n - 1).reverse().find((e) => e.reale === 'S' || e.reale === 'R');
+      ev.previsto = prima ? prima.reale : 'S'; ev.copia = true;
+    }
     CVR.Mov.testa(v1);
     const acc = S.punti.accesso.clone().add(new THREE.Vector3(0, 1.4, 0));
-    ev.vicino = v1.distanceTo(acc) < 5;
-    ev.reale = ev.previsto === 'R' && ev.vicino ? 'S' : ev.previsto;
+    ev.vicino = !G.assente && v1.distanceTo(acc) < 5;
+    // il comando del regista vale anche da vicino; altrimenti chi si sente osservato si aggancia (Hawthorne)
+    ev.reale = ev.previsto === 'R' && ev.vicino && opz('hawthorne') && !ev.regia ? 'S' : ev.previsto;
+    // la squadra che si corregge: dopo un feedback efficace, un collega ferma chi non si aggancia
+    if (G.fase === 'dopo' && ev.reale === 'R' && G.fbCorr && opz('squadra') && !ev.regia) {
+      ev.reale = 'S'; ev.fermato = true; G.correzioniSquadra++;
+      squadraCorregge(ev);
+    }
+    if (G.assente) ev.nonVisto = true;
     ev.tDecisione = CVR.tempo;
-    const verso = Math.PI; // verso la copertura
+    if (ev.reale === 'NA') G.esitoPrev = { ok: null, na: true, t: CVR.tempo };
+    else if (ev.previsione) { ev.previsioneOk = ev.previsione === ev.reale; G.esitoPrev = { ok: ev.previsioneOk, t: CVR.tempo }; }
+    else G.esitoPrev = { ok: null, t: CVR.tempo };
+    aggiornaCartellina();
+    Regia.stato(ev);
+    const verso = Math.PI;
     const passi = [];
+    if (ev.fermato) passi.push({ tipo: 'posa', posa: 'fermo', dur: 1.6, verso });
     if (ev.reale === 'NA') {
-      op.secchio.visible = true;
       passi.push({ tipo: 'posa', posa: 'appoggia', dur: 1.2, verso, meta: (o) => { o.secchio.visible = false; G.secchioA = secchioAccesso(); } });
       passi.push({ tipo: 'vai', a: new THREE.Vector3(0.4, y, 6.0), vel: 1.15 });
       passi.push({ tipo: 'chiama', fn: () => fineEvento(ev) });
@@ -486,6 +842,19 @@
     }
     op.sequenza(passi);
   }
+  /* un collega già salito si gira e lo ferma: «Aspetta, aggancia prima!» */
+  function squadraCorregge(ev) {
+    const prima = G.eventi.slice(0, ev.n - 1).reverse().find((e) => e.reale === 'S' && e.chi !== ev.chi);
+    const chi = prima ? nomeDi(prima.chi) : t('Un collega');
+    const x = V('Aspetta, aggancia prima!');
+    if (!G.fumetto) G.fumetto = new CVR.Pannello({ larghezza: 0.62, altezza: 0.22, px: 640 });
+    G.fumetto.mostra({ blocchi: [{ tipo: 'etichetta', t: chi }, { tipo: 'testo', t: '«' + t(x) + '»', peso: 800, colore: CVR.COL.blu, dim: 1.1 }] });
+    const p = ev.op.g.position.clone().add(new THREE.Vector3(0, 2.25, -0.3));
+    G.fumetto.el.object3D.position.copy(p);
+    CVR.camera.object3D.getWorldPosition(v1); G.fumetto.el.object3D.lookAt(v1);
+    if (opz('voce')) CVR.Voce.parla(x);
+    setTimeout(() => { if (G.fumetto) G.fumetto.nascondi(); }, 3200);
+  }
   function secchioAccesso() {
     if (G.secchioMesh) { G.secchioMesh.visible = true; return G.secchioMesh; }
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.26, 10), new THREE.MeshLambertMaterial({ color: 0x3a3d42 }));
@@ -495,6 +864,7 @@
   function fineEvento(ev) {
     ev.finito = true; ev.chiusura = CVR.tempo + 4500;
     CVR.togliOperaio(ev.op); ev.op = null;
+    aggiornaCartellina();
   }
   G.tacca = function (tipo) {
     if (G.fase !== 'base' && G.fase !== 'dopo') return;
@@ -511,47 +881,114 @@
     G.tacche[u.tipo]--; if (u.ev && u.ev.tacca === u.tipo) u.ev.tacca = null;
     aggiornaCartellina();
   };
+
+  /* ---------- imprevisti: una chiamata proprio mentre qualcuno sale ---------- */
+  const IMPREVISTI = [
+    { k: 'fornitore', chi: 'Mihai', voce: V('Preposto, al cancello c\'è il fornitore dei coppi: ti aspetta per firmare la bolla.'), dove: new THREE.Vector3(0.2, 0, 13.6), cosa: V('Firmi la bolla del fornitore al cancello.') },
+    { k: 'montacarichi', chi: 'Ardit', voce: V('Preposto, il montacarichi si è fermato al secondo piano: puoi venire a vedere?'), dove: new THREE.Vector3(7.4, 0, 7.6), cosa: V('Guardi il montacarichi fermo con Ardit.') },
+    { k: 'collega', chi: 'Giorgio', voce: V('Mi tieni la scala un attimo? Faccio subito.'), dove: new THREE.Vector3(-6.8, 0, 9.0), cosa: V('Tieni la scala a Giorgio vicino alla baracca.') }
+  ];
+  function imprevisto(ev) {
+    const scelto = Regia.imprevistoChiesto ? IMPREVISTI.find((x) => x.k === Regia.imprevistoChiesto) || IMPREVISTI[0] : IMPREVISTI[Math.floor(Math.random() * IMPREVISTI.length)];
+    Regia.imprevistoChiesto = null;
+    G.imprevisto = { k: scelto.k, scelta: '', n: ev.n };
+    if (scelto.k === 'fornitore') CVR.Suoni.clacson(); else CVR.Suoni.radio();
+    setTimeout(() => {
+      apri({
+        blocchi: [{ tipo: 'etichetta', t: t('Imprevisto') + ' · ' + scelto.chi }, { tipo: 'testo', t: '«' + t(scelto.voce) + '»', peso: 700, colore: CVR.COL.blu, v: scelto.voce },
+          { tipo: 'testo', t: t('Proprio ora qualcuno sta per salire in copertura. Che cosa fai?'), dim: 0.92 },
+          { tipo: 'bottoni', voci: [{ id: 'attimo', t: t('«Un attimo: finisco di osservare e arrivo»'), stile: 'primario' }, { id: 'vado', t: t('Vado subito') }] }],
+        azione: (id) => {
+          chiudi(); G.imprevisto.scelta = id;
+          if (id === 'attimo') { avviso(V('Bene: due minuti e vai. Il passaggio chiave non si perde.'), true, 2600); return; }
+          // il corsista lascia la postazione: il passaggio avviene senza di lui
+          G.assente = true;
+          CVR.Mov.vai('terra', scelto.dove.clone(), scelto.dove.clone().add(new THREE.Vector3(0, 1.4, 2)));
+          setTimeout(() => apri({
+            blocchi: [{ tipo: 'etichetta', t: t('Imprevisto') }, { tipo: 'testo', t: t(scelto.cosa), v: scelto.cosa }, { tipo: 'bottoni', voci: [{ id: 'torna', t: t('Fatto: torno a osservare'), stile: 'primario' }] }],
+            azione: () => {
+              chiudi(); G.assente = false;
+              const p = G.puntoOss; CVR.Mov.vai(p.livello, p.pos.clone(), CVR.S.punti.accesso.clone().add(new THREE.Vector3(0, 1.2, 0)));
+            }
+          }), 1200);
+        }
+      });
+    }, 500);
+  }
+  function chiamataRadio() {
+    const radio = D().testi('Radio');
+    if (!radio.length || G.pannelloAperto) return;
+    const x = radio[Math.floor(Math.random() * radio.length)];
+    CVR.Suoni.radio();
+    setTimeout(() => { CVR.avviso('📻 ' + t(x), null, 3000); if (opz('voce')) CVR.Voce.parla(x); }, 400);
+  }
+
   function tickOsservazione(ora) {
     if (G.fase !== 'base' && G.fase !== 'dopo') return;
     const ev = G.eventi;
-    if (G.prossimo < ev.length && ora >= G.tProssimo) {
+    ev.forEach((e) => {
+      const attesa = opz('previsione') && !G.assente ? 4500 : 1200;
+      if (e.arrivato && !e.tDecisione && ((e.previsione && ora - e.arrivato > 700) || ora - e.arrivato > attesa)) decidi(e);
+    });
+    if (G.esitoPrev && !G.esitoPrev.pulito && ora - G.esitoPrev.t > 4200) { G.esitoPrev.pulito = true; aggiornaCartellina(); }
+    if (G.prossimo < ev.length && ora >= G.tProssimo && !G.pannelloAperto) {
       const prec = ev[G.prossimo - 1];
       if (!prec || (prec.tDecisione && ora - prec.tDecisione > 6500) || prec.finito) {
         lanciaEvento(ev[G.prossimo]); G.prossimo++; G.tProssimo = ora + 9000;
       }
     }
-    if (G.prossimo >= ev.length && ev.every((e) => e.finito && ora > e.chiusura)) {
+    if (G.prossimo >= ev.length && ev.every((e) => e.finito && ora > e.chiusura) && !G.assente && !G.pannelloAperto) {
       if (G.secchioMesh) G.secchioMesh.visible = false;
       if (G.fase === 'base') fineBase(); else fineDopo();
     }
   }
   function conteggio() {
     const ev = G.eventi;
+    const saliti = ev.filter((e) => e.reale !== 'NA');
     return {
       S: G.tacche.S, R: G.tacche.R, NA: G.tacche.NA,
       giusti: ev.filter((e) => e.tacca === e.reale).length, totali: ev.length,
       vicini: ev.filter((e) => e.vicino && e.previsto !== 'NA').length,
+      nonVisti: ev.filter((e) => e.nonVisto).length,
       reale: { S: ev.filter((e) => e.reale === 'S').length, R: ev.filter((e) => e.reale === 'R').length, NA: ev.filter((e) => e.reale === 'NA').length },
-      dettaglio: ev.map((e) => ({ n: e.n, reale: e.reale, tacca: e.tacca, vicino: e.vicino }))
+      prevFatte: saliti.filter((e) => e.previsione).length, prevGiuste: saliti.filter((e) => e.previsione && e.previsione === e.reale).length,
+      fermati: ev.filter((e) => e.fermato).length,
+      dettaglio: ev.map((e) => ({ n: e.n, chi: e.chi, reale: e.reale, tacca: e.tacca, vicino: e.vicino, previsione: e.previsione, nonVisto: !!e.nonVisto }))
     };
   }
   function fineBase() {
     G.fase = 'feedback'; G.base = conteggio(); aggiornaCartellina();
+    Regia.ferma();
     const b = G.base;
-    if (b.vicini >= 2 && G.tentativiBase < 3) {
+    // imprevisto: che cosa si è perso chi è andato via
+    if (G.imprevisto && G.imprevisto.scelta === 'vado' && !G.imprevisto.detto) {
+      G.imprevisto.detto = true;
+      const perso = G.eventi.find((e) => e.nonVisto && e.reale !== 'NA') || G.eventi.find((e) => e.nonVisto);
+      const x = V('Un preposto non lascia la postazione nel momento chiave: chiede due minuti, finisce di osservare, poi va.');
+      return apri({
+        blocchi: [{ tipo: 'etichetta', t: t('Che cosa ti sei perso') },
+          { tipo: 'titolo', t: perso ? t('Passaggio {n}: {chi} è salito mentre eri via', { n: perso.n, chi: nomeDi(perso.chi) }) : t('Mentre eri via') },
+          perso ? { tipo: 'esito', ok: perso.reale === 'S', t: perso.reale === 'S' ? t('Si era agganciato.') : t('Non si era agganciato: nessuno l\'ha visto.') } : { tipo: 'spazio' },
+          testoV(x), { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }] }],
+        azione: () => fineBase()
+      });
+    }
+    if (opz('hawthorne') && b.vicini >= 2 && G.tentativiBase < 3) {
+      const x = V('Chi si sente osservato si comporta meglio del solito: la tua linea di base è più alta del vero.');
+      const x2 = V('Qui ripeti da lontano. In cantiere non serve nascondersi: osserva spesso e per poco, senza nomi, così la tua presenza diventa normale e vedi il gesto vero.');
       return apri({
         blocchi: [
-          { tipo: 'etichetta', t: 'Attenzione: effetto Hawthorne' },
-          { tipo: 'titolo', t: 'La squadra ti vedeva' },
-          { tipo: 'testo', t: `In ${b.vicini} passaggi eri a meno di 5 metri dall'accesso. Chi si sente osservato si comporta meglio del solito: la tua linea di base è più alta del vero.` },
-          { tipo: 'testo', t: 'Il preposto osserva in modo discreto, senza farsi notare, e ripete l\'osservazione in giorni diversi.', dim: 0.92 },
-          { tipo: 'bottoni', colonne: 2, voci: [{ id: 'ripeti', t: 'Ripeto da lontano', stile: 'primario' }, { id: 'avanti', t: 'Proseguo così' }] }
+          { tipo: 'etichetta', t: t('Attenzione: effetto Hawthorne') },
+          { tipo: 'titolo', t: t('La squadra ti vedeva') },
+          { tipo: 'testo', t: t('In {n} passaggi eri a meno di 5 metri dall\'accesso.', { n: b.vicini }) + ' ' + t(x), v: x },
+          testoV(x2, { dim: 0.92 }),
+          { tipo: 'bottoni', colonne: 2, voci: [{ id: 'ripeti', t: t('Ripeto da lontano'), stile: 'primario' }, { id: 'avanti', t: t('Proseguo così') }] }
         ],
         azione: (id) => {
           chiudi();
           if (id === 'ripeti') {
             const S = CVR.S; CVR.Mov.vai('terra', S.punti.puntoA.clone(), S.punti.accesso.clone().add(new THREE.Vector3(0, 1.2, 0)));
-            G.hawthorneRipetuto = true;
+            G.hawthorneRipetuto = true; G.puntoScelto = 'A'; G.puntoOss = { livello: 'terra', pos: S.punti.puntoA.clone() };
             setTimeout(() => iniziaOsservazione('base'), 1400);
           } else feedbackCorrettivo();
         }
@@ -562,56 +999,67 @@
   function feedbackCorrettivo() {
     G.fase = 'feedback'; aggiornaCartellina();
     const b = G.base;
-    const opz = CVR.mescola(D().frasi('Feedback correttivo'));
+    const opzF = CVR.mescola(D().frasi('Feedback correttivo'));
+    const riga = t('Dalle tue tacche: {s} sicure, {r} a rischio, {na} N/A.', { s: b.S, r: b.R, na: b.NA }) + (opz('previsione') ? ' ' + t('Previsioni giuste: {a} su {b}.', { a: b.prevGiuste, b: b.prevFatte }) : '') + ' ' + t('Ora il preposto interviene, come chiede l\'art. 19.');
     apri({
       blocchi: [
-        { tipo: 'etichetta', t: 'Linea di base' },
-        { tipo: 'titolo', t: `Comportamenti sicuri: ${pct(b.S, b.R)}` },
-        { tipo: 'testo', t: `Dalle tue tacche: ${b.S} sicure, ${b.R} a rischio, ${b.NA} N/A. Ora il preposto interviene, come chiede l'art. 19.`, dim: 0.92 },
-        { tipo: 'testo', t: 'A chi è salito senza agganciarsi dici:', peso: 700 },
-        { tipo: 'bottoni', voci: opz.map((f, i) => ({ id: String(i), t: '«' + f['Testo'] + '»', sinistra: true })), dim: 0.88 }
+        { tipo: 'etichetta', t: t('Linea di base') },
+        { tipo: 'titolo', t: t('Comportamenti sicuri: {p}', { p: pct(b.S, b.R) }) },
+        { tipo: 'testo', t: riga, dim: 0.92 },
+        { tipo: 'testo', t: t('A chi è salito senza agganciarsi dici:'), peso: 700 },
+        { tipo: 'bottoni', voci: opzF.map((f, i) => ({ id: String(i), t: '«' + t(f['Testo']) + '»', sinistra: true })), dim: 0.88 }
       ],
-      azione: (id) => esitoFeedback(opz[+id], 'fbCorr', feedbackPositivo)
+      azione: (id) => esitoFeedback(opzF[+id], 'fbCorr', feedbackPositivo)
     });
   }
   function feedbackPositivo() {
-    const opz = CVR.mescola(D().frasi('Feedback positivo'));
+    const opzF = CVR.mescola(D().frasi('Feedback positivo'));
     apri({
       blocchi: [
-        { tipo: 'etichetta', t: 'Feedback' },
-        { tipo: 'titolo', t: 'E a chi si è agganciato?' },
-        { tipo: 'testo', t: 'Anche il gesto sicuro ha bisogno di una conseguenza.', dim: 0.92 },
-        { tipo: 'bottoni', voci: opz.map((f, i) => ({ id: String(i), t: '«' + f['Testo'] + '»', sinistra: true })), dim: 0.88 }
+        { tipo: 'etichetta', t: t('Feedback') },
+        { tipo: 'titolo', t: t('E a chi si è agganciato?') },
+        { tipo: 'testo', t: t('Anche il gesto sicuro ha bisogno di una conseguenza.'), dim: 0.92 },
+        { tipo: 'bottoni', voci: opzF.map((f, i) => ({ id: String(i), t: '«' + t(f['Testo']) + '»', sinistra: true })), dim: 0.88 }
       ],
-      azione: (id) => esitoFeedback(opz[+id], 'fbPos', preDopo)
+      azione: (id) => esitoFeedback(opzF[+id], 'fbPos', preDopo)
     });
   }
-  function esitoFeedback(frase, chiave, poi) {
-    const ok = String(frase['Efficace']).trim().toUpperCase() === 'SÌ' || String(frase['Efficace']).trim().toUpperCase() === 'SI';
-    G[chiave] = ok; G[chiave + 'Testo'] = frase['Testo'];
+  function esitoFeedback(fr, chiave, poi) {
+    const ok = /^S[ÌI]$/i.test(String(fr['Efficace']).trim());
+    G[chiave] = ok; G[chiave + 'Testo'] = fr['Testo'];
     if (ok) CVR.Suoni.ok(); else CVR.Suoni.no();
+    const x = ok ? V('Feedback efficace.') : V('Questo feedback non cambia il gesto.');
     apri({
       blocchi: [
-        { tipo: 'esito', ok, t: ok ? 'Feedback efficace.' : 'Questo feedback non cambia il gesto.' },
-        { tipo: 'riga', t: frase['Testo'], codice: 'La frase che hai scelto', bordo: ok ? CVR.COL.verde : CVR.COL.rosso, sfondo: ok ? '#e6f4ea' : '#fce8e6' },
-        { tipo: 'testo', t: frase['Perché'] || '' },
-        { tipo: 'bottoni', voci: [{ id: 'ok', t: 'Avanti', stile: 'primario' }] }
+        { tipo: 'esito', ok, t: t(x), v: x },
+        { tipo: 'riga', t: t(fr['Testo']), codice: t('La frase che hai scelto'), bordo: ok ? CVR.COL.verde : CVR.COL.rosso, sfondo: ok ? '#e6f4ea' : '#fce8e6' },
+        fr['Perché'] ? testoV(fr['Perché']) : { tipo: 'spazio' },
+        { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }] }
       ],
       azione: () => poi()
     });
   }
   function preDopo() {
+    const x = G.livello === 'Base' ? V('Osserva altri quattro passaggi con la stessa riga. Vediamo se il tuo feedback ha cambiato il gesto.') : V('Osserva altri cinque passaggi con la stessa riga. Vediamo se il tuo feedback ha cambiato il gesto.');
     apri({
       blocchi: [
-        { tipo: 'etichetta', t: 'Tempo 2 · Dopo il feedback' },
-        { tipo: 'titolo', t: 'Il giorno dopo, alla stessa ora' },
-        { tipo: 'testo', t: 'Osserva altri quattro passaggi con la stessa riga. Vediamo se il tuo feedback ha cambiato il gesto.' },
-        { tipo: 'bottoni', voci: [{ id: 'via', t: 'Inizia la seconda osservazione', stile: 'primario' }] }
+        { tipo: 'etichetta', t: t('Tempo 2 · Dopo il feedback') },
+        { tipo: 'titolo', t: t('Il giorno dopo, alla stessa ora') },
+        testoV(x),
+        { tipo: 'bottoni', voci: [{ id: 'via', t: t('Inizia la seconda osservazione'), stile: 'primario' }] }
       ],
       azione: () => { chiudi(); setTimeout(() => iniziaOsservazione('dopo'), 900); }
     });
   }
-  function fineDopo() { G.fase = 'riepilogo'; G.dopo = conteggio(); aggiornaCartellina(); riepilogo(); }
+  function fineDopo() {
+    G.fase = 'riepilogo'; G.dopo = conteggio(); aggiornaCartellina();
+    Regia.ferma(); CVR.Suoni.rumore(false);
+    if (G.dopo.fermati) {
+      const x = V('Hai visto la squadra fermare un collega: il gesto sta diventando un\'abitudine del gruppo, non solo una richiesta del preposto.');
+      return apri({ blocchi: [{ tipo: 'etichetta', t: t('La squadra che si corregge') }, { tipo: 'esito', ok: true, t: t(x), v: x }, { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }] }], azione: () => riepilogo() });
+    }
+    riepilogo();
+  }
 
   /* ---------- riepilogo come la sezione 7 ---------- */
   function riepilogo() {
@@ -620,80 +1068,206 @@
     const note = D().frasi('Note e azioni correttive').map((f) => f['Testo']);
     const pagina = () => apri({
       blocchi: [
-        { tipo: 'etichetta', t: '7 · Controllo e verifica in cantiere' },
-        { tipo: 'riga', t: D().testo(RIGA_OSS), codice: 'Scheda OP-024 · riga 4.4', dim: 0.85 },
+        { tipo: 'etichetta', t: t('7 · Controllo e verifica in cantiere') },
+        { tipo: 'riga', t: t(D().testo(RIGA_OSS)), codice: t('Scheda') + ' OP-024 · ' + t('riga') + ' 4.4', dim: 0.85 },
         { tipo: 'dati', dim: 0.86, coppie: [
-          [`Linea di base: ${b.S} sicure, ${b.R} a rischio, ${b.NA} N/A`, pct(b.S, b.R)],
-          [`Dopo il feedback: ${d.S} sicure, ${d.R} a rischio, ${d.NA} N/A`, pct(d.S, d.R), CVR.COL.verde]] },
-        { tipo: 'testo', t: 'Esito', peso: 800, colore: CVR.COL.blu, dim: 0.9, dopo: 0.25 },
+          [t('Linea di base: {s} sicure, {r} a rischio, {na} N/A', { s: b.S, r: b.R, na: b.NA }), pct(b.S, b.R)],
+          [t('Dopo il feedback: {s} sicure, {r} a rischio, {na} N/A', { s: d.S, r: d.R, na: d.NA }), pct(d.S, d.R), CVR.COL.verde]] },
+        { tipo: 'testo', t: t('Esito'), peso: 800, colore: CVR.COL.blu, dim: 0.9, dopo: 0.25 },
         { tipo: 'bottoni', colonne: 2, dim: 0.82, alto: 0.95, voci: [
-          { id: 'conforme', t: 'Lavorazione conforme', sel: G.esito === 'Lavorazione conforme' },
-          { id: 'sospesa', t: 'Sospesa / azione correttiva', sel: G.esito === 'Sospesa / azione correttiva' }] },
-        { tipo: 'testo', t: 'Note e azioni correttive (fino a due)', peso: 800, colore: CVR.COL.blu, dim: 0.9, dopo: 0.25 },
-        { tipo: 'bottoni', colonne: 2, dim: 0.74, alto: 0.8, voci: note.map((t, i) => ({ id: 'n' + i, t, sel: G.note.has(t) })) },
-        { tipo: 'bottoni', voci: [{ id: 'avanti', t: 'Avanti', stile: 'primario', disattivo: !G.esito }], dim: 0.9 }
+          { id: 'conforme', t: t('Lavorazione conforme'), sel: G.esito === 'Lavorazione conforme' },
+          { id: 'sospesa', t: t('Sospesa / azione correttiva'), sel: G.esito === 'Sospesa / azione correttiva' }] },
+        { tipo: 'testo', t: t('Note e azioni correttive (fino a due)'), peso: 800, colore: CVR.COL.blu, dim: 0.9, dopo: 0.25 },
+        { tipo: 'bottoni', colonne: 2, dim: 0.74, alto: 0.8, voci: note.map((x, i) => ({ id: 'n' + i, t: t(x), sel: G.note.has(x) })) },
+        { tipo: 'bottoni', voci: [{ id: 'avanti', t: t('Avanti'), stile: 'primario', disattivo: !G.esito }], dim: 0.9 }
       ],
       azione: (id) => {
-        if (id === 'conforme' || id === 'sospesa') {
-          G.esito = id === 'conforme' ? 'Lavorazione conforme' : 'Sospesa / azione correttiva';
-          return pagina();
-        }
-        if (id[0] === 'n') {
-          const t = note[+id.slice(1)];
-          if (G.note.has(t)) G.note.delete(t); else if (G.note.size < 2) G.note.add(t);
-          return pagina();
-        }
+        if (id === 'conforme' || id === 'sospesa') { G.esito = id === 'conforme' ? 'Lavorazione conforme' : 'Sospesa / azione correttiva'; return pagina(); }
+        if (id[0] === 'n') { const x = note[+id.slice(1)]; if (G.note.has(x)) G.note.delete(x); else if (G.note.size < 2) G.note.add(x); return pagina(); }
         if (id === 'avanti') paginaPreposto();
       }
     });
     pagina();
   }
-  function paginaPreposto() {
+  function statistiche() {
     const b = G.base, d = G.dopo;
-    const classiOk = G.trovate.filter((id) => G.esiti[id] && G.esiti[id].classeOk).length;
-    const righeOk = G.trovate.filter((id) => G.esiti[id] && G.esiti[id].rigaOk).length;
-    const righeTot = G.trovate.filter((id) => G.esiti[id] && G.esiti[id].rigaOk !== null).length;
-    const blocchi = [
-      { tipo: 'etichetta', t: 'Il tuo occhio da preposto' },
-      { tipo: 'dati', dim: 0.84, coppie: [
-        ['Anomalie trovate', `${G.trovate.length} su ${G.attive.length}`],
-        ['Gesto o cantiere: risposte giuste', `${classiOk} su ${G.trovate.length}`],
-        ['Riga o prescrizione giusta', righeTot ? `${righeOk} su ${righeTot}` : '–'],
-        ['Elementi in regola segnalati per errore', String(G.falsi.length), G.falsi.length ? CVR.COL.arancio : CVR.COL.verde],
-        ['Passaggi segnati giusti', `${b.giusti + d.giusti} su ${b.totali + d.totali}`],
-        ['Feedback efficaci', `${(G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0)} su 2`]] }
-    ];
+    const trov = G.trovate.filter((id) => G.esiti[id]);
+    const ultima = (e) => (CVR.impostazioni.modalita === 'conferma' ? e.classeOk : e.rigaOk);
+    return {
+      classiOk: trov.filter((id) => G.esiti[id].classeOk).length,
+      righeOk: trov.filter((id) => G.esiti[id].rigaOk).length,
+      righeTot: trov.filter((id) => G.esiti[id].rigaOk !== null).length,
+      risposteSicure: trov.filter((id) => G.esiti[id].sicurezza === 'sicuro').length,
+      erroriSicuri: trov.filter((id) => G.esiti[id].sicurezza === 'sicuro' && ultima(G.esiti[id]) === false).length,
+      prevFatte: b.prevFatte + d.prevFatte, prevGiuste: b.prevGiuste + d.prevGiuste,
+      giusti: b.giusti + d.giusti, totali: b.totali + d.totali,
+      baseVero: percentuale(b.reale.S, b.reale.R), dopoVero: percentuale(d.reale.S, d.reale.R)
+    };
+  }
+  /* criterio del documento per passare al livello successivo */
+  function prontoPerLivello() {
+    const b = G.base, d = G.dopo;
+    const giro = G.trovate.length === G.attive.length && G.suggerimenti === 0;
+    const tacche = b.totali - b.giusti <= 1 && d.totali - d.giusti <= 1;
+    if (!giro || !tacche) return '';
+    return G.livello === 'Base' ? 'Intermedio' : G.livello === 'Intermedio' ? 'Avanzato' : '';
+  }
+  function paginaPreposto() {
+    const b = G.base, st = statistiche(), d = G.dopo;
+    const coppie = [
+      [t('Anomalie trovate'), `${G.trovate.length} ${t('su')} ${G.attive.length}`],
+      [t('Gesto o cantiere: risposte giuste'), `${st.classiOk} ${t('su')} ${G.trovate.length}`],
+      [t('Riga o prescrizione giusta'), st.righeTot ? `${st.righeOk} ${t('su')} ${st.righeTot}` : '–']];
+    if (opz('sicurezza')) coppie.push([t('Errori fatti con sicurezza'), String(st.erroriSicuri), st.erroriSicuri ? CVR.COL.arancio : CVR.COL.verde]);
+    coppie.push([t('Elementi in regola segnalati per errore'), String(G.falsi.length), G.falsi.length ? CVR.COL.arancio : CVR.COL.verde]);
+    if (opz('previsione')) coppie.push([t('Previsioni giuste'), st.prevFatte ? `${st.prevGiuste} ${t('su')} ${st.prevFatte}` : '–']);
+    coppie.push([t('Passaggi segnati giusti'), `${st.giusti} ${t('su')} ${st.totali}`]);
+    if (G.aMano.length) coppie.push([t('Corrette con le tue mani'), String(G.aMano.length), CVR.COL.verde]);
+    coppie.push([t('Feedback efficaci'), `${(G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0)} ${t('su')} 2`]);
+    const blocchi = [{ tipo: 'etichetta', t: t('Il tuo occhio da preposto') }, { tipo: 'dati', dim: 0.8, coppie }];
     const msg = [];
-    if (G.esito === 'Lavorazione conforme' && d.reale.R > 0) msg.push({ ok: false, t: 'Nella seconda osservazione c\'erano ancora gesti a rischio: l\'esito conforme chiede che nessuno persista.' });
-    if (G.esito === 'Sospesa / azione correttiva' && d.reale.R === 0) msg.push({ ok: null, t: 'Nella seconda osservazione tutti si sono agganciati: il lavoro poteva continuare.' });
-    if (b.vicini >= 2) msg.push({ ok: false, t: `Effetto Hawthorne: in ${b.vicini} passaggi la squadra ti vedeva da vicino.` });
-    if (G.attive.includes('A2') && !G.trovate.includes('A2')) msg.push({ ok: false, t: 'Il lucernario è rimasto scoperto mentre la squadra lavorava in copertura.' });
-    if (b.giusti < b.totali) msg.push({ ok: null, t: 'Qualche passaggio è sfuggito o è stato segnato in modo diverso da come è andato: osservare bene è il primo gesto del preposto.' });
-    msg.slice(0, 3).forEach((m) => blocchi.push({ tipo: 'esito', ok: m.ok, t: m.t }));
-    blocchi.push({ tipo: 'bottoni', voci: [{ id: 'salva', t: 'Salva i risultati e chiudi', stile: 'primario' }], dim: 0.9 });
-    apri({ blocchi, azione: () => { salvaRisultati(); epilogo(); } });
+    if (G.esito === 'Lavorazione conforme' && d.reale.R > 0) msg.push({ ok: false, t: T_('Nella seconda osservazione c\'erano ancora gesti a rischio: l\'esito conforme chiede che nessuno persista.') });
+    if (G.esito === 'Sospesa / azione correttiva' && d.reale.R === 0) msg.push({ ok: null, t: T_('Nella seconda osservazione tutti si sono agganciati: il lavoro poteva continuare.') });
+    if (opz('hawthorne') && b.vicini >= 2) msg.push({ ok: false, t: t('Effetto Hawthorne: in {n} passaggi la squadra ti vedeva da vicino.', { n: b.vicini }) });
+    if (G.attive.includes('A2') && !G.trovate.includes('A2')) msg.push({ ok: false, t: T_('Il lucernario è rimasto scoperto mentre la squadra lavorava in copertura.') });
+    if (b.giusti < b.totali) msg.push({ ok: null, t: T_('Qualche passaggio è sfuggito o è stato segnato in modo diverso da come è andato: osservare bene è il primo gesto del preposto.') });
+    msg.slice(0, 2).forEach((m) => blocchi.push({ tipo: 'esito', ok: m.ok, t: t(m.t) }));
+    const pronto = prontoPerLivello();
+    G.prontoPer = pronto;
+    if (pronto) blocchi.push({ tipo: 'esito', ok: true, t: t('Pronto per il livello {l}: tutte le anomalie senza suggerimenti, tacche al massimo a una di distanza dal vero.', { l: t(pronto) }) });
+    blocchi.push({ tipo: 'bottoni', voci: [{ id: 'avanti', t: t('Avanti'), stile: 'primario' }], dim: 0.9 });
+    apri({ blocchi, azione: () => (opz('piano') ? piano() : distintivi()) });
   }
 
-  /* ---------- risultati: foglio Google oppure memoria del visore ---------- */
+  /* ---------- impegno «Quando… allora…» ---------- */
+  function piano() {
+    G.fase = 'piano'; aggiornaCartellina();
+    const quando = D().testi('Piano: quando'), allora = D().testi('Piano: allora');
+    if (!quando.length || !allora.length) return distintivi();
+    let q = '';
+    const passo1 = () => apri({
+      blocchi: [{ tipo: 'etichetta', t: t('Il tuo impegno · 1 di 2') }, { tipo: 'titolo', t: t('Quando…') },
+        { tipo: 'testo', t: t('Scegli il momento del tuo cantiere in cui farai il gesto.'), dim: 0.9, colore: CVR.COL.grigio },
+        { tipo: 'bottoni', voci: quando.map((x, i) => ({ id: 'q' + i, t: t(x) + '…', sinistra: true })), dim: 0.86 }],
+      azione: (id) => { q = quando[+id.slice(1)]; passo2(); }
+    });
+    const passo2 = () => apri({
+      blocchi: [{ tipo: 'etichetta', t: t('Il tuo impegno · 2 di 2') }, { tipo: 'testo', t: t(q) + ',', peso: 700, colore: CVR.COL.blu, dim: 0.95 },
+        { tipo: 'titolo', t: t('…allora') },
+        { tipo: 'bottoni', voci: allora.map((x, i) => ({ id: 'a' + i, t: '…' + t(x), sinistra: true })), dim: 0.86 },
+        { tipo: 'bottoni', voci: [{ id: 'indietro', t: t('Cambia il «quando»') }], dim: 0.76, alto: 0.85 }],
+      azione: (id) => {
+        if (id === 'indietro') return passo1();
+        const a = allora[+id.slice(1)];
+        G.piano = q + ', allora ' + a + (/[.!?»]$/.test(a) ? '' : '.');
+        G.pianoMostrato = t(q) + ', ' + t('allora') + ' ' + t(a) + (/[.!?»]$/.test(a) ? '' : '.');
+        passo3();
+      }
+    });
+    const passo3 = () => apri({
+      blocchi: [{ tipo: 'etichetta', t: t('Il tuo impegno') },
+        { tipo: 'riga', t: G.pianoMostrato, codice: t('Si salva nel Foglio, senza nome'), bordo: CVR.COL.blu2, sfondo: '#eaf2fb' },
+        { tipo: 'testo', t: t('Ripetilo una volta a voce: un piano che dice quando e dove si ricorda nel momento giusto.'), dim: 0.92 },
+        { tipo: 'bottoni', colonne: 2, voci: [{ id: 'cambia', t: t('Cambia') }, { id: 'ok', t: t('È il mio piano'), stile: 'primario' }] }],
+      azione: (id) => { if (id === 'cambia') return passo1(); distintivi(); }
+    });
+    passo1();
+  }
+
+  /* ---------- distintivi di competenza e punteggio della squadra ---------- */
+  function calcolaDistintivi() {
+    const st = statistiche(), b = G.base, d = G.dopo;
+    const lista = [
+      { nome: T_('Occhio fino'), come: T_('tutte le anomalie, nessun falso allarme'), ok: G.trovate.length === G.attive.length && G.falsi.length === 0 },
+      { nome: T_('Preposto discreto'), come: T_('linea di base osservata da lontano'), ok: b.vicini === 0 },
+      { nome: T_('Feedback che funziona'), come: T_('due frasi efficaci'), ok: !!(G.fbCorr && G.fbPos) },
+      { nome: T_('Tacche precise'), come: T_('al massimo una tacca diversa dal vero'), ok: b.totali - b.giusti <= 1 && d.totali - d.giusti <= 1 }
+    ];
+    if (opz('previsione')) lista.splice(3, 0, { nome: T_('Previsioni azzeccate'), come: T_('almeno 8 previsioni su 10'), ok: st.prevFatte >= 4 && st.prevGiuste / st.prevFatte >= 0.8 });
+    if (opz('sicurezza')) lista.push({ nome: T_('Sicuro a ragione'), come: T_('nessun errore fatto con sicurezza'), ok: st.risposteSicure >= 2 && st.erroriSicuri === 0 });
+    if (opz('memoria')) lista.push({ nome: T_('Memoria pronta'), come: T_('tre risposte a memoria su tre'), attesa: T_('alla prossima partita'), ok: G.memoria && G.memoria.fatte ? G.memoria.giuste === G.memoria.fatte : null });
+    if (opz('mani')) lista.push({ nome: T_('Mani da preposto'), come: T_('almeno una correzione fatta a mano'), ok: G.aMano.length > 0 });
+    return lista.map((x) => Object.assign({}, x, { nomeIt: x.nome, nome: t(x.nome), come: t(x.come), attesa: x.attesa ? t(x.attesa) : '' }));
+  }
+  function punteggioSquadra() {
+    const st = statistiche();
+    const precisione = st.totali ? Math.round((st.giusti / st.totali) * 100) : 0;
+    const miglioramento = st.baseVero !== null && st.dopoVero !== null ? Math.max(0, st.dopoVero - st.baseVero) : 0;
+    return { precisione, miglioramento, totale: precisione + miglioramento };
+  }
+  function distintivi() {
+    G.punteggio = punteggioSquadra();
+    if (!opz('distintivi')) return benessere();
+    G.fase = 'distintivi'; aggiornaCartellina();
+    const lista = calcolaDistintivi();
+    G.distintivi = lista.filter((x) => x.ok === true).map((x) => x.nomeIt);
+    const p = G.punteggio, imp = CVR.impostazioni;
+    const prima = CVR.leggiLocale('cvr_storico', []).filter((r) => r['Sessione'] === imp.sessione && r['Squadra'] === imp.squadra)
+      .map((r) => Number(r['Punteggio squadra'])).filter((n) => isFinite(n) && n > 0);
+    const record = prima.length ? Math.max(...prima) : null;
+    const blocchi = [
+      { tipo: 'etichetta', t: t('Distintivi di competenza') },
+      { tipo: 'distintivi', voci: lista, dim: lista.length > 7 ? 0.74 : 0.8 },
+      { tipo: 'dati', dim: 0.82, coppie: [
+        [t('Punteggio della squadra: precisione {a} + miglioramento {b}', { a: p.precisione, b: p.miglioramento }), String(p.totale), CVR.COL.arancio],
+        [t('Record della squadra in questa sessione'), record === null ? t('prima partita') : String(Math.max(record, p.totale))]] }
+    ];
+    if (record !== null && p.totale > record) blocchi.push({ tipo: 'esito', ok: true, t: t('Nuovo record della squadra.') });
+    blocchi.push({ tipo: 'testo', t: t('Si confrontano le squadre, mai le persone.'), dim: 0.8, colore: CVR.COL.grigio },
+      { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }], dim: 0.9 });
+    if (G.distintivi.length) CVR.Suoni.trovato();
+    apri({ blocchi, azione: () => benessere() });
+  }
+  function benessere() {
+    if (!opz('benessere')) { G.benessere = ''; salvaRisultati(); return epilogo(); }
+    G.fase = 'benessere'; aggiornaCartellina();
+    apri({
+      blocchi: [
+        { tipo: 'etichetta', t: t('Fine del turno nel visore') },
+        { tipo: 'titolo', t: t('Come ti senti adesso?') },
+        { tipo: 'bottoni', colonne: 3, alto: 1.7, voci: [{ id: 'Bene', t: t('Bene') }, { id: 'Un po\' stordito', t: t('Un po\' stordito') }, { id: 'Non bene', t: t('Non bene') }] }
+      ],
+      azione: (id) => { G.benessere = id; salvaRisultati(); epilogo(); }
+    });
+  }
+
+  /* ---------- risultati ---------- */
   function risultati() {
-    const b = G.base, d = G.dopo, imp = CVR.impostazioni;
-    const classiOk = G.trovate.filter((id) => G.esiti[id] && G.esiti[id].classeOk).length;
-    const righeOk = G.trovate.filter((id) => G.esiti[id] && G.esiti[id].rigaOk).length;
+    const b = G.base, d = G.dopo, imp = CVR.impostazioni, st = statistiche(), p = G.punteggio || punteggioSquadra();
     const pB = percentuale(b.S, b.R), pD = percentuale(d.S, d.R);
     return {
-      'Sessione': imp.sessione, 'Squadra': imp.squadra, 'Livello': imp.livello,
+      'tipo': 'partita',
+      'Sessione': imp.sessione, 'Squadra': imp.squadra, 'Livello': G.livello,
       'Modalità': { subito: 'Spiegazione subito', conferma: 'Solo conferma', primadopo: 'Prima e dopo' }[imp.modalita] || imp.modalita,
       'Mano': imp.mano, 'Posizione': CVR.Mov.desktop ? 'computer' : imp.posizione,
       'Anomalie trovate': G.trovate.length, 'Anomalie totali': G.attive.length,
-      'Classificazioni giuste': classiOk, 'Righe giuste': righeOk, 'Falsi allarmi': G.falsi.length,
+      'Classificazioni giuste': st.classiOk, 'Righe giuste': st.righeOk, 'Falsi allarmi': G.falsi.length,
       'Suggerimenti usati': G.suggerimenti,
       'Durata giro (min)': G.fineGiroT ? Math.round((G.fineGiroT - G.inizioGiro) / 6000) / 10 : '',
       'Base sicure': b.S, 'Base a rischio': b.R, 'Base N/A': b.NA, 'Base %': pB === null ? '' : pB,
       'Dopo sicure': d.S, 'Dopo a rischio': d.R, 'Dopo N/A': d.NA, 'Dopo %': pD === null ? '' : pD,
-      'Passaggi segnati giusti': b.giusti + d.giusti, 'Passaggi totali': b.totali + d.totali,
+      'Passaggi segnati giusti': st.giusti, 'Passaggi totali': st.totali,
       'Passaggi osservati da vicino': b.vicini + d.vicini,
       'Feedback correttivo efficace': G.fbCorr ? 'SÌ' : 'NO', 'Feedback positivo efficace': G.fbPos ? 'SÌ' : 'NO',
       'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE,
+      'Prima partita': G.primaPartita === null ? '' : (G.primaPartita ? 'SÌ' : 'NO'), 'Giorno': G.giornoNome || '',
+      'Domande a memoria giuste': G.memoria ? G.memoria.giuste : '', 'Domande a memoria fatte': G.memoria ? G.memoria.fatte : 0,
+      'Risposte sicure': st.risposteSicure, 'Errori sicuri': st.erroriSicuri,
+      'Previsioni giuste': st.prevGiuste, 'Previsioni fatte': st.prevFatte,
+      'Punto di osservazione': G.puntoScelto === 'B' ? 'Ponteggio, vicino all\'accesso' : 'Dal basso, lontano',
+      'Ripetuta per Hawthorne': G.hawthorneRipetuto ? 'SÌ' : 'NO',
+      'Base vero sicure': b.reale.S, 'Base vero a rischio': b.reale.R, 'Base vero N/A': b.reale.NA, 'Base vero %': st.baseVero === null ? '' : st.baseVero,
+      'Dopo vero sicure': d.reale.S, 'Dopo vero a rischio': d.reale.R, 'Dopo vero N/A': d.reale.NA, 'Dopo vero %': st.dopoVero === null ? '' : st.dopoVero,
+      'Piano': G.piano || '', 'Distintivi': (G.distintivi || []).join('; '), 'Punteggio squadra': p.totale,
+      'Come si sente': G.benessere || '',
+      // 0.3
+      'Anomalie estratte': G.attive.map((id) => id + (CVR.Anomalie.TIPI[id].varianti > 1 ? '.' + (G.scelte[id] + 1) : '')).join(' '),
+      'Corrette a mano': G.aMano.join(' '),
+      'Imprevisto': G.imprevisto ? G.imprevisto.k : '', 'Scelta imprevisto': G.imprevisto ? (G.imprevisto.scelta === 'vado' ? 'Vado subito' : G.imprevisto.scelta === 'attimo' ? 'Un attimo' : '') : '',
+      'Passaggi non visti': b.nonVisti + d.nonVisti, 'Correzioni della squadra': G.correzioniSquadra,
+      'Regista': G.regiaUsata ? 'SÌ' : 'NO', 'Lingua': CVR.Lingua.codice, 'Voce': opz('voce') ? 'SÌ' : 'NO',
+      'Caduta trattenuta': G.caduta === 'fatta' ? 'Fatta' : G.caduta === 'saltata' ? 'Saltata' : '',
+      'Pronto per il livello': G.prontoPer || '', 'Opzioni': CVR.codiceOpzioni(),
       '_quando': new Date().toISOString()
     };
   }
@@ -704,7 +1278,7 @@
     const url = (CVR.impostazioni.scriptUrl || '').trim();
     const ok = url ? await CVR.inviaRisultato(r) : false;
     if (!ok) { const att = CVR.leggiLocale('cvr_attesa', []); att.push(r); CVR.scriviLocale('cvr_attesa', att); }
-    G.salvato = ok ? 'Risultati inviati al foglio.' : (url ? 'Rete non raggiungibile: i risultati restano sul visore e si inviano dal cruscotto.' : 'Risultati salvati sul visore: collega il foglio dal cruscotto per inviarli.');
+    G.salvato = ok ? T_('Risultati inviati al foglio.') : (url ? T_('Rete non raggiungibile: i risultati restano sul visore e si inviano dal cruscotto.') : T_('Risultati salvati sul visore: collega il foglio dal cruscotto per inviarli.'));
     if (G.fase === 'epilogo') epilogo();
   }
   CVR.inviaRisultato = async function (r) {
@@ -718,17 +1292,23 @@
 
   /* ---------- epilogo ---------- */
   function epilogo() {
+    const ripeti = G.fase === 'epilogo';
     G.fase = 'epilogo'; aggiornaCartellina();
-    const ep = D().frasi('Epilogo').map((f) => f['Testo']);
-    const dom = CVR.mescola(D().frasi('Domande per l\'aula')).slice(0, 2).map((f) => f['Testo']);
-    const blocchi = [{ tipo: 'etichetta', t: 'Epilogo' }, { tipo: 'titolo', t: 'Il gesto diventa abitudine' }];
-    ep.forEach((t) => blocchi.push({ tipo: 'testo', t, dim: 0.95, dopo: 0.25 }));
-    blocchi.push({ tipo: 'testo', t: 'Per la discussione in aula', peso: 800, colore: CVR.COL.arancio, dim: 0.85, dopo: 0.2 });
-    dom.forEach((t) => blocchi.push({ tipo: 'testo', t: '· ' + t, dim: 0.88, dopo: 0.15 }));
-    if (G.salvato) blocchi.push({ tipo: 'esito', ok: /inviati/.test(G.salvato) ? true : null, t: G.salvato });
-    blocchi.push({ tipo: 'bottoni', colonne: 2, voci: [{ id: 'nuova', t: 'Nuova partita' }, { id: 'esci', t: CVR.Mov.desktop ? 'Torna al cruscotto' : 'Esci dal visore', stile: 'primario' }], dim: 0.9 });
+    const ep = D().testi('Epilogo');
+    const dom = CVR.mescola(D().testi('Domande per l\'aula')).slice(0, 2);
+    const blocchi = [{ tipo: 'etichetta', t: t('Epilogo') }, { tipo: 'titolo', t: t('Il gesto diventa abitudine') }];
+    if (G.benessere && G.benessere !== 'Bene') blocchi.push({ tipo: 'esito', ok: null, t: t('Togli il visore con calma e siediti qualche minuto. Se il malessere non passa, dillo al docente.') });
+    if (G.rosa) blocchi.push(battuta(3, 'Domani lo rivedi tu.'));
+    ep.forEach((x) => blocchi.push(testoV(x, { dim: 0.92, dopo: 0.2 })));
+    if (opz('domandeAula')) {
+      blocchi.push({ tipo: 'testo', t: t('Per la discussione in aula'), peso: 800, colore: CVR.COL.arancio, dim: 0.85, dopo: 0.2 });
+      dom.forEach((x) => blocchi.push({ tipo: 'testo', t: '· ' + t(x), dim: 0.86, dopo: 0.12 }));
+    }
+    if (G.salvato) blocchi.push({ tipo: 'esito', ok: /inviati/.test(G.salvato) ? true : null, t: t(G.salvato) });
+    blocchi.push({ tipo: 'bottoni', colonne: 2, voci: [{ id: 'nuova', t: t('Nuova partita') }, { id: 'esci', t: CVR.Mov.desktop ? t('Torna al cruscotto') : t('Esci dal visore'), stile: 'primario' }], dim: 0.9 });
     apri({
       blocchi,
+      voce: ripeti ? false : undefined,
       azione: (id) => {
         chiudi();
         if (id === 'nuova') { G.esito = null; G.note = new Set(); G.fbCorr = G.fbPos = null; G.avvia(); }
@@ -737,22 +1317,71 @@
     });
   }
 
+  /* ---------- regista dal computer, tramite il Foglio (2-3 secondi di ritardo) ---------- */
+  const Regia = {
+    attiva: false, timer: null, seq: 0, comandi: {}, imprevistoChiesto: null, primo: true, inCorso: false,
+    url() { return (CVR.impostazioni.scriptUrl || '').trim(); },
+    avvia() {
+      if (!opz('regista') || !this.url()) return;
+      this.attiva = true;
+      if (!this.timer) this.timer = setInterval(() => this.leggi(), 2000);
+      this.leggi();
+    },
+    ferma() { this.attiva = false; if (this.timer) { clearInterval(this.timer); this.timer = null; } },
+    async leggi() {
+      if (!this.attiva || this.inCorso) return;
+      const imp = CVR.impostazioni;
+      this.inCorso = true;
+      try {
+        const u = this.url() + (this.url().includes('?') ? '&' : '?') + 'azione=regia&sessione=' + encodeURIComponent(imp.sessione) + '&squadra=' + encodeURIComponent(imp.squadra) + '&dopo=' + this.seq;
+        const r = await fetch(u); const j = await r.json();
+        if (!j.ok) return;
+        (j.comandi || []).forEach((c) => {
+          this.seq = Math.max(this.seq, c.seq || 0);
+          // alla prima lettura valgono solo i comandi dell'ultimo minuto: quelli vecchi sono di un'altra partita
+          if (this.primo && j.ora && c.t && j.ora - c.t > 60000) return;
+          if (c.imprevisto) this.imprevistoChiesto = c.imprevisto;
+          if (c.azione) this.comandi.prossimo = c.azione;
+        });
+        this.primo = false;
+      } catch (e) { /* rete assente: il gioco decide da solo */ } finally { this.inCorso = false; }
+    },
+    comandoPer(ev) {
+      if (!opz('regista')) return null;
+      const k = G.fase + '-' + ev.n;
+      const c = this.comandi[k] || this.comandi.prossimo;
+      if (this.comandi[k]) delete this.comandi[k]; else if (this.comandi.prossimo) delete this.comandi.prossimo;
+      return c && c !== 'auto' ? c : null;
+    },
+    stato(ev) {
+      if (!opz('regista') || !this.url()) return;
+      const imp = CVR.impostazioni;
+      const corpo = { tipo: 'regia_stato', 'Sessione': imp.sessione, 'Squadra': imp.squadra,
+        stato: { fase: G.fase, n: ev.n, tot: G.eventi.length, chi: nomeDi(ev.chi), previsto: ev.previsto, reale: ev.reale || '', regia: ev.regia || '', ora: Date.now() } };
+      try { fetch(this.url(), { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) }); } catch (e) { /* niente */ }
+    }
+  };
+  G.Regia = Regia;
+
   /* ---------- ciclo per fotogramma ---------- */
   G.tick = function (ora) {
     tickOsservazione(ora);
-    // sottogola: mano sotto il mento e grilletto
-    // aggancio con la mano vicino all'ancoraggio
+    tickCaduta();
     if (CVR.accessoAperto && !CVR.giocatoreAgganciato && CVR.Mov.livello === 'L4' && !CVR.Mov.desktop) {
       CVR.manoDominante.object3D.getWorldPosition(v1);
       if (v1.distanceTo(CVR.S.ancora) < 0.35) G.agganciaGiocatore();
     }
+    if (G.mano && G.mano.fantasma) {
+      const s = 1 + Math.sin(ora / 180) * 0.03; G.mano.fantasma.scale.setScalar(s);
+    }
     if (G.fase === 'giro' && G.C && !G._suggVisto && G.suggerimentoPronto()) { G._suggVisto = true; aggiornaCartellina(); }
     if (G.fase === 'giro' && !G.suggerimentoPronto()) G._suggVisto = false;
   };
+  /* grilletto: sottogola (mano sotto il mento) oppure pezzo da posare (mano vicina al punto arancione) */
   G.grilletto = function () {
-    if (G.fase !== 'dpi' || !G.attesaSottogola) return;
     const mano = new THREE.Vector3(), testa = new THREE.Vector3();
     CVR.manoDominante.object3D.getWorldPosition(mano); CVR.camera.object3D.getWorldPosition(testa);
-    if (mano.distanceTo(testa) < 0.32 && mano.y < testa.y) allacciaSottogola();
+    if (G.fase === 'dpi' && G.attesaSottogola) { if (mano.distanceTo(testa) < 0.32 && mano.y < testa.y) allacciaSottogola(); return; }
+    if (G.mano && !G.mano.alza && mano.distanceTo(G.mano.bersaglio) < 0.75) posaPezzo(false);
   };
 })();

@@ -107,8 +107,21 @@
     };
     if (subito) fai(); else M.dissolvi(fai);
   };
+  /* sul computer, quando si apre un pannello lo sguardo torna orizzontale con calma (il pannello è all'altezza degli occhi) */
+  M.livellaSguardo = function () {
+    const lc = CVR.camera.components['look-controls'];
+    if (!M.desktop || !lc || !lc.pitchObject) return;
+    const r = lc.pitchObject.rotation;
+    if (Math.abs(r.x) < 0.06 || M._livella) return;
+    M._livella = true;
+    CVR.anima((dt) => {
+      r.x += (0 - r.x) * Math.min(1, (dt / (CVR.velocita || 1)) / 140);
+      if (Math.abs(r.x) < 0.01) { r.x = 0; M._livella = false; return false; }
+      return true;
+    });
+  };
   M.teletrasporta = function (punto, livello) {
-    if (livello !== M.livello) { CVR.avviso('Per cambiare livello usa le scale.', null, 1800); return; }
+    if (livello !== M.livello) { CVR.avviso(CVR.t('Per cambiare livello usa le scale.'), null, 1800); return; }
     if (livello === 'tetto' && !CVR.giocatoreAgganciato) return;
     M.vai(livello, punto.clone());
   };
@@ -185,7 +198,7 @@
   M.creaSegnali = function () {
     const S = CVR.S, P = S.P, L = S.livelli;
     const xS = P.x0 + 0.45, zS = P.zOut + 0.05;
-    const add = (livello, testo, pos, azione, colore) => { const s = new CVR.Segnale({ testo, pos, azione, colore }); s.livelloSegnale = livello; M.segnali.push(s); return s; };
+    const add = (livello, testo, pos, azione, colore) => { const s = new CVR.Segnale({ testo: CVR.t(testo), pos, azione, colore }); s.it = testo; s.livelloSegnale = livello; M.segnali.push(s); return s; };
     add('terra', '▲ Sali sul ponteggio', new THREE.Vector3(P.x0 + 1.0, 1.75, P.zOut + 0.55), () => M.vai('L1', new THREE.Vector3(P.x0 + 1.25, L.L1, 6.0)));
     ['L1', 'L2', 'L3'].forEach((l, i) => {
       const prossimo = ['L2', 'L3', 'L4'][i];
@@ -199,13 +212,17 @@
     // accesso alla copertura
     M.segnaleAggancio = add('L4', 'Aggancia il tuo cordino alla linea vita', new THREE.Vector3(S.ancora.x + 0.1, S.ancora.y + 0.75, S.ancora.z - 0.1), () => CVR.Gioco.agganciaGiocatore(), '#E8711A');
     M.segnaleSali = add('L4', '▲ Sali in copertura', new THREE.Vector3(S.ACC.x - 0.6, S.yTetto(3.9) + 0.95, 3.9), () => {
-      if (!CVR.giocatoreAgganciato) { CVR.Suoni.no(); CVR.avviso('Prima di salire: aggancia il cordino alla linea vita.', false, 2600); return; }
+      if (!CVR.giocatoreAgganciato) { CVR.Suoni.no(); CVR.avviso(CVR.t('Prima di salire: aggancia il cordino alla linea vita.'), false, 2600); return; }
       M.vai('tetto', S.punti.tettoBasso.clone(), new THREE.Vector3(S.ACC.x, S.yTetto(1), 1));
     });
     add('tetto', '▼ Torna sul ponteggio', new THREE.Vector3(S.ACC.x + 0.75, S.yTetto(4.9) + 1.5, 4.9), () => {
       M.vai('L4', S.punti.accesso.clone());
     });
     M.aggiornaSegnali();
+  };
+  /* segnali nella lingua scelta sul cruscotto */
+  M.traduciSegnali = function () {
+    M.segnali.forEach((s) => { const x = CVR.t(s.it); if (s.mostrato !== x) { s.mostrato = x; s.testo(x); } });
   };
   M.aggiornaSegnali = function () {
     M.segnali.forEach((s) => s.mostra(s.livelloSegnale === M.livello && !M.nascondiSegnali));

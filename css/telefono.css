@@ -1,0 +1,47 @@
+@font-face { font-family: 'Montserrat'; src: url('../font/Montserrat.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('../font/Montserrat-ext.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0100-017F, U+0218-021B, U+0259; }
+:root { --arancio: #E8711A; --blu: #1F3864; --blu2: #005BAA; --grigio: #6b7078; --fondo: #f4f6f9; --verde: #1e7a3c; --rosso: #b3261e; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; font-family: Montserrat, "Segoe UI", Roboto, Arial, sans-serif; color: #1d2024; background: var(--fondo); }
+body { padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+.tel-testa { border-left: 7px solid var(--arancio); padding-left: 12px; margin: 4px 0 14px; }
+.marchio { font-weight: 800; letter-spacing: .16em; color: var(--arancio); font-size: 11px; }
+h1 { margin: 4px 0 2px; font-size: 26px; color: var(--blu); }
+#t-sotto { margin: 0; color: var(--grigio); font-size: 14px; font-weight: 600; }
+.tel-scheda { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.tel-riga { border-left: 5px solid var(--arancio); background: #fdf1e7; padding: 10px 12px; border-radius: 8px; font-weight: 700; color: var(--blu); font-size: 16px; }
+.tel-riga small { display: block; margin-top: 6px; color: var(--grigio); font-weight: 600; font-size: 12px; }
+.tel-chip { display: inline-block; background: #e8eef6; color: var(--blu); border-radius: 20px; padding: 5px 12px; font-weight: 700; font-size: 13px; margin: 0 6px 6px 0; }
+.tel-schede { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.tel-schede button { padding: 12px 8px; border-radius: 12px; border: 2px solid #c9d3df; background: #fff; color: var(--blu); font: 700 15px Montserrat, Arial, sans-serif; }
+.tel-schede button.att { background: var(--blu); border-color: var(--blu); color: #fff; }
+.tel-tacche { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.tel-tacche button { min-height: 118px; border-radius: 16px; border: 3px solid; font: 800 17px Montserrat, Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; touch-action: manipulation; }
+.tel-tacche button b { font-size: 38px; line-height: 1; }
+.tel-tacche button:active { transform: scale(.97); }
+.t-S { background: #e6f4ea; border-color: var(--verde) !important; color: var(--verde); }
+.t-R { background: #fce8e6; border-color: var(--rosso) !important; color: var(--rosso); }
+.t-NA { background: #f1f3f4; border-color: #9aa0a6 !important; color: #3c4043; }
+.tel-riepilogo { display: flex; justify-content: space-between; align-items: center; margin: 12px 2px 4px; font-weight: 700; color: var(--blu); }
+.tel-riepilogo b { font-size: 26px; }
+button.tel-azione { width: 100%; padding: 16px; border-radius: 14px; border: none; background: var(--arancio); color: #fff; font: 800 18px Montserrat, Arial, sans-serif; margin-top: 10px; box-shadow: 0 3px 0 #b45410; }
+button.tel-azione.sec { background: #fff; color: var(--blu2); border: 2px solid var(--blu2); box-shadow: none; font-size: 15px; padding: 12px; }
+button:disabled { opacity: .45; }
+label { display: block; font-weight: 700; color: var(--blu); font-size: 14px; margin: 8px 0; }
+input, select { display: block; width: 100%; margin-top: 5px; padding: 12px; border: 2px solid #c9d3df; border-radius: 10px; font: 600 16px Montserrat, Arial, sans-serif; background: #fff; color: #1d2024; }
+.tel-stato { font-size: 14px; color: var(--blu2); margin: 10px 2px 0; font-weight: 600; min-height: 1.2em; }
+.tel-stato.ok { color: var(--verde); }
+.tel-nota { font-size: 13px; color: var(--grigio); margin: 8px 2px; line-height: 1.4; }
+.tel-piede { margin-top: 18px; font-size: 12px; color: var(--grigio); text-align: center; }
+.tel-piede p { margin: 4px 0; }
+.tel-attesa { color: var(--grigio); }
+/* 0.3: richiami */
+.tel-lingua { display: flex; justify-content: flex-end; margin: -6px 0 10px; }
+.tel-lingua select { width: auto; margin: 0; padding: 7px 10px; font-size: 14px; }
+.tel-scheda h2 { margin: 2px 0 10px; font-size: 19px; color: var(--blu); }
+.tel-grande { font-size: 16px; line-height: 1.45; margin: 2px 0; }
+.tel-domanda { font-size: 21px !important; line-height: 1.3; }
+.tel-doppio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tel-doppio .tel-azione { margin-top: 6px; }
+.tel-link { display: block; text-align: center; padding: 12px 8px; border-radius: 12px; border: 2px solid var(--blu2); color: var(--blu2); font-weight: 700; text-decoration: none; font-size: 14px; }
+.tel-scheda .tel-riga { margin: 8px 0; }
