@@ -21,7 +21,7 @@
   /* ---------- texture: file generati + qualche disegno al volo ---------- */
   const TX = {};
   const FILE_TX = ['intonaco.jpg', 'zoccolo.jpg', 'coppi.jpg', 'impalcato.jpg', 'legno.jpg', 'ghiaia.jpg', 'asfalto.jpg',
-    'marciapiede.jpg', 'erba.jpg', 'persiana.jpg', 'facciata1.jpg', 'facciata2.jpg', 'lamiera.jpg', 'cielo.jpg', 'colline.webp'];
+    'marciapiede.jpg', 'erba.jpg', 'persiana.jpg', 'facciata1.jpg', 'facciata2.jpg', 'lamiera.jpg', 'cielo.jpg', 'colline.webp', 'terra.jpg', 'calcestruzzo.jpg'];
   S.caricaTexture = function () {
     const loader = new THREE.TextureLoader();
     const aniso = Math.min(8, (CVR.scena.renderer && CVR.scena.renderer.capabilities.getMaxAnisotropy()) || 4);
@@ -85,8 +85,13 @@
       c.beginPath(); c.roundRect(64, 108, 128, 14, 7); c.fill();
       c.fillStyle = '#1565c0'; c.fillRect(124, 66, 8, 42);
       etichetta(128, ['CASCO']);
-      // 2. imbracatura: persona con cinghie e cordino agganciato in alto
+      // 2. imbracatura (persona con cinghie e cordino agganciato in alto) oppure, dove non si lavora in quota, gilet ad alta visibilità
       const x2 = 384; tondo(x2, '#1565c0'); c.strokeStyle = '#ffffff'; c.fillStyle = '#ffffff';
+      if (CVR.Cantiere && CVR.Cantiere.abito) {
+        c.beginPath(); c.moveTo(x2 - 38, 50); c.lineTo(x2 - 16, 42); c.lineTo(x2, 72); c.lineTo(x2 + 16, 42); c.lineTo(x2 + 38, 50); c.lineTo(x2 + 32, 82); c.lineTo(x2 + 38, 148); c.lineTo(x2 - 38, 148); c.lineTo(x2 - 32, 82); c.closePath(); c.fill();
+        c.strokeStyle = '#1565c0'; arto([x2, 74, x2, 148], 4); arto([x2 - 34, 104, x2 + 34, 104], 7); arto([x2 - 36, 126, x2 + 36, 126], 7);
+        etichetta(x2, ['ALTA', 'VISIBILITÀ']);
+      } else {
       c.beginPath(); c.arc(x2 - 4, 52, 13, 0, Math.PI * 2); c.fill();
       arto([x2 - 4, 72, x2 - 4, 118], 26);
       arto([x2 - 14, 120, x2 - 20, 158], 12); arto([x2 + 6, 120, x2 + 12, 158], 12);
@@ -95,6 +100,7 @@
       c.strokeStyle = '#ffffff'; arto([x2 + 6, 74, x2 + 30, 40, x2 + 42, 40], 4);
       c.lineWidth = 4; c.beginPath(); c.arc(x2 + 48, 40, 7, 0, Math.PI * 2); c.stroke();
       etichetta(x2, ['IMBRACATURA', 'E CORDINO']);
+      }
       // 3. divieto di accesso ai non addetti: pedone barrato
       const x3 = 636; tondo(x3, '#ffffff'); c.strokeStyle = '#1d2024'; c.fillStyle = '#1d2024';
       c.beginPath(); c.arc(x3 + 4, 50, 12, 0, Math.PI * 2); c.fill();
@@ -226,9 +232,9 @@
   S.aggiornaOmbre = function () { const r = CVR.scena.renderer; if (r && r.shadowMap.enabled) r.shadowMap.needsUpdate = true; };
 
   /* ---------- macchine e oggetti rifatti in Blender: un file solo, due materiali, colori e ombre di contatto nei vertici ---------- */
-  S.caricaMacchine = async function () {
+  S.caricaMacchine = async function (nome) {
     try {
-      const r = await fetch('modelli/cantiere.bin'); if (!r.ok) throw new Error(r.status);
+      const r = await fetch('modelli/' + nome + '.bin'); if (!r.ok) throw new Error(r.status);
       const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), man = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n;
       return man.map((d) => {
         const g = new THREE.BufferGeometry();
@@ -250,7 +256,7 @@
   S.costruisci = async function () {
     const grado = CVR.definizione(), leggera = grado === 'minima', ricca = grado === 'media' || grado === 'alta';
     let macchine = null;
-    await Promise.all([S.caricaTexture(), ricca ? S.caricaMacchine().then((m) => { macchine = m; }) : null]);
+    await Promise.all([S.caricaTexture(), ricca || CVR.Cantiere.k !== 'copertura' ? S.caricaMacchine(CVR.Cantiere.k === 'copertura' ? 'cantiere' : CVR.Cantiere.k + (ricca ? '' : '-bassa')).then((m) => { macchine = m; }) : null]);
     textureDisegnate();
     const root = CVR.scena.object3D;
     const rend = CVR.scena.renderer;
@@ -301,6 +307,44 @@
       const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); uvMondo(g, su, sv);
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); return m;
     };
+      const palazzo = (x, z, w, h, d, tipo) => {
+        aggiungi(tipo, scatola(w, h, d, x, h / 2, z), '#ffffff');
+        const tetto = new THREE.ConeGeometry(Math.hypot(w, d) / 2 * 1.02, 2.2, 4, 1); tetto.rotateY(Math.PI / 4);
+        tetto.scale(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414); tetto.translate(x, h + 1.1, z);
+        aggiungi('coppiLontani', tetto, '#ffffff');
+        ostacolo(w, h, d, x, h / 2, z);
+      };
+      const albero = (x, z, h, cipresso) => {
+        aggiungi('legno', scatola(0.22, h * 0.45, 0.22, x, h * 0.22, z), '#5f4a35');
+        if (ricca) {   // chiome irregolari, più scure sotto e all'interno
+          const palle = cipresso ? [[0, 0.52, 0, 0.85, h * 0.5]] : [[0, 0.62, 0, 1.35, 1.2], [0.85, 0.68, 0.3, 0.95, 0.85], [-0.8, 0.66, -0.25, 1.0, 0.9], [0.1, 0.82, 0.1, 0.95, 0.8], [-0.2, 0.62, 0.85, 0.85, 0.75], [0.2, 0.63, -0.85, 0.85, 0.75]];
+          palle.forEach(([dx, fy, dz, r, ry]) => {
+            const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, c = new Float32Array(p.count * 3), nn = g.attributes.normal, v = new THREE.Vector3();
+            for (let i = 0; i < p.count; i++) {
+              v.fromBufferAttribute(p, i).normalize(); const u = v.clone(); if (cipresso) { const k = 0.62 - 0.5 * v.y; v.x *= k; v.z *= k; }
+              const a = Math.sin(u.x * 9 + x) * Math.sin(u.y * 8 + z) * Math.sin(u.z * 9 + dx * 5), f = Math.sin(u.x * 23 + dz * 7) * Math.sin(u.y * 27 + x) * Math.sin(u.z * 25);
+              v.multiplyScalar(1 + a * 0.16 + f * 0.13); p.setXYZ(i, v.x * r, v.y * ry, v.z * r);
+              const l = Math.max(0.25, 0.62 + u.y * 0.28 + a * 0.25 + f * 0.55), t = cipresso ? [0.055, 0.115, 0.045] : [0.17, 0.29, 0.07]; c.set([t[0] * l * 1.6, t[1] * l * 1.6, t[2] * l * 1.6], i * 3);
+              u.y += 0.25; u.normalize(); nn.setXYZ(i, u.x, u.y, u.z);
+            }
+            g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.translate(x + dx, cipresso ? h * 0.55 : h * fy + 0.3, z + dz);
+            aggiungi('verde', g, null);
+          });
+        } else if (cipresso) aggiungi('verde', posa(new THREE.ConeGeometry(0.75, h, 8), x, h * 0.55 + 0.3, z), variaz('#3d5e36', 0.08));
+        else [[0, 0, 1.6], [0.7, 0.4, 1.1], [-0.6, 0.3, 1.2], [0.1, 0.9, 1.0]].forEach(([dx, dy, r]) =>
+          aggiungi('verde', posa(new THREE.IcosahedronGeometry(r, 1), x + dx, h * 0.62 + dy, z + dx * 0.4), variaz('#6b9a4c', 0.12)));
+      };
+    S.anello = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 32), new THREE.MeshBasicMaterial({ color: 0xE8711A, transparent: true, fog: false }));
+    S.anello.visible = false; root.add(S.anello);
+    S.h = { scatola, tubo, posa, colora, uvMondo, lambert, variaz, zona, ostacolo, TX, root, ang: 0, tela, piano, aggiungi, lotto, navPiano, palazzo, albero, ricca, leggera, sole, macchine };
+    if (CVR.Cantiere.k !== 'copertura') {   // gli altri cantieri stanno in cantieri.js e siti/
+      if (macchine) macchine.forEach((m) => root.add(m));
+      CVR.Cantiere.sito.scena(S.h, S);
+      Object.keys(LOTTI).forEach((k) => unisci(k, root));
+      CVR.Anomalie.usa(CVR.Cantiere.sito);
+      S.aggiornaOmbre();
+      return;
+    }
     piano(new THREE.MeshLambertMaterial({ map: TX.erba }), 440, 440, 0, 0, -0.01, 2.2, 2.2);
     piano(new THREE.MeshLambertMaterial({ map: TX.ghiaia }), 24, 22.4, 0, 2.3, 0.0, 2.2, 2.2);
     piano(new THREE.MeshLambertMaterial({ map: TX.marciapiede }), 160, 4.9, 0, 15.15, 0.03, 1, 1);
@@ -567,36 +611,9 @@
 
     /* quartiere: palazzi, tetti in coppi, alberi, lampioni, furgone */
     if (!leggera) {
-      const palazzo = (x, z, w, h, d, tipo) => {
-        aggiungi(tipo, scatola(w, h, d, x, h / 2, z), '#ffffff');
-        const tetto = new THREE.ConeGeometry(Math.hypot(w, d) / 2 * 1.02, 2.2, 4, 1); tetto.rotateY(Math.PI / 4);
-        tetto.scale(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414); tetto.translate(x, h + 1.1, z);
-        aggiungi('coppiLontani', tetto, '#ffffff');
-        ostacolo(w, h, d, x, h / 2, z);
-      };
       // solo i tre palazzi vicini al cantiere: i lontani li sostituiscono le colline sullo sfondo (più leggero)
       palazzo(0, 34, 16, 14, 10, 'facciata2');
       palazzo(-29, 0, 11, 12.8, 13, 'facciata2'); palazzo(29, -2, 12, 9.6, 12, 'facciata1');
-      const albero = (x, z, h, cipresso) => {
-        aggiungi('legno', scatola(0.22, h * 0.45, 0.22, x, h * 0.22, z), '#5f4a35');
-        if (ricca) {   // chiome irregolari, più scure sotto e all'interno
-          const palle = cipresso ? [[0, 0.52, 0, 0.85, h * 0.5]] : [[0, 0.62, 0, 1.35, 1.2], [0.85, 0.68, 0.3, 0.95, 0.85], [-0.8, 0.66, -0.25, 1.0, 0.9], [0.1, 0.82, 0.1, 0.95, 0.8], [-0.2, 0.62, 0.85, 0.85, 0.75], [0.2, 0.63, -0.85, 0.85, 0.75]];
-          palle.forEach(([dx, fy, dz, r, ry]) => {
-            const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, c = new Float32Array(p.count * 3), nn = g.attributes.normal, v = new THREE.Vector3();
-            for (let i = 0; i < p.count; i++) {
-              v.fromBufferAttribute(p, i).normalize(); const u = v.clone(); if (cipresso) { const k = 0.62 - 0.5 * v.y; v.x *= k; v.z *= k; }
-              const a = Math.sin(u.x * 9 + x) * Math.sin(u.y * 8 + z) * Math.sin(u.z * 9 + dx * 5), f = Math.sin(u.x * 23 + dz * 7) * Math.sin(u.y * 27 + x) * Math.sin(u.z * 25);
-              v.multiplyScalar(1 + a * 0.16 + f * 0.13); p.setXYZ(i, v.x * r, v.y * ry, v.z * r);
-              const l = Math.max(0.25, 0.62 + u.y * 0.28 + a * 0.25 + f * 0.55), t = cipresso ? [0.055, 0.115, 0.045] : [0.17, 0.29, 0.07]; c.set([t[0] * l * 1.6, t[1] * l * 1.6, t[2] * l * 1.6], i * 3);
-              u.y += 0.25; u.normalize(); nn.setXYZ(i, u.x, u.y, u.z);
-            }
-            g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.translate(x + dx, cipresso ? h * 0.55 : h * fy + 0.3, z + dz);
-            aggiungi('verde', g, null);
-          });
-        } else if (cipresso) aggiungi('verde', posa(new THREE.ConeGeometry(0.75, h, 8), x, h * 0.55 + 0.3, z), variaz('#3d5e36', 0.08));
-        else [[0, 0, 1.6], [0.7, 0.4, 1.1], [-0.6, 0.3, 1.2], [0.1, 0.9, 1.0]].forEach(([dx, dy, r]) =>
-          aggiungi('verde', posa(new THREE.IcosahedronGeometry(r, 1), x + dx, h * 0.62 + dy, z + dx * 0.4), variaz('#6b9a4c', 0.12)));
-      };
       [[-16, 26.5], [-6, 26.5], [6, 26.5], [16, 26.5]].forEach(([x, z]) => albero(x, z, 5.2, false));
       [[-19, -6], [-19, 2], [-19, 8], [19, -6], [19, 4]].forEach(([x, z], i) => albero(x, z, i % 3 === 0 ? 5.5 : 8, i % 3 !== 0));
       for (let x = -30; x <= 30; x += 15) {
@@ -636,9 +653,6 @@
     [P.liv[1], P.liv[3]].forEach((y) => zona('R3', 0.25, 1.15, 0.95, P.x0 + P.n * P.camp + 0.25, y + 0.55, (P.zIn + P.zOut) / 2));
 
     /* effetto di evidenziazione */
-    S.anello = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 32), new THREE.MeshBasicMaterial({ color: 0xE8711A, transparent: true, fog: false }));
-    S.anello.visible = false; root.add(S.anello);
-
     /* punti notevoli */
     S.punti = {
       partenza: new THREE.Vector3(0, 0, 15.6),
@@ -650,7 +664,8 @@
       tettoBasso: new THREE.Vector3(ACC.x, S.yTetto(4.7), 4.7),
       rosa: new THREE.Vector3(-2.35, 0, 10.2)   // dietro il tavolo dei DPI, di fronte a chi entra
     };
-    S.h = { scatola, tubo, posa, colora, uvMondo, lambert, variaz, zona, ostacolo, TX, root, ang };
+    S.h.ang = ang;
+    CVR.passiCopertura(S);
     if (CVR.Anomalie) CVR.Anomalie.costruisci();
     S.aggiornaOmbre();
   };

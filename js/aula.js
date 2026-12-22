@@ -18,6 +18,7 @@
   function indirizzo(pagina, param) {
     const u = new URL(pagina, location.href.split('#')[0]);
     u.search = '';
+    u.searchParams.set('k', CVR.Cantiere.k);
     Object.entries(param || {}).forEach(([k, v]) => u.searchParams.set(k, v));
     return u.toString();
   }
@@ -185,7 +186,7 @@
       const st = j.stato;
       if (!st) { $('rg-stato').innerHTML = 'In attesa del visore…<small>Nel board del visore accendi «Regista dal computer», con la stessa sessione e la stessa squadra.</small>'; return; }
       const fase = st.fase === 'dopo' ? 'Dopo il feedback' : 'Linea di base';
-      const fatto = st.reale ? (st.reale === 'S' ? ' · si è agganciato' : st.reale === 'R' ? ' · non si è agganciato' : ' · non sale') : ' · sta arrivando all\'accesso';
+      const fatto = st.reale ? (st.reale === 'S' ? ' · gesto sicuro' : st.reale === 'R' ? ' · gesto a rischio' : ' · N/A') : ' · ' + CVR_CONFIG.cantieri[CVR.Cantiere.k].arriva;
       const fa = Math.max(0, Math.round((j.ora - st.ora) / 1000));
       $('rg-stato').innerHTML = `${esc(fase)} · passaggio ${esc(st.n)} di ${esc(st.tot)}: ${esc(st.chi)}${esc(fatto)}${st.regia ? ' (comando del regista)' : ''}<small>aggiornato ${fa < 5 ? 'adesso' : fa + ' secondi fa'}</small>`;
     } catch (e) {

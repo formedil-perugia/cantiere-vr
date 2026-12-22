@@ -11,7 +11,7 @@
   CVR.impostazioni = {
     sessione: '', squadra: '', livello: 'Base', modalita: 'subito',
     mano: 'destra', posizione: 'piedi', scriptUrl: '', definizione: '', traguardo: CONF.traguardoClasse || 85,
-    lingua: 'it', nAnomalie: 0, opzioni: {}
+    lingua: 'it', nAnomalie: 0, cantiere: 'copertura', opzioni: {}
   };
   /* ---------- definizione: quattro gradi, dal più leggero al più dettagliato ---------- */
   CVR.GRADI = ['minima', 'bassa', 'media', 'alta'];
@@ -29,14 +29,14 @@
     { k: 'caso', g: 'Partita', t: 'Anomalie estratte a caso', d: 'in posizioni diverse a ogni partita', v: true },
     { k: 'sicurezza', g: 'Partita', t: '«Quanto sei sicuro?»', d: 'prima di vedere la risposta', v: true },
     { k: 'calano', g: 'Partita', t: 'Spiegazioni che calano', d: 'dopo due risposte giuste si aprono solo con «Perché?»', v: true },
-    { k: 'mani', g: 'Partita', t: 'Correggere con le proprie mani', d: 'griglia, corrente, tavola, recinzione, transenna', v: true },
-    { k: 'vento', g: 'Partita', t: 'Vento sull\'ultimo impalcato', d: 'raffica e vibrazione: è il momento di agganciarsi', v: true },
-    { k: 'caduta', g: 'Partita', t: 'Caduta trattenuta', d: 'scivolata breve, annunciata e facoltativa: provatela prima voi', v: false },
-    { k: 'previsione', g: 'Osservazione', t: '«Si aggancerà?»', d: 'previsione prima di ogni salita', v: true },
+    { k: 'mani', g: 'Partita', t: 'Correggere con le proprie mani', d: 'griglia, parapetto, tavola, barriera, coni, cartello', v: true },
+    { k: 'vento', g: 'Partita', t: 'Vento in quota', d: 'raffica e vibrazione dove ci si aggancia (Copertura e Carpenteria)', v: true },
+    { k: 'caduta', g: 'Partita', t: 'Caduta trattenuta', d: 'solo nel cantiere Copertura; breve, annunciata e facoltativa: provatela prima voi', v: false },
+    { k: 'previsione', g: 'Osservazione', t: '«Lo farà?»', d: 'previsione prima di ogni passaggio', v: true },
     { k: 'hawthorne', g: 'Osservazione', t: 'Effetto Hawthorne', d: 'da vicino la squadra si comporta meglio', v: true },
     { k: 'imprevisti', g: 'Osservazione', t: 'Imprevisti', d: 'una chiamata mentre qualcuno sale: dove guardi?', v: true },
-    { k: 'squadra', g: 'Osservazione', t: 'La squadra che si corregge', d: 'dopo un feedback efficace un collega ferma chi non si aggancia', v: true },
-    { k: 'regista', g: 'Osservazione', t: 'Regista dal computer', d: 'il docente decide chi si aggancia, tramite il Foglio', v: false },
+    { k: 'squadra', g: 'Osservazione', t: 'La squadra che si corregge', d: 'dopo un feedback efficace un collega ferma chi sbaglia', v: true },
+    { k: 'regista', g: 'Osservazione', t: 'Regista dal computer', d: 'il docente decide chi fa il gesto sicuro, tramite il Foglio', v: false },
     { k: 'piano', g: 'Fine partita', t: 'Impegno «Quando… allora…»', v: true },
     { k: 'distintivi', g: 'Fine partita', t: 'Distintivi e punteggio della squadra', v: true },
     { k: 'benessere', g: 'Fine partita', t: '«Come ti senti adesso?»', v: true },
@@ -89,6 +89,17 @@
     async carica() {
       const r = await fetch('data/dati.json', { cache: 'no-cache' });
       this.d = await r.json();
+      // cantieri nuovi: collegamenti, frasi, domande e righe in un file a parte
+      let nuovi = null;
+      try { nuovi = await (await fetch('data/cantieri.json', { cache: 'no-cache' })).json(); } catch (e) { nuovi = null; }
+      const unisciNuovi = () => {
+        if (!nuovi) return;
+        const ids = new Set(this.d.collegamenti.map((c) => String(c['ID elemento']).trim())), gr = new Set(this.d.frasi.map((f) => String(f['Gruppo']).trim().toLowerCase())), dm = new Set(this.d.domande.map((q) => String(q['ID domanda']).trim()));
+        this.d.collegamenti = this.d.collegamenti.concat(nuovi.collegamenti.filter((c) => !ids.has(c['ID elemento'])));
+        this.d.frasi = this.d.frasi.concat(nuovi.frasi.filter((f) => !gr.has(f['Gruppo'].toLowerCase())));
+        this.d.domande = this.d.domande.concat(nuovi.domande.filter((q) => !dm.has(q['ID domanda'])));
+        this.d.righe = Object.assign({}, nuovi.righe, this.d.righe);
+      };
       this.fonte = 'copia interna del gioco';
       this.aggiornato = this.d.versione || '';
       const url = (CVR.impostazioni.scriptUrl || '').trim();
@@ -113,6 +124,7 @@
           this.fonte = 'copia interna (foglio non raggiungibile)';
         }
       }
+      unisciNuovi();
       return this.d;
     },
     async dalFoglio(url) {
@@ -144,11 +156,16 @@
     },
     eId(x) { return ID_RE.test(String(x || '').trim()); },
     frasi(gruppo) {
-      return (this.d.frasi || []).filter((f) => String(f['Gruppo']).trim().toLowerCase() === gruppo.toLowerCase());
+      const di = (g) => (this.d.frasi || []).filter((f) => String(f['Gruppo']).trim().toLowerCase() === g.toLowerCase());
+      // ogni cantiere può avere le sue frasi: gruppo «Rosa · solaio», altrimenti quelle comuni
+      const k = CVR.Cantiere && CVR.Cantiere.k;
+      if (k && k !== 'copertura') { const sue = di(gruppo + ' · ' + k); if (sue.length) return sue; }
+      return di(gruppo);
     },
     testi(gruppo) { return this.frasi(gruppo).map((f) => String(f['Testo'] || '').trim()).filter(Boolean); },
     domande() {
-      return (this.d.domande || []).filter((q) => String(q['Domanda'] || '').trim() && String(q['Attiva'] || 'SÌ').trim().toUpperCase() !== 'NO');
+      return (this.d.domande || []).filter((q) => String(q['Domanda'] || '').trim() && String(q['Attiva'] || 'SÌ').trim().toUpperCase() !== 'NO')
+        .filter((q) => { const c = String(q['Cantiere'] || (['M7', 'M8'].includes(q['ID domanda']) ? '*' : 'copertura')).trim(), k = (CVR.Cantiere && CVR.Cantiere.k) || 'copertura'; return c === '*' || c === k; });
     }
   };
 

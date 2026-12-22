@@ -52,8 +52,7 @@
     M.velo = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, side: THREE.BackSide, depthTest: false, fog: false }));
     M.velo.renderOrder = 999; M.velo.visible = false; CVR.camera.object3D.add(M.velo);
     // cordino del corsista
-    M.cordino = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 6, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2c200, emissive: 0x403000 }));
-    M.cordino.visible = false; CVR.scena.object3D.add(M.cordino);
+    M.cordino = new CVR.Cordino('guidato');
     M.creaSegnali();
   };
 
@@ -122,7 +121,7 @@
   };
   M.teletrasporta = function (punto, livello) {
     if (livello !== M.livello) { CVR.avviso(CVR.t('Per cambiare livello usa le scale.'), null, 1800); return; }
-    if (livello === 'tetto' && !CVR.giocatoreAgganciato) return;
+    if (livello === CVR.Cantiere.livMeta && !CVR.giocatoreAgganciato) return;
     M.vai(livello, punto.clone());
   };
   M.gira = function (ang) {
@@ -155,13 +154,12 @@
   M.punto = new THREE.Vector3(); M.valido = false;
   M.tick = function () {
     // cordino del corsista
-    if (CVR.giocatoreAgganciato && M.livello === 'tetto') {
-      M.testa(v1); v1.y -= 0.75;
-      const lv = CVR.Operaio.prototype.puntoLinea(v1.clone());
-      const len = v1.distanceTo(lv);
-      M.cordino.position.copy(v1).add(lv).multiplyScalar(0.5); M.cordino.scale.set(1, len, 1);
-      M.cordino.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lv.clone().sub(v1).normalize());
-      M.cordino.visible = true;
+    if (CVR.giocatoreAgganciato && CVR.Cantiere.cordino && M.livello === CVR.Cantiere.livMeta) {
+      // parte dall'attacco sternale, davanti al petto: il corsista lo vede scendere e salire alla linea
+      M.testa(v1); CVR.camera.object3D.getWorldQuaternion(q1); v2.set(0, 0, -1).applyQuaternion(q1); v2.y = 0; v2.normalize();
+      v1.addScaledVector(v2, 0.12); v1.y -= 0.42;
+      M.cordino.suolo = M.rig.object3D.position.y - M.offsetSeduto + 0.03;
+      M.cordino.disegna(v1, null, CVR.Operaio.prototype.puntoLinea(v1.clone()));
     } else M.cordino.visible = false;
     if (!mira || M.desktop) return;
     const mano = CVR.manoDominante.object3D;
@@ -187,7 +185,7 @@
     pos.needsUpdate = true; M.arcoG.computeBoundingSphere();
     M.arco.visible = true;
     const lv = colpito && colpito.object.userData.livello;
-    M.valido = !!(lv && lv === M.livello && (lv !== 'tetto' || CVR.giocatoreAgganciato));
+    M.valido = !!(lv && lv === M.livello && (lv !== CVR.Cantiere.livMeta || CVR.giocatoreAgganciato));
     M.arco.material.color.set(M.valido ? 0xE8711A : 0x9aa0a6);
     if (colpito) { M.punto.copy(colpito.point); M.bersaglio.position.copy(colpito.point).add(new THREE.Vector3(0, 0.03, 0)); M.bersaglio.visible = true; M.bersaglio.material.color.set(M.valido ? 0xE8711A : 0x9aa0a6); }
     else M.bersaglio.visible = false;
@@ -197,8 +195,9 @@
   M.segnali = [];
   M.creaSegnali = function () {
     const S = CVR.S, P = S.P, L = S.livelli;
-    const xS = P.x0 + 0.45, zS = P.zOut + 0.05;
     const add = (livello, testo, pos, azione, colore) => { const s = new CVR.Segnale({ testo: CVR.t(testo), pos, azione, colore }); s.it = testo; s.livelloSegnale = livello; M.segnali.push(s); return s; };
+    if (CVR.Cantiere.k !== 'copertura') { CVR.Cantiere.sito.segnali(add, M, S); M.aggiornaSegnali(); return; }
+    const xS = P.x0 + 0.45, zS = P.zOut + 0.05;
     add('terra', '▲ Sali sul ponteggio', new THREE.Vector3(P.x0 + 1.0, 1.75, P.zOut + 0.55), () => M.vai('L1', new THREE.Vector3(P.x0 + 1.25, L.L1, 6.0)));
     ['L1', 'L2', 'L3'].forEach((l, i) => {
       const prossimo = ['L2', 'L3', 'L4'][i];
@@ -226,7 +225,7 @@
   };
   M.aggiornaSegnali = function () {
     M.segnali.forEach((s) => s.mostra(s.livelloSegnale === M.livello && !M.nascondiSegnali));
-    if (M.segnaleAggancio) M.segnaleAggancio.mostra(M.livello === 'L4' && !CVR.giocatoreAgganciato && !M.nascondiSegnali && !!CVR.accessoAperto);
-    if (M.segnaleSali) M.segnaleSali.mostra(M.livello === 'L4' && !M.nascondiSegnali && !!CVR.accessoAperto);
+    if (M.segnaleAggancio) M.segnaleAggancio.mostra(M.livello === CVR.Cantiere.livGate && !CVR.giocatoreAgganciato && !M.nascondiSegnali && !!CVR.accessoAperto);
+    if (M.segnaleSali) M.segnaleSali.mostra(M.livello === CVR.Cantiere.livGate && !M.nascondiSegnali && !!CVR.accessoAperto);
   };
 })();

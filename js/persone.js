@@ -84,8 +84,8 @@
 
   /* quale movimento registrato usa ogni posa: tutto il corpo oppure solo bacino e gambe */
   const TUTTO = { fermo: 'fermo', cammina: 'cammina', lavoro: 'lavoro', parla: 'parla' };
-  const GAMBE = { aggancia: 1, sottogola: 1, porta: 1, rovescia: 1 };
-  const DITA = { fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, passo: 0.5 };
+  const GAMBE = { segnala: 1, rastrella: 1, aggancia: 1, sottogola: 1, porta: 1, rovescia: 1 };
+  const DITA = { rastrella: 1.1, fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, passo: 0.5 };
 
   class Persona extends CVR.Operaio {
     constructor(o) {
@@ -93,9 +93,9 @@
       const chiave = Object.keys(CVR.ASPETTI).find((k) => CVR.ASPETTI[k] === this.aspetto);
       const M = this.M = P.modelli[chiave];
       // il corpo semplice sparisce, i suoi perni restano come guida
-      const tieni = new Set([this.ombra, this.secchio, this.tubo]);
+      const tieni = new Set([this.ombra, this.secchio, this.tubo, this.rastrello]);
       this.g.traverse((m) => { if (m.isMesh && !tieni.has(m) && !(this.cartella === m)) m.visible = false; });
-      this.nude = !!o.maniNude; this.haImbrac = !!o.imbracatura;
+      this.abito = chiave === 'rosa' && o.abito === 'gilet' ? null : o.abito || null; this.nude = !!o.maniNude; this.haImbrac = !!o.imbracatura;
       this.ossa = M.ossa.map(() => new THREE.Bone());
       M.ossa.forEach((b, i) => { (b.padre < 0 ? this.g : this.ossa[b.padre]).add(this.ossa[i]); this.ossa[i].position.copy(b.pl); });
       this.stato = M.ossa.map((b) => (b.padre < 0 ? b.q.clone() : M.ossa[b.padre].q.clone().invert().multiply(b.q)));
@@ -119,6 +119,7 @@
     vesti() {
       if (!this.reale) return;
       const p = ['corpo']; if (!this.nude) p.push('guanti');
+      if (this.abito) p.push(this.abito);
       if (this.haImbrac) { p.push('imbracatura'); if (!this.agganciato) p.push('cordino'); }
       if (this.elmettoStato === true) p.push('elmetto', this.sottogola ? 'sottogola' : 'lacci');
       this.corpo.geometry = geometria(this.M, p);
@@ -126,26 +127,20 @@
     }
     impostaSottogola(v) { this.sottogola = v; if (this.reale) this.vesti(); else super.impostaSottogola(v); }
     impostaMani(n) { this.nude = n; this.vesti(); }
+    impostaAbito(a) { this.abito = a; if (this.reale) this.vesti(); else super.impostaAbito(a); }
     impostaElmetto(v) { if (!this.reale) return super.impostaElmetto(v); this.elmettoStato = v; this.vesti(); }
-    aggancia(v) { super.aggancia(v); this.rotolo.visible = false; this.vesti(); if (!v && this.risvolto) this.risvolto.forEach((m) => { m.visible = false; }); }
+    aggancia(v) { super.aggancia(v); this.rotolo.visible = false; this.vesti(); }
     congela() { /* le persone vere respirano: niente posa ferma */ }
     scongela() {}
     distruggi() { super.distruggi(); this.scheletro.dispose(); }
-/* il cordino parte dall'anello dorsale; se l'ancoraggio è davanti passa sopra la spalla, senza attraversare il busto */
-    dorso(v) {
-      const os = (n, u) => u.setFromMatrixPosition(this.ossa[this.M.i[B(n)]].matrixWorld);
-      os('Spine2', v).add(V(0, 0.02, -0.17).applyQuaternion(this.g.quaternion));
-      const lv = this.g.worldToLocal(this.puntoLinea(v));
-      if (!this.risvolto) { this.risvolto = [0, 1].map(() => { const m = new THREE.Mesh(this.cordino.geometry, this.cordino.material); this.g.add(m); return m; }); }
-      const davanti = lv.z > -0.1; this.risvolto.forEach((m) => { m.visible = davanti; });
-      if (!davanti) return v;
-      const l = lv.x >= 0 ? 'L' : 'R', su = os('Neck', V(0, 0, 0)), sp = os(l + ' UpperArm', V(0, 0, 0)), asse = su.clone().sub(os('Spine2', V(0, 0, 0))).normalize();
-      const a = this.g.worldToLocal(v.clone()), avanti = V(0, 0, 1).applyQuaternion(this.g.quaternion);
-      const cima = su.lerp(sp, 0.52).addScaledVector(asse, 0.085), b = this.g.worldToLocal(cima.clone().addScaledVector(avanti, -0.09)), c = this.g.worldToLocal(cima.clone().addScaledVector(avanti, 0.09));
-      [[a, b], [b, c]].forEach(([p, q], k) => {
-        const m = this.risvolto[k], d = q.clone().sub(p); m.position.copy(p).add(q).multiplyScalar(0.5); m.scale.set(1, d.length() + 0.01, 1); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
-      });
-      return this.g.localToWorld(v.copy(c));
+    /* il cordino parte dall'anello dorsale; se l'ancoraggio è davanti passa sopra la spalla, senza attraversare il busto */
+    dorso(v) { return v.setFromMatrixPosition(this.ossa[this.M.i[B('Spine2')]].matrixWorld).add(V(0, 0.04, -0.17).applyQuaternion(this.g.quaternion)); }
+    via(da) {
+      const lv = this.g.worldToLocal(this.puntoLinea(da)); if (lv.z < -0.1) return null;
+      const os = (n) => V(0, 0, 0).setFromMatrixPosition(this.ossa[this.M.i[B(n)]].matrixWorld);
+      const l = lv.x >= 0 ? 'L' : 'R', su = os('Neck'), asse = su.clone().sub(os('Spine2')).normalize(), avanti = V(0, 0, 1).applyQuaternion(this.g.quaternion);
+      const cima = su.lerp(os(l + ' UpperArm'), 0.52).addScaledVector(asse, 0.088);
+      return [cima.clone().addScaledVector(avanti, -0.08), cima.clone().addScaledVector(avanti, 0.10)];
     }
 
     anima(s, cammina) {
@@ -239,6 +234,8 @@
     sottogola: (o, t) => ({ L: V(0.05, o.M.hMento - 0.10, 0.12), R: V(-0.055, o.M.hMento - 0.11, 0.12) }),
     porta: () => ({ L: V(0.21, 1.47, 0.42) }),
     ginocchio: (o, t) => ({ L: V(0.16, 0.34 + Math.max(0, Math.sin(t * 3)) * 0.13, 0.60 + Math.sin(t * 3) * 0.05), R: V(-0.14, 0.31, 0.58) }),
+    rastrella: (o, t) => { const d = Math.sin(t * 1.7) * 0.12; return { L: V(0.06, 0.95, 0.44 + d), R: V(-0.09, 1.21, 0.10 + d) }; },
+    segnala: (o, t) => ({ R: V(-0.32 + Math.sin(t * 2.6) * 0.16, 1.95, 0.25) }),
     rovescia: () => ({ L: V(0.07, 1.14, 0.40), R: V(-0.09, 1.02, 0.44) }),
     sporto: () => ({ L: V(0.12, 0.98, 0.86), R: V(-0.06, 0.93, 0.84) }),
     arrampica: (o, t) => ({ L: V(0.22, 1.72 + Math.sin(t * 2.4) * 0.09, 0.30), R: V(-0.22, 1.60 - Math.sin(t * 2.4) * 0.09, 0.30) }),
@@ -261,6 +258,7 @@
 
   const semplice = CVR.nuovoOperaio;
   CVR.nuovoOperaio = function (o) {
+    if (o.abito === undefined && CVR.Cantiere.abito) o.abito = CVR.Cantiere.abito;
     if (!P.pronte) return semplice(o);
     Object.values(P.modelli).forEach((M) => { if (!M.fut) M.fut = M.ossa.map(() => Q()); });
     const op = new Persona(o); CVR.operai.add(op); op.aggiorna(0.01); op.primo = true; op.aggiorna(0.01); return op;

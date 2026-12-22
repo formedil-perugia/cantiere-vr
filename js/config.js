@@ -8,5 +8,16 @@ window.CVR_CONFIG = {
   urlGioco: 'https://formedil-perugia.github.io/cantiere-vr/',
   // traguardo comune della classe: media della % di passaggi sicuri dopo il feedback
   traguardoClasse: 85,
-  versione: 'Versione 0.4 · 22/12/2026'
+  versione: 'Versione 0.5 · 22/12/2026',
+  // cantieri del gioco: riga osservata e parole per telefoni, stampe e regia
+  cantieri: {
+    copertura: { nome: 'Copertura', riga: 'OP-024-4.4', testo: 'Aggancia il cordino alla linea vita prima di salire sulla copertura.', S: 'se si aggancia prima di salire', R: 'se sale senza agganciarsi', NA: 'se nessuno sale', si: 'Si aggancia', no: 'Non si aggancia', chi: 'Chi si aggancia?', arriva: 'sta arrivando all\'accesso',
+      prevedi: 'Prima di ogni salita prevedi se l\'operaio si aggancerà, poi segni la tacca.', esempio: 'Ti ho visto agganciarti prima di salire: è il gesto giusto', chiNo: 'chi non si aggancia', chiSi: 'chi si aggancia' },
+    solaio: { nome: 'Carpenteria', riga: 'FL-030-4.5', testo: 'Aggancia il cordino al punto previsto prima di avvicinarsi al bordo.', S: 'se si aggancia prima di andare al bordo', R: 'se va al bordo senza agganciarsi', NA: 'se nessuno va al bordo', si: 'Si aggancia', no: 'Non si aggancia', chi: 'Chi si aggancia?', arriva: 'sta arrivando alla linea vita',
+      prevedi: 'Prima di ogni passaggio prevedi se l\'operaio si aggancerà, poi segni la tacca.', esempio: 'Ti ho visto agganciarti prima del bordo: è il gesto giusto', chiNo: 'chi non si aggancia', chiSi: 'chi si aggancia' },
+    trincea: { nome: 'Trincea', riga: 'FL-291-5.3', testo: 'Scende nello scavo con la scala a ogni accesso.', S: 'se scende con la scala', R: 'se scende da un altro punto', NA: 'se nessuno scende', si: 'Usa la scala', no: 'Non usa la scala', chi: 'Chi usa la scala?', arriva: 'sta arrivando allo scavo',
+      prevedi: 'Prima di ogni discesa prevedi se l\'operaio userà la scala, poi segni la tacca.', esempio: 'Ti ho visto scendere con la scala: è il gesto giusto', chiNo: 'chi non usa la scala', chiSi: 'chi usa la scala' },
+    strada: { nome: 'Strada', riga: 'FL-436-5.8', testo: 'Cammina sulla banchina durante gli spostamenti a piedi.', S: 'se cammina sulla banchina', R: 'se cammina sulla carreggiata', NA: 'se nessuno si sposta', si: 'Usa la banchina', no: 'Va sulla carreggiata', chi: 'Chi usa la banchina?', arriva: 'sta arrivando all\'uscita dal cantiere',
+      prevedi: 'Prima di ogni spostamento prevedi se l\'operaio camminerà sulla banchina, poi segni la tacca.', esempio: 'Ti ho visto camminare sulla banchina: è il gesto giusto', chiNo: 'chi cammina sulla carreggiata', chiSi: 'chi cammina sulla banchina' }
+  }
 };

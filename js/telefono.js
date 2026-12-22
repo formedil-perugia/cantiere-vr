@@ -10,6 +10,7 @@
   const VERSIONE = 'Telefono · ' + (CONF.versione || '0.2');
   const $ = (id) => document.getElementById(id);
   const par = new URLSearchParams(location.search);
+  const K = (new URLSearchParams(location.search).get('k') || 'copertura').trim(), SITO = (window.CVR_CONFIG.cantieri || {})[K] || window.CVR_CONFIG.cantieri.copertura;
   const modo = par.get('m') === 'cantiere' ? 'cantiere' : 'aula';
   const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -56,6 +57,7 @@
   let righe = {};
   async function caricaRighe() {
     try { const r = await fetch('data/dati.json', { cache: 'no-cache' }); righe = (await r.json()).righe || {}; } catch (e) { righe = {}; }
+    try { righe = Object.assign((await (await fetch('data/cantieri.json', { cache: 'no-cache' })).json()).righe, righe); } catch (e) { /* solo le righe comuni */ }
   }
   const testoRiga = (id, riserva) => (righe[id] && righe[id].testo) || riserva || id;
   function stato(t, ok) { const el = $('t-stato'); if (el) { el.textContent = t; el.className = 'tel-stato' + (ok ? ' ok' : ''); } }
@@ -111,8 +113,8 @@
     const st = leggi(chiave, { fase: 'base', base: { S: 0, R: 0, NA: 0, storia: [] }, dopo: { S: 0, R: 0, NA: 0, storia: [] }, inviato: '' });
     $('t-corpo').innerHTML = `
       <section class="tel-scheda"><span class="tel-chip">Sessione ${esc(s)}</span><span class="tel-chip">${esc(q)}</span>
-        <div class="tel-riga">«${esc(testoRiga('OP-024-4.4', 'Aggancia il cordino alla linea vita prima di salire sulla copertura.'))}»<small>Scheda OP-024 · riga 4.4</small></div>
-        <p class="tel-nota">Sicura se si aggancia prima di salire, a rischio se sale senza agganciarsi, N/A se nessuno sale.</p></section>
+        <div class="tel-riga">«${esc(testoRiga(SITO.riga, SITO.testo))}»<small>Scheda ${SITO.riga.slice(0, 6)} · riga ${SITO.riga.slice(7)}</small></div>
+        <p class="tel-nota">Sicura ${SITO.S}, a rischio ${SITO.R}, N/A ${SITO.NA}.</p></section>
       <section class="tel-scheda">
         <div class="tel-schede"><button id="f-base" type="button">Linea di base</button><button id="f-dopo" type="button">Dopo il feedback</button></div>
         <div id="t-tacche"></div>
@@ -146,10 +148,10 @@
     $('t-titolo').textContent = 'Osservazione in cantiere';
     $('t-sotto').textContent = 'Entro due settimane dal corso, nel tuo cantiere.';
     const ids = Object.keys(righe).filter((id) => /-(4|5)\.\d+$/.test(id));
-    if (!ids.includes('OP-024-4.4')) ids.unshift('OP-024-4.4');
-    const st = leggi('cvr_tel_cantiere', { sessione: (par.get('s') || '').trim(), riga: 'OP-024-4.4', conteggi: { S: 0, R: 0, NA: 0, storia: [] } });
+    if (!ids.includes(SITO.riga)) ids.unshift(SITO.riga);
+    const st = leggi('cvr_tel_cantiere', { sessione: (par.get('s') || '').trim(), riga: SITO.riga, conteggi: { S: 0, R: 0, NA: 0, storia: [] } });
     if (par.get('s')) st.sessione = par.get('s').trim();
-    if (!ids.includes(st.riga)) st.riga = 'OP-024-4.4';
+    if (!ids.includes(st.riga)) st.riga = SITO.riga;
     const opzioni = ids.map((id) => `<option value="${esc(id)}"${id === st.riga ? ' selected' : ''}>${esc(id)} · ${esc(testoRiga(id).slice(0, 70))}${testoRiga(id).length > 70 ? '…' : ''}</option>`).join('');
     $('t-corpo').innerHTML = `
       <section class="tel-scheda">

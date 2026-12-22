@@ -11,6 +11,7 @@
   const VERSIONE = CONF.versione || 'Versione 0.3';
   const $ = (id) => document.getElementById(id);
   const par = new URLSearchParams(location.search);
+  const K = ((window.CVR_CONFIG.cantieri || {})[par.get('k')] && par.get('k')) || 'copertura';   // cantiere del corso
   const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* memoria piena o negata */ } };
@@ -51,6 +52,17 @@
   let dati = { domande: [], frasi: [] };
   async function caricaDati() {
     try { const r = await fetch('data/dati.json', { cache: 'no-cache' }); dati = await r.json(); } catch (e) { dati = { domande: [], frasi: [] }; }
+    // domande e impegni del cantiere giocato; M7 e M8 valgono per tutti
+    const comune = (q) => K === 'copertura' || ['M7', 'M8'].includes(String(q['ID domanda']));
+    dati.domande = (dati.domande || []).filter(comune);
+    if (K !== 'copertura') {
+      try {
+        const n = await (await fetch('data/cantieri.json', { cache: 'no-cache' })).json(), fine = ' · ' + K;
+        dati.domande = n.domande.filter((q) => q['Cantiere'] === K).concat(dati.domande);
+        const sue = n.frasi.filter((f) => f['Gruppo'].endsWith(fine)).map((f) => Object.assign({}, f, { 'Gruppo': f['Gruppo'].slice(0, -fine.length) })), gr = new Set(sue.map((f) => f['Gruppo']));
+        dati.frasi = sue.concat((dati.frasi || []).filter((f) => !gr.has(f['Gruppo'])));
+      } catch (e) { /* restano quelle comuni */ }
+    }
   }
   const testi = (gruppo) => (dati.frasi || []).filter((f) => String(f['Gruppo']).trim().toLowerCase() === gruppo.toLowerCase()).map((f) => String(f['Testo'] || '').trim()).filter(Boolean);
   function codice() {
@@ -97,7 +109,7 @@
   const locale = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
   function linkRichiamo(giorni, cod) {
     const u = new URL(location.href); u.search = ''; u.hash = '';
-    u.searchParams.set('r', String(giorni)); if (sessione) u.searchParams.set('s', sessione);
+    u.searchParams.set('k', K); u.searchParams.set('r', String(giorni)); if (sessione) u.searchParams.set('s', sessione);
     u.searchParams.set('c', cod); u.searchParams.set('d', giornoCorso); u.searchParams.set('lg', lingua);
     return u.toString();
   }

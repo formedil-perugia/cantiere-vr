@@ -24,10 +24,85 @@
   const matVC = new THREE.MeshLambertMaterial({ vertexColors: true });
   const matOmbra = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.26, depthWrite: false });
   const matCordino = new THREE.MeshLambertMaterial({ color: 0xf2c200, emissive: 0x3a2c00 });
-  const matGancio = new THREE.MeshLambertMaterial({ color: 0xc9ccd1 });
   const geoOmbra = new THREE.CircleGeometry(0.4, 18);
-  const geoCordino = new THREE.CylinderGeometry(0.022, 0.022, 1, 6, 1, true);
-  const geoGancio = new THREE.TorusGeometry(0.045, 0.009, 6, 12);
+
+  const colBase = (g, hex) => col(g, hex);
+  /* ---------- cordino vero: nastro che pende, assorbitore, gancio da ponteggio, dispositivo retrattile o guidato ----------
+     Il nastro ha la lunghezza reale e pende quando è lento. Da lontano si allarga quel tanto che basta per restare leggibile
+     (il corsista deve vedere se è agganciato anche da 15 metri), da vicino ha la misura vera.
+     Tratti e particolari crescono con la definizione scelta. */
+  const TIPI_CORDINO = {
+    doppio: { lung: 1.75, largo: 0.028, assorbitore: true },     // cordino doppio con assorbitore (EN 355), ganci da ponteggio
+    retrattile: { lung: 0, largo: 0.018, blocco: true },          // dispositivo retrattile: nastro sempre teso
+    guidato: { lung: 0.95, largo: 0.024, assorbitore: true, cursore: true }   // dispositivo che scorre sulla linea
+  };
+  const matNastro = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const matFerro = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x555555 });
+  const geoCord = {};
+  function geometrieCordino() {
+    if (geoCord.gancio) return geoCord;
+    const col = (g, hex) => colBase(g, '#' + new THREE.Color(hex).convertLinearToSRGB().getHexString());   // colore pieno, non scurito
+    const lisci = CVR.definizione() === 'alta' ? 2 : 1, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+    const giro = (pts, r, hex, chiusa) => col(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, !!chiusa), 12 * lisci, r, 5 + lisci, !!chiusa), hex);
+    const unisci = (p) => THREE.BufferGeometryUtils.mergeGeometries(p, false);
+    // gancio: origine nel punto che abbraccia il tubo, corpo verso -y (dove arriva il nastro)
+    geoCord.gancio = unisci([giro([V3(-0.040, -0.075, 0), V3(-0.040, -0.03, 0), V3(-0.022, 0.012, 0), V3(0.010, 0.020, 0), V3(0.036, -0.005, 0), V3(0.042, -0.055, 0), V3(0.034, -0.10, 0), V3(0.010, -0.145, 0)], 0.0075, '#aeb3b8'),
+      giro([V3(-0.040, -0.072, 0), V3(-0.026, -0.11, 0), V3(-0.002, -0.145, 0)], 0.0055, '#e2592b'), col(T(new THREE.BoxGeometry(0.032, 0.045, 0.018), 0.004, -0.165, 0), '#8f959b')]);
+    geoCord.moschettone = unisci([giro([V3(-0.02, -0.02, 0), V3(-0.018, 0.03, 0), V3(0.012, 0.045, 0), V3(0.026, 0.02, 0), V3(0.022, -0.035, 0), V3(0, -0.05, 0)], 0.005, '#c3c8cd', true)]);
+    geoCord.assorbitore = unisci([col(new THREE.BoxGeometry(0.05, 0.17, 0.034), '#ecb000'), col(new THREE.BoxGeometry(0.051, 0.07, 0.035), '#f2f2f0'), col(T(new THREE.BoxGeometry(0.052, 0.012, 0.036), 0, 0.08, 0), '#1e2024'), col(T(new THREE.BoxGeometry(0.052, 0.012, 0.036), 0, -0.08, 0), '#1e2024')]);
+    geoCord.blocco = unisci([col(T(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 14 * lisci), 0, -0.13, 0, Math.PI / 2), '#e8711a'), col(T(new THREE.CylinderGeometry(0.05, 0.05, 0.076, 12 * lisci), 0, -0.13, 0, Math.PI / 2), '#2a2d32'), col(T(new THREE.BoxGeometry(0.05, 0.05, 0.05), 0, -0.225, 0), '#2a2d32'), giro([V3(-0.02, -0.05, 0), V3(-0.022, 0.0, 0), V3(0, 0.02, 0), V3(0.022, 0.0, 0), V3(0.02, -0.05, 0)], 0.006, '#c3c8cd')]);
+    geoCord.cursore = unisci([col(new THREE.BoxGeometry(0.04, 0.11, 0.05), '#c3c8cd'), col(T(new THREE.BoxGeometry(0.018, 0.09, 0.03), 0.026, -0.01, 0), '#e2592b')]);
+    return geoCord;
+  }
+  class Cordino {
+    constructor(tipo) {
+      const g = geometrieCordino(), C = this.C = TIPI_CORDINO[tipo] || TIPI_CORDINO.doppio; this.tipo = tipo;
+      this.n = { minima: 5, bassa: 8, media: 14, alta: 26 }[CVR.definizione()];
+      const nv = (this.n + 1) * 2, geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nv * 3).fill(0).map((v, i) => (i % 3 === 1 ? 1 : 0)), 3));
+      const c = new Float32Array(nv * 3), a = new THREE.Color('#ffd21a'), b = new THREE.Color('#17181b');
+      for (let i = 0; i < nv; i++) { const k = (Math.floor(i / 2) % 2 && this.n > 8) ? b : a; c[i * 3] = k.r; c[i * 3 + 1] = k.g; c[i * 3 + 2] = k.b; }
+      geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+      const ix = []; for (let i = 0; i < this.n; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); geo.setIndex(ix);
+      this.nastro = new THREE.Mesh(geo, matNastro); this.nastro.frustumCulled = false;
+      this.g = new THREE.Group(); this.g.add(this.nastro); this.g.visible = false;
+      this.testa = new THREE.Mesh(C.blocco ? g.blocco : C.cursore ? g.cursore : g.gancio, matFerro); this.g.add(this.testa);
+      if (C.assorbitore) { this.ass = new THREE.Mesh(g.assorbitore, matNastro); this.g.add(this.ass); }
+      this.v = Array.from({ length: 8 }, () => new THREE.Vector3()); this.pos = Array.from({ length: this.n + 1 }, () => new THREE.Vector3());
+      CVR.scena.object3D.add(this.g);
+    }
+    /* da = anello dorsale; passa = punti facoltativi sopra la spalla; a = ancoraggio */
+    disegna(da, passa, a) {
+      const [cam, t, lato, d, inizio, p, q, o] = this.v, C = this.C, P = this.pos, n = this.n;
+      const via = [da].concat(passa || []); inizio.copy(via[via.length - 1]);
+      const dist = inizio.distanceTo(a); d.copy(a).sub(inizio).normalize();
+      // attacco del nastro: sotto il gancio, il blocco o il cursore
+      const testaL = C.blocco ? 0.25 : C.cursore ? 0.05 : 0.19, lento = C.lung ? Math.max(0, C.lung - dist - (via.length > 1 ? 0.25 : 0)) : 0;
+      o.copy(d).negate(); o.y -= 1.2 * Math.min(1, lento * 1.6); o.normalize();
+      p.copy(a).addScaledVector(o, Math.min(testaL, dist * 0.45));
+      const freccia = Math.min(1.0, Math.sqrt(Math.max(0, lento) * Math.max(dist, 0.3)) * 0.55);
+      const k0 = via.length > 1 ? Math.max(2, Math.round(n * 0.25)) : 0;
+      for (let i = 0; i <= n; i++) {
+        if (i < k0) { const u = i / k0 * (via.length - 1), j = Math.min(via.length - 2, Math.floor(u)); P[i].copy(via[j]).lerp(via[j + 1], u - j); }
+        else { const u = (i - k0) / (n - k0); P[i].copy(inizio).lerp(p, u); P[i].y -= freccia * 4 * u * (1 - u); if (this.suolo !== undefined && P[i].y < this.suolo) P[i].y = this.suolo; }
+      }
+      CVR.camera.object3D.getWorldPosition(cam);
+      const at = this.nastro.geometry.attributes.position, m = q.copy(inizio).distanceTo(cam), w = Math.min(0.06, Math.max(C.largo, m * 0.0032)) / 2;
+      for (let i = 0; i <= n; i++) {
+        t.copy(P[Math.min(n, i + 1)]).sub(P[Math.max(0, i - 1)]); lato.copy(P[i]).sub(cam).cross(t).normalize().multiplyScalar(w);
+        at.setXYZ(i * 2, P[i].x + lato.x, P[i].y + lato.y, P[i].z + lato.z); at.setXYZ(i * 2 + 1, P[i].x - lato.x, P[i].y - lato.y, P[i].z - lato.z);
+      }
+      at.needsUpdate = true;
+      const su = lato.set(0, 1, 0), s = Math.max(1, Math.min(1.6, m * 0.1));
+      this.testa.position.copy(a); this.testa.quaternion.setFromUnitVectors(su, t.copy(o).negate()); this.testa.scale.setScalar(s);
+      if (this.ass) { const j = Math.min(n - 1, k0 + Math.max(1, Math.round((n - k0) * 0.16))); this.ass.position.copy(P[j]); this.ass.quaternion.setFromUnitVectors(su, t.copy(P[j + 1]).sub(P[j - 1]).normalize()); this.ass.visible = dist > 0.35; }
+      this.g.visible = true;
+    }
+    set visible(v) { this.g.visible = v; } get visible() { return this.g.visible; }
+    togli() { CVR.scena.object3D.remove(this.g); this.nastro.geometry.dispose(); }
+  }
+  CVR.Cordino = Cordino;
 
   /* ---------- geometrie con colore per vertice, unite per parte del corpo ---------- */
   function col(geo, hex) {
@@ -65,10 +140,13 @@
       this.nome = a.nome;
       const imbr = !!o.imbracatura;
       const L = a.largo;
+      // colori del vestiario: il completo ad alta visibilità copre braccia e gambe, senza alta visibilità anche le spalle sono scure
+      const veste = (v) => (v === 'completo' ? (a.conCompleto = a.conCompleto || Object.assign({}, a, { nome: a.nome + '+C', maglia: '#ff9c50', pant: '#ff9c50', gilet: '#ff9c50' })) : v ? a : (a.senzaGilet = a.senzaGilet || Object.assign({}, a, { nome: a.nome + '+N', gilet: a.maglia })));
       this.g = new THREE.Group();
       this.anca = perno(0, 0.95, 0, this.g);
       // busto: maglia, gilet alta visibilità con bande riflettenti, bacino, collo (+ imbracatura)
-      m(parti('busto', a, imbr, () => {
+      this.abito = o.abito === undefined ? 'gilet' : o.abito;
+      this.geoBusto = (vis, a = veste(this.abito)) => parti('busto', a, (imbr ? 'i' : '') + (vis ? 'v' : 'n'), () => {
         const p = [
           col(T(capsula(0.165, 0.32), 0, 0.33, 0, 0, 0, 0, L, 1, 0.66), a.maglia),
           col(T(capsula(0.172, 0.26), 0, 0.36, 0, 0, 0, 0, L, 1, 0.70), a.gilet),
@@ -87,8 +165,9 @@
           p.push(col(T(new THREE.TorusGeometry(0.03, 0.007, 6, 10), 0, 0.5, -0.135), '#f2c200'));
           p.push(col(T(new THREE.BoxGeometry(0.08, 0.13, 0.05), 0, 0.36, -0.15), '#26292e'));
         }
-        return p;
-      }), this.anca);
+        return vis ? p : p.filter((g, i) => i < 1 || i > 3);
+      });
+      this.busto = m(this.geoBusto(!!this.abito), this.anca);
       this.imbrac = { visible: imbr };
       // testa ed elmetto (una mesh), sottogola chiuso o lacci liberi
       this.collo = perno(0, 0.66, 0, this.anca);
@@ -118,10 +197,12 @@
         col(T(new THREE.BoxGeometry(0.02, 0.17, 0.02), 0.112, 0.06, 0.02, 0, 0, 0.3), '#111111'),
         col(T(new THREE.BoxGeometry(0.02, 0.17, 0.02), -0.112, 0.06, 0.02, 0, 0, -0.3), '#111111')]), this.collo);
       // braccia: spalla, gomito, mano (con guanto oppure a mani nude)
-      this.geoAvambraccio = (nude) => parti('avambraccio', a, nude ? 'nude' : false, () => [col(T(capsula(0.045, 0.18), 0, -0.13, 0), a.maglia), col(T(new THREE.SphereGeometry(0.05, 10, 8), 0, -0.29, 0.01, 0, 0, 0, 1, 1.15, 0.85), nude ? a.pelle : a.guanti)]);
+      this.nudeMani = !!o.maniNude; this.geoAvambraccio = (nude, a = veste(this.abito)) => parti('avambraccio', a, nude ? 'nude' : false, () => [col(T(capsula(0.045, 0.18), 0, -0.13, 0), a.maglia), col(T(new THREE.SphereGeometry(0.05, 10, 8), 0, -0.29, 0.01, 0, 0, 0, 1, 1.15, 0.85), nude ? a.pelle : a.guanti)]);
+      this.arti = []; const arto = (fn, genitore) => { this.arti.push({ m: m(fn(veste(this.abito)), genitore), fn: () => fn(veste(this.abito)) }); };
+      const banda = (a, r, y) => (/\+C$/.test(a.nome) ? [col(T(new THREE.CylinderGeometry(r, r, 0.04, 10, 1, true), 0, y, 0), '#dfe3e6')] : []);
       this.spalle = [-1, 1].map((lato) => {
         const s = perno(lato * 0.205 * L, 0.55, 0, this.anca);
-        m(parti('braccio', a, false, () => [col(T(capsula(0.05, 0.2), 0, -0.14, 0), a.maglia), col(T(new THREE.SphereGeometry(0.058, 10, 8), 0, 0, 0), a.gilet)]), s);
+        arto((a) => parti('braccio', a, false, () => [col(T(capsula(0.05, 0.2), 0, -0.14, 0), a.maglia), col(T(new THREE.SphereGeometry(0.058, 10, 8), 0, 0, 0), a.gilet), ...banda(a, 0.053, -0.17)]), s);
         const gomito = perno(0, -0.29, 0, s);
         (this.avambracci = this.avambracci || []).push(m(this.geoAvambraccio(!!o.maniNude), gomito));
         const mano = perno(0, -0.29, 0, gomito);
@@ -130,26 +211,24 @@
       // gambe: anca, ginocchio, scarpone antinfortunistico
       this.gambe = [-1, 1].map((lato) => {
         const s = perno(lato * 0.1 * L, 0, 0, this.anca);
-        m(parti('coscia', a, imbr, () => {
+        arto((a) => parti('coscia', a, imbr, () => {
           const p = [col(T(capsula(0.072, 0.3), 0, -0.22, 0), a.pant)];
           if (imbr) p.push(col(T(new THREE.TorusGeometry(0.082, 0.014, 6, 14), 0, -0.08, 0, Math.PI / 2 - 0.25), '#1b1d21'));
           return p;
         }), s);
         const g = perno(0, -0.44, 0, s);
-        m(parti('stinco', a, false, () => [
+        arto((a) => parti('stinco', a, false, () => [
           col(T(capsula(0.062, 0.3), 0, -0.22, 0), a.pant),
           col(T(new THREE.BoxGeometry(0.12, 0.1, 0.24), 0, -0.46, 0.045), '#6b4a2c'),
           col(T(new THREE.SphereGeometry(0.062, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0, -0.48, 0.15, Math.PI / 2, 0, 0, 1, 0.8, 0.9), '#5a3d23'),
-          col(T(new THREE.BoxGeometry(0.125, 0.025, 0.25), 0, -0.505, 0.05), '#1d1f22')]), g);
+          col(T(new THREE.BoxGeometry(0.125, 0.025, 0.25), 0, -0.505, 0.05), '#1d1f22'), ...banda(a, 0.065, -0.14), ...banda(a, 0.065, -0.24)]), g);
         return { s, g };
       });
       // cordino: arrotolato sulla spalla oppure teso verso la linea vita (con moschettone)
       this.rotolo = new THREE.Mesh(T(new THREE.TorusGeometry(0.1, 0.024, 6, 14), 0, 0, 0, 0, Math.PI / 2, 0), matCordino);
       this.rotolo.position.set(-0.2 * L, 0.62, 0.02); this.anca.add(this.rotolo);
       this.rotolo.visible = imbr;
-      this.cordino = new THREE.Mesh(geoCordino, matCordino); this.cordino.visible = false;
-      this.gancio = new THREE.Mesh(geoGancio, matGancio); this.gancio.visible = false;
-      CVR.scena.object3D.add(this.cordino); CVR.scena.object3D.add(this.gancio);
+      this.cordino = imbr ? new Cordino(o.cordino || 'doppio') : { visible: false, togli() {}, disegna() {} };
       // cartellina in mano (capocantiere)
       if (a.cartellina) {
         const c = m(parti('cartellina', a, false, () => [col(T(new THREE.BoxGeometry(0.23, 0.31, 0.012), 0, 0, 0), '#6d4c2f'), col(T(new THREE.BoxGeometry(0.2, 0.26, 0.004), 0, -0.01, 0.008), '#fafafa')]), this.spalle[0].mano);
@@ -166,6 +245,9 @@
         this.tubo = new THREE.Mesh(T(new THREE.CylinderGeometry(0.0245, 0.0245, 2.0, 8), 0, 0, 0, 0, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xb9bec3 }));
         this.tubo.position.set(0.2 * L, 0.6, 0.04); this.anca.add(this.tubo);
       }
+      if (o.rastrello) {   // rastrello da asfalto: manico inclinato, testa a terra davanti
+        this.rastrello = m(parti('rastrello', a, false, () => [T(col(new THREE.CylinderGeometry(0.016, 0.016, 1.95, 7), '#c9a26a'), -0.02, 0.68, 0.80, -0.93, 0, 0.07), col(T(new THREE.BoxGeometry(0.62, 0.09, 0.03), 0.06, 0.08, 1.55), '#9aa0a6')]), this.g);
+      }
       this.ancoraFissa = o.ancoraFissa || null;   // punto di aggancio diverso dalla linea vita (per esempio un corrente)
 
       this.g.position.copy(o.pos || new THREE.Vector3());
@@ -181,7 +263,9 @@
       const inTesta = this.elmetto ? this.elmetto.visible : true;
       this.sottogolaChiuso.visible = chiuso && inTesta; this.lacci.visible = !chiuso && inTesta;
     }
-    impostaMani(nude) { if (this.statico) this.scongela(); this.avambracci.forEach((m) => { m.geometry = this.geoAvambraccio(nude); }); }
+    /* alta visibilità: null = manca */
+    impostaAbito(v) { if (this.statico) this.scongela(); this.abito = v; this.busto.geometry = this.geoBusto(!!v); this.arti.forEach((x) => { x.m.geometry = x.fn(); }); this.avambracci.forEach((x) => { x.geometry = this.geoAvambraccio(this.nudeMani); }); }
+    impostaMani(nude) { if (this.statico) this.scongela(); this.nudeMani = nude; this.avambracci.forEach((m) => { m.geometry = this.geoAvambraccio(nude); }); }
     /* elmetto: true in testa, false assente, 'mano' tenuto in mano */
     impostaElmetto(v) {
       this.elmettoStato = v;
@@ -219,10 +303,10 @@
       this.impostaSottogola(this.sottogola);
     }
     aggancia(v) {
-      this.agganciato = v; this.cordino.visible = v; this.gancio.visible = v; this.rotolo.visible = !v && this.imbrac.visible;
+      this.agganciato = v; this.cordino.visible = v; this.rotolo.visible = !v && this.imbrac.visible;
     }
-    mostra(v) { this.g.visible = v; if (!v) { this.cordino.visible = false; this.gancio.visible = false; } }
-    distruggi() { CVR.scena.object3D.remove(this.g); CVR.scena.object3D.remove(this.cordino); CVR.scena.object3D.remove(this.gancio); }
+    mostra(v) { this.g.visible = v; if (!v) this.cordino.visible = false; }
+    distruggi() { CVR.scena.object3D.remove(this.g); this.cordino.togli(); }
     sequenza(passi) { this.passi = passi.slice(); this.attuale = null; }
     get libero() { return !this.attuale && !this.passi.length; }
 
@@ -249,9 +333,9 @@
           else {
             pos.add(d.multiplyScalar(passo / dist)); cammina = true;
             const dir = p.a.clone().sub(pos); dir.y = 0;
-            if (dir.lengthSq() > 1e-4) this.ruotaVerso(Math.atan2(dir.x, dir.z), s);
+            if (p.verso !== undefined) this.ruotaVerso(p.verso, s); else if (dir.lengthSq() > 1e-4) this.ruotaVerso(Math.atan2(dir.x, dir.z), s);
           }
-          this.posa = 'cammina';
+          this.posa = p.posa || 'cammina'; if (p.posa) cammina = false;
         } else if (p.tipo === 'posa') {
           this.posa = p.posa;
           if (p.verso !== undefined) this.ruotaVerso(p.verso, s);
@@ -264,13 +348,8 @@
       if (this.agganciato && this.g.visible) {
         this.g.updateMatrixWorld();
         const dorso = this.dorso ? this.dorso(new THREE.Vector3()) : new THREE.Vector3(0, this.posa === 'ginocchio' ? 1.0 : 1.45, -0.14).applyMatrix4(this.g.matrixWorld);
-        const lv = this.puntoLinea(dorso);
-        const len = dorso.distanceTo(lv);
-        this.cordino.position.copy(dorso).add(lv).multiplyScalar(0.5);
-        this.cordino.scale.set(1, len, 1);
-        this.cordino.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lv.clone().sub(dorso).normalize());
-        this.gancio.position.copy(lv); this.gancio.quaternion.copy(this.cordino.quaternion);
-        this.cordino.visible = true; this.gancio.visible = true;
+        this.cordino.suolo = this.g.position.y + 0.03;
+        this.cordino.disegna(dorso, this.via ? this.via(dorso) : null, this.puntoLinea(dorso));
       }
     }
     ruotaVerso(ang, s) {
@@ -317,9 +396,14 @@
       } else if (this.posa === 'porta') {
         // tubo sulla spalla destra, tenuto con la mano
         dxR = -2.9; dxG = -1.7; dxZ = -0.35; sxR = 0.1; busto = 0.04; testa = 0.05;
+      } else if (this.posa === 'segnala') {
+        dxR = -2.6 + Math.sin(this.tLavoro * 2.6) * 0.3; dxG = -0.3; sxR = -0.3; busto = 0; testa = 0;
+      } else if (this.posa === 'rastrella') {
+        const c = Math.sin(this.tLavoro * 1.7) * 0.18; busto = 0.22; sxR = -0.95 + c; dxR = -1.15 + c; sxG = -0.7; dxG = -0.35; gsR = -0.25; gdR = 0.2; testa = 0;
       } else if (this.posa === 'parla') {
         sxR = this.aspetto.cartellina ? -0.5 : -0.9; sxG = this.aspetto.cartellina ? -1.05 : -1.2; dxR = -0.35 + Math.sin(this.tLavoro * 2.2) * 0.25; dxG = -0.7; testa = Math.sin(this.tLavoro * 0.9) * 0.15;
       }
+      if (this.rastrello) this.rastrello.position.z = Math.sin(this.tLavoro * 1.7) * 0.12;
       const k = Math.min(1, s * 10);
       const lerp = (o, prop, v) => { o[prop] += (v - o[prop]) * k; };
       lerp(this.anca.position, 'y', anca); lerp(this.anca.rotation, 'x', busto);

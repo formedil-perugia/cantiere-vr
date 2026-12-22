@@ -91,7 +91,9 @@
     $('c-squadra').value = imp.squadra || 'Squadra 1';
     const set = (name, v) => { const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
     set('c-modo', imp.modalita || 'subito'); set('c-mano', imp.mano || 'destra'); set('c-pos', imp.posizione || 'piedi');
-    set('c-def', CVR.definizione()); notaFluidita();
+    set('c-def', CVR.definizione()); set('c-cantiere', CVR.Cantiere.k); notaFluidita();
+    $('c-titolo-cantiere').textContent = CVR.Cantiere.titolo.charAt(0).toLowerCase() + CVR.Cantiere.titolo.slice(1);
+    const pc = CONF.cantieri[CVR.Cantiere.k]; $('rg-chi').textContent = pc.chi; $('rg-si').textContent = pc.si; $('rg-no').textContent = pc.no;
     set('c-liv', imp.livello || 'Base');
     $('c-nanom').value = String(imp.nAnomalie || 0);
     scriviBoard();
@@ -108,7 +110,7 @@
 
   /* sessione, squadra e modalità arrivate nell'indirizzo (pulsante «Apri sul Meta Quest» del computer):
      si applicano una volta, poi si tolgono dall'indirizzo, così un ricaricamento non annulla le modifiche fatte qui */
-  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o', 'def'];
+  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o', 'def', 'c'];
   function daIndirizzo() {
     const par = new URLSearchParams(location.search);
     if (!PARAMETRI.some((k) => par.has(k))) return;
@@ -132,7 +134,7 @@
     u.search = ''; u.hash = '';
     u.searchParams.set('s', imp.sessione); u.searchParams.set('q', imp.squadra); u.searchParams.set('modo', imp.modalita);
     u.searchParams.set('l', imp.livello || 'Base'); u.searchParams.set('n', String(imp.nAnomalie || 0));
-    u.searchParams.set('lg', imp.lingua || 'it'); u.searchParams.set('o', CVR.codiceOpzioni()); u.searchParams.set('def', CVR.definizione());
+    u.searchParams.set('lg', imp.lingua || 'it'); u.searchParams.set('o', CVR.codiceOpzioni()); u.searchParams.set('def', CVR.definizione()); u.searchParams.set('c', CVR.Cantiere.k);
     return u.toString();
   }
   function apriSulQuest() {
@@ -248,6 +250,9 @@
     // la definizione si sceglie prima di costruire la scena: cambiarla ricarica la pagina
     document.querySelectorAll('input[name="c-def"]').forEach((el) => el.addEventListener('change', () => {
       leggiCruscotto(); imp.definizione = el.value; CVR.salvaImpostazioni(); location.reload();
+    }));
+    document.querySelectorAll('input[name="c-cantiere"]').forEach((el) => el.addEventListener('change', () => {
+      leggiCruscotto(); imp.cantiere = el.value; CVR.salvaImpostazioni(); location.reload();
     }));
     misuraFluidita(sc);
     if (CVR.Aula) CVR.Aula.init();

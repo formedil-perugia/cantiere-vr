@@ -27,6 +27,7 @@
     A13: { livello: 'Avanzato', regola: 'R12', varianti: 1, nome: T_('Agganciato al parapetto') }
   };
   A.ID = Object.keys(A.TIPI);
+  A.nuovaZona = (...a) => nuovaZona(...a); A.togliZoneOperai = () => togliZoneOperai(); A.zoneOperai = () => zoneOperai;
   /* con «Anomalie estratte a caso» spento: sempre le stesse, nelle posizioni di sempre */
   A.FISSE = { Base: ['A1', 'A2', 'A3', 'A4', 'A6', 'A5'], Intermedio: ['A1', 'A2', 'A7', 'A9', 'A12', 'A4'], Avanzato: ['A1', 'A2', 'A7', 'A9', 'A12', 'A13'] };
   const ORD = { Base: 0, Intermedio: 1, Avanzato: 2 };
@@ -443,7 +444,7 @@
   /* ---------- per il Tempo 2: gli operai del giro escono di scena ---------- */
   /* nel Tempo 2 la squadra è quella che sale: gli operai del giro escono di scena (stessi personaggi) */
   A.liberaPerOsservazione = function () {
-    Object.values(ruoli).forEach((op) => { if (CVR.operai.has(op)) { op.mostra(false); op.cordino.visible = false; op.gancio.visible = false; } });
+    Object.values(A.operai()).forEach((op) => { if (CVR.operai.has(op)) op.mostra(false); });
     zoneOperai.forEach((el) => { el.object3D.position.y = -50; });
   };
   A.operai = () => ruoli;

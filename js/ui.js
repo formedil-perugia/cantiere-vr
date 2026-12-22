@@ -309,7 +309,7 @@
         blocchi: [{ tipo: 'bottoni', voci: [{ id: 'vai', t: o.testo, stile: 'primario' }], alto: 0.9 }],
         azione: () => o.azione && o.azione()
       });
-      this.el = this.p.el;
+      this.el = this.p.el; this.azione = () => o.azione && o.azione();
       this.el.object3D.position.copy(o.pos);
       this.billboard = o.billboard !== false;
       CVR.segnali.add(this);
