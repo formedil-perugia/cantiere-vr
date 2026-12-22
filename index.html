@@ -17,6 +17,11 @@
   <script src="js/operai.js"></script>
   <script src="js/persone.js"></script>
   <script src="js/anomalie.js"></script>
+  <script src="js/cantieri.js"></script>
+  <script src="js/siti/comune.js"></script>
+  <script src="js/siti/solaio.js"></script>
+  <script src="js/siti/trincea.js"></script>
+  <script src="js/siti/strada.js"></script>
   <script src="js/movimento.js"></script>
   <script src="js/gioco.js"></script>
   <script src="js/qrcode.js"></script>
@@ -29,8 +34,21 @@
     <header>
       <div class="marchio">FORMEDIL PERUGIA</div>
       <h1>Cantiere VR <span>Ogni gesto conta</span></h1>
-      <p class="sotto">Cruscotto docente · rifacimento della copertura di una palazzina</p>
+      <p class="sotto">Cruscotto docente · <span id="c-titolo-cantiere">rifacimento della copertura di una palazzina</span></p>
     </header>
+
+    <fieldset id="scelta-cantiere">
+      <legend>Cantiere</legend>
+      <div class="definizione" role="radiogroup" aria-label="Cantiere">
+        <div class="def-gradi">
+          <label><input type="radio" name="c-cantiere" value="copertura" checked><span><b>Copertura</b><small>tetto di una palazzina con ponteggio · si osserva chi si aggancia prima di salire</small></span></label>
+          <label><input type="radio" name="c-cantiere" value="solaio"><span><b>Carpenteria</b><small>solaio in cemento armato al secondo piano · si osserva chi si aggancia prima del bordo</small></span></label>
+          <label><input type="radio" name="c-cantiere" value="trincea"><span><b>Trincea</b><small>posa di una fognatura a 2,5 metri · si osserva chi scende con la scala</small></span></label>
+          <label><input type="radio" name="c-cantiere" value="strada"><span><b>Strada</b><small>asfaltatura con traffico alternato · si osserva chi cammina sulla banchina</small></span></label>
+        </div>
+        <p class="nota">Cambiando cantiere la pagina si ricarica da sola. Livelli, modalità e board valgono per tutti i cantieri.</p>
+      </div>
+    </fieldset>
 
     <section class="griglia">
       <label>Codice sessione<input id="c-sessione" autocomplete="off" placeholder="es. 2026-12-21"></label>
@@ -144,15 +162,15 @@
   <div id="velo-regia" class="velo nascosto" role="dialog" aria-label="Regia dal computer">
     <div class="velo-scheda regia-scheda">
       <header class="db-testa">
-        <div><div class="marchio">REGIA · SESSIONE <span id="rg-sessione"></span> · <span id="rg-squadra"></span></div><h2>Chi si aggancia?</h2></div>
+        <div><div class="marchio">REGIA · SESSIONE <span id="rg-sessione"></span> · <span id="rg-squadra"></span></div><h2 id="rg-chi">Chi si aggancia?</h2></div>
         <div class="db-comandi"><button id="rg-chiudi" type="button">Chiudi</button></div>
       </header>
       <p class="nota">Il comando arriva al visore tramite il Foglio, con 2 o 3 secondi di ritardo: dallo prima che l'operaio arrivi all'accesso. Nel board del visore deve essere acceso «Regista dal computer».</p>
       <div id="rg-stato" class="regia-stato">In attesa del visore…</div>
       <h3 class="regia-titolo">Prossimo passaggio</h3>
       <div class="regia-pulsanti">
-        <button type="button" data-azione="S" class="rg-si">Si aggancia</button>
-        <button type="button" data-azione="R" class="rg-no">Non si aggancia</button>
+        <button type="button" data-azione="S" class="rg-si" id="rg-si">Si aggancia</button>
+        <button type="button" data-azione="R" class="rg-no" id="rg-no">Non si aggancia</button>
         <button type="button" data-azione="auto">Decide il gioco</button>
       </div>
       <h3 class="regia-titolo">Imprevisto, al prossimo passaggio</h3>
