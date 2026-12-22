@@ -10,6 +10,10 @@ qrcode-generator 1.4.4 (js/qrcode.js)
 Montserrat (font/Montserrat.woff2, font/Montserrat-ext.woff2 con le lettere del rumeno)
   SIL Open Font License 1.1 · testo completo in font/OFL-Montserrat.txt
 
+Personaggi e movimenti (cartella modelli/media, modelli/alta, modelli/movimenti.json)
+  Ricavati da Microsoft Rocketbox Avatar Library, modificati (abiti, DPI, dettaglio ridotto)
+  Licenza MIT · Copyright (c) 2020 Microsoft · https://github.com/microsoft/Microsoft-Rocketbox
+
 Voci (voci/it.mp3, voci/en.mp3, voci/fr.mp3, voci/es.mp3)
   Generate senza rete con il modello Kokoro-82M (licenza Apache 2.0, hexgrad/Kokoro-82M)
   tramite kokoro-onnx (licenza MIT). Le voci sono sintetiche: nessuna persona reale.

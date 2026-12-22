@@ -8,5 +8,5 @@ window.CVR_CONFIG = {
   urlGioco: 'https://formedil-perugia.github.io/cantiere-vr/',
   // traguardo comune della classe: media della % di passaggi sicuri dopo il feedback
   traguardoClasse: 85,
-  versione: 'Versione 0.3 · 22/12/2026'
+  versione: 'Versione 0.4 · 22/12/2026'
 };

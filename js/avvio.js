@@ -91,7 +91,7 @@
     $('c-squadra').value = imp.squadra || 'Squadra 1';
     const set = (name, v) => { const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
     set('c-modo', imp.modalita || 'subito'); set('c-mano', imp.mano || 'destra'); set('c-pos', imp.posizione || 'piedi');
-    set('c-grafica', imp.grafica === 'leggera' ? 'leggera' : 'realistica');
+    set('c-def', CVR.definizione()); notaFluidita();
     set('c-liv', imp.livello || 'Base');
     $('c-nanom').value = String(imp.nAnomalie || 0);
     scriviBoard();
@@ -108,7 +108,7 @@
 
   /* sessione, squadra e modalità arrivate nell'indirizzo (pulsante «Apri sul Meta Quest» del computer):
      si applicano una volta, poi si tolgono dall'indirizzo, così un ricaricamento non annulla le modifiche fatte qui */
-  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o'];
+  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o', 'def'];
   function daIndirizzo() {
     const par = new URLSearchParams(location.search);
     if (!PARAMETRI.some((k) => par.has(k))) return;
@@ -120,6 +120,7 @@
     if (par.has('n')) { const n = Number(par.get('n')); imp.nAnomalie = n >= 3 && n <= 6 ? n : 0; }
     if (CVR.LINGUE.some((x) => x.c === testo('lg'))) imp.lingua = testo('lg');
     if (testo('o')) CVR.applicaCodiceOpzioni(testo('o'));
+    if (CVR.GRADI.includes(testo('def'))) imp.definizione = testo('def');
     CVR.salvaImpostazioni();
     PARAMETRI.forEach((k) => par.delete(k));
     try { history.replaceState(null, '', location.pathname + (par.toString() ? '?' + par.toString() : '') + location.hash); } catch (e) { /* indirizzo invariato */ }
@@ -131,7 +132,7 @@
     u.search = ''; u.hash = '';
     u.searchParams.set('s', imp.sessione); u.searchParams.set('q', imp.squadra); u.searchParams.set('modo', imp.modalita);
     u.searchParams.set('l', imp.livello || 'Base'); u.searchParams.set('n', String(imp.nAnomalie || 0));
-    u.searchParams.set('lg', imp.lingua || 'it'); u.searchParams.set('o', CVR.codiceOpzioni());
+    u.searchParams.set('lg', imp.lingua || 'it'); u.searchParams.set('o', CVR.codiceOpzioni()); u.searchParams.set('def', CVR.definizione());
     return u.toString();
   }
   function apriSulQuest() {
@@ -191,16 +192,40 @@
     aggiornaStato();
   };
 
+  /* fluidità misurata nel visore: media dei fotogrammi al secondo, una lettura ogni 2 secondi */
+  const NOMI_GRADI = { minima: 'Minima', bassa: 'Bassa', media: 'Media', alta: 'Alta' };
+  CVR.fluidita = null;
+  function misuraFluidita(sc) {
+    let n = 0, t0 = 0, somma = 0, letture = 0;
+    CVR.contaFotogramma = (ora) => {
+      if (!sc.is('vr-mode')) { t0 = 0; return; }
+      if (!t0) { t0 = ora; n = 0; return; }
+      n++;
+      if (ora - t0 > 2000) {
+        const fps = n * 1000 / (ora - t0); t0 = ora; n = 0;
+        if (++letture > 3) { somma += fps; CVR.fluidita = Math.round(somma / (letture - 3)); CVR.scriviLocale('cvr_fluidita', { grado: CVR.definizione(), fps: CVR.fluidita }); }
+      }
+    };
+  }
+  function notaFluidita() {
+    const f = CVR.leggiLocale('cvr_fluidita', null), i = f ? CVR.GRADI.indexOf(f.grado) : -1;
+    if (!f || !f.fps || i < 0) return;
+    let x = `Ultima partita nel visore, grado ${NOMI_GRADI[f.grado]}: ${f.fps} fotogrammi al secondo. `;
+    x += f.fps >= 65 ? 'Fluido.' : i > 0 ? `Meglio scendere a ${NOMI_GRADI[CVR.GRADI[i - 1]]}.` : 'È già il grado più leggero.';
+    $('def-nota').textContent = x;
+  }
+
   async function avvio() {
     const sc = (CVR.scena = document.querySelector('a-scene'));
     CVR.camera = $('testa');
     try { await Promise.all([document.fonts.load('800 40px Montserrat'), document.fonts.load('500 30px Montserrat'), document.fonts.load('700 30px Montserrat', 'șțăĂȘȚ')]); } catch (e) { /* carattere di riserva */ }
     await CVR.Dati.carica();
-    // grafica leggera: nel visore anche meno pixel da disegnare
-    if (imp.grafica === 'leggera' && sc.renderer && sc.renderer.xr) { try { sc.renderer.xr.setFramebufferScaleFactor(0.8); } catch (e) { /* valore di serie */ } }
+    daIndirizzo();   // prima della scena: il link può portare anche la definizione
+    const grado = CVR.definizione(), pixel = { minima: 0.8, bassa: 1, media: 1, alta: 1.2 }[grado];
+    if (pixel !== 1 && sc.renderer && sc.renderer.xr) { try { sc.renderer.xr.setFramebufferScaleFactor(pixel); } catch (e) { /* valore di serie */ } }
+    if (grado === 'media' || grado === 'alta') await CVR.Persone.carica(grado, (x) => { $('caricamento').textContent = `Preparo il cantiere… ${Math.round(x * 100)}%`; });
     await CVR.S.costruisci();
     CVR.pronto = true;
-    daIndirizzo();
     costruisciBoard();
     scriviCruscotto();
     caricaLingua();
@@ -210,7 +235,7 @@
       if (!CVR.Gioco.fase || CVR.Gioco.fase === 'epilogo' || $('c-nuova').checked) CVR.Gioco.avvia();
       $('c-nuova').checked = false;
     });
-    sc.addEventListener('exit-vr', () => { $('cruscotto').classList.remove('nascosto'); aggiornaStato(); });
+    sc.addEventListener('exit-vr', () => { notaFluidita(); $('cruscotto').classList.remove('nascosto'); aggiornaStato(); });
     $('mano-dom').addEventListener('triggerdown', () => CVR.Gioco.grilletto());
     $('b-vr').addEventListener('click', CVR.avviaVR);
     $('b-pc').addEventListener('click', CVR.avviaDesktop);
@@ -220,10 +245,11 @@
     $('b-invia').addEventListener('click', inviaAttesa);
     $('b-csv').addEventListener('click', scaricaCSV);
     $('c-versione').textContent = CVR.VERSIONE;
-    // la grafica si sceglie prima di costruire la scena: cambiarla ricarica la pagina
-    document.querySelectorAll('input[name="c-grafica"]').forEach((el) => el.addEventListener('change', () => {
-      leggiCruscotto(); imp.grafica = el.value; CVR.salvaImpostazioni(); location.reload();
+    // la definizione si sceglie prima di costruire la scena: cambiarla ricarica la pagina
+    document.querySelectorAll('input[name="c-def"]').forEach((el) => el.addEventListener('change', () => {
+      leggiCruscotto(); imp.definizione = el.value; CVR.salvaImpostazioni(); location.reload();
     }));
+    misuraFluidita(sc);
     if (CVR.Aula) CVR.Aula.init();
     if (navigator.xr && navigator.xr.isSessionSupported) {
       navigator.xr.isSessionSupported('immersive-vr').then((ok) => {

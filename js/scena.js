@@ -139,7 +139,7 @@
     const L = LOTTI[chiave];
     if (L && L.su) uvMondo(geo, L.su, L.sv);
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
-    colora(geo, tinta || '#ffffff');
+    if (tinta !== null) colora(geo, tinta || '#ffffff');
     (lotti[chiave] = lotti[chiave] || []).push(geo);
   }
   function posa(g, x, y, z, rx, ry, rz) {
@@ -225,10 +225,32 @@
   /* le ombre del sole si ricalcolano solo quando cambia qualcosa di fisso (anomalie corrette) */
   S.aggiornaOmbre = function () { const r = CVR.scena.renderer; if (r && r.shadowMap.enabled) r.shadowMap.needsUpdate = true; };
 
+  /* ---------- macchine e oggetti rifatti in Blender: un file solo, due materiali, colori e ombre di contatto nei vertici ---------- */
+  S.caricaMacchine = async function () {
+    try {
+      const r = await fetch('modelli/cantiere.bin'); if (!r.ok) throw new Error(r.status);
+      const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), man = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n;
+      return man.map((d) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b, o + d.pos, d.nv * 3), 3));
+        const quattro = (Tipo, da) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Tipo(b, o + da, d.nv * 4), 4), 3, 0, true);
+        g.setAttribute('normal', quattro(Int8Array, d.nor));
+        const c = new Float32Array(d.nv * 3), q = new Uint8Array(b, o + d.col, d.nv * 4);
+        for (let i = 0; i < d.nv; i++) for (let k = 0; k < 3; k++) c[i * 3 + k] = (q[i * 4 + k] / 255) ** 2;
+        g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+        g.setIndex(new THREE.BufferAttribute(new Uint32Array(b, o + d.ind, d.ni), 1));
+        const m = new THREE.Mesh(g, d.lucido ? new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x4a4a4a }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
+        m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = d.lucido ? 'macchine-lucide' : 'macchine';
+        return m;
+      });
+    } catch (e) { console.warn('Macchine realistiche non caricate, uso quelle semplici:', e && e.message); return null; }
+  };
+
   /* ---------- costruzione ---------- */
   S.costruisci = async function () {
-    const leggera = CVR.impostazioni.grafica === 'leggera';
-    await S.caricaTexture();
+    const grado = CVR.definizione(), leggera = grado === 'minima', ricca = grado === 'media' || grado === 'alta';
+    let macchine = null;
+    await Promise.all([S.caricaTexture(), ricca ? S.caricaMacchine().then((m) => { macchine = m; }) : null]);
     textureDisegnate();
     const root = CVR.scena.object3D;
     const rend = CVR.scena.renderer;
@@ -260,14 +282,16 @@
     colline.position.y = 18.5; colline.rotation.y = -0.47; root.add(colline);
 
     /* luci: cielo + sole basso del mattino con ombre calcolate una volta */
-    root.add(new THREE.HemisphereLight(0xdde9f5, 0x8a7a62, 1.05));
-    const sole = new THREE.DirectionalLight(0xffe7c7, 1.75);
+    // le luci di serie di A-Frame appiattivano le ombre: con le macchine e le persone realistiche si spengono
+    if (ricca) { CVR.scena.setAttribute('light', 'defaultLightsEnabled', false); CVR.scena.querySelectorAll('[light][aframe-injected]').forEach((e) => e.parentNode.removeChild(e)); }
+    root.add(ricca ? new THREE.HemisphereLight(0xe4eefa, 0xa89a84, 2.45) : new THREE.HemisphereLight(0xdde9f5, 0x8a7a62, 1.05));
+    const sole = new THREE.DirectionalLight(0xffe7c7, ricca ? 3.3 : 1.75);
     sole.position.copy(SOLE).multiplyScalar(40).add(new THREE.Vector3(0, 4, 3));
     sole.target.position.set(0, 4, 3); root.add(sole.target);
     if (!leggera) {
       sole.castShadow = true;
       const sc = sole.shadow.camera; sc.left = -19; sc.right = 19; sc.top = 17; sc.bottom = -17; sc.near = 5; sc.far = 80;
-      sole.shadow.mapSize.set(1024, 1024); sole.shadow.bias = -0.0012; sole.shadow.normalBias = 0.04;   // ombre ferme: una mappa piccola basta
+      sole.shadow.mapSize.set(grado === 'alta' ? 2048 : 1024, grado === 'alta' ? 2048 : 1024); sole.shadow.bias = -0.0012; sole.shadow.normalBias = 0.04;   // ombre ferme: una mappa piccola basta
     }
     root.add(sole);
     S.sole = sole;
@@ -448,12 +472,17 @@
     });
     S.xs = xs;
 
+    /* con le macchine realistiche gli oggetti semplici non si costruiscono (gli ostacoli restano) */
+    if (macchine) macchine.forEach((m) => root.add(m));
+    S.motoreBetoniera = !!macchine;
+    const semplice = macchine ? () => {} : aggiungi;
+
     /* montacarichi a cremagliera con cancelli di piano chiusi */
     const xM = 8.25, zM = 6.9;
-    aggiungi('metallo', scatola(0.42, 10.6, 0.42, xM, 5.3, zM), '#d9a514');
-    for (let y = 0.5; y < 10.5; y += 0.6) aggiungi('metallo', scatola(0.44, 0.04, 0.44, xM, y, zM), '#6f777e');
-    aggiungi('vari', scatola(1.3, 0.1, 1.2, xM - 0.85, 0.35, zM - 0.4), '#5a6470');
-    aggiungi('vari', scatola(1.3, 1.1, 0.05, xM - 0.85, 0.95, zM + 0.2), '#e0aa16');
+    semplice('metallo', scatola(0.42, 10.6, 0.42, xM, 5.3, zM), '#d9a514');
+    for (let y = 0.5; y < 10.5; y += 0.6) semplice('metallo', scatola(0.44, 0.04, 0.44, xM, y, zM), '#6f777e');
+    semplice('vari', scatola(1.3, 0.1, 1.2, xM - 0.85, 0.35, zM - 0.4), '#5a6470');
+    semplice('vari', scatola(1.3, 1.1, 0.05, xM - 0.85, 0.95, zM + 0.2), '#e0aa16');
     [P.liv[1], P.liv[3]].forEach((y) => {
       aggiungi('metallo', scatola(0.05, 1.1, 0.9, P.x0 + P.n * P.camp + 0.25, y + 0.55, (P.zIn + P.zOut) / 2), '#e0aa16');
       aggiungi('impalcato', scatola(0.6, 0.05, 0.9, P.x0 + P.n * P.camp + 0.25 + 0.3, y - 0.025, (P.zIn + P.zOut) / 2), '#ffffff');
@@ -465,40 +494,41 @@
     for (let k = 0; k < 6; k++) {
       const y1 = 6.2 - k * 0.95;
       const g = new THREE.CylinderGeometry(0.33, 0.27, 1.0, 12, 1, true); g.translate(xC, y1 - 0.5, P.zOut + 0.55 + k * 0.08);
-      aggiungi('vari', g, k % 2 ? '#e8711a' : '#f2a23a');
+      semplice('vari', g, k % 2 ? '#e8711a' : '#f2a23a');
     }
-    aggiungi('vari', scatola(0.9, 0.5, 0.7, xC, 6.35, P.zOut + 0.45), '#e8711a');
-    aggiungi('vari', scatola(3.0, 1.15, 1.7, xC, 0.6, 7.75), '#2f6f9f');   // cassone
-    aggiungi('vari', scatola(2.6, 0.5, 1.3, xC, 1.0, 7.75), '#6f6a62');    // macerie dentro
+    semplice('vari', scatola(0.9, 0.5, 0.7, xC, 6.35, P.zOut + 0.45), '#e8711a');
+    semplice('vari', scatola(3.0, 1.15, 1.7, xC, 0.6, 7.75), '#2f6f9f');   // cassone
+    semplice('vari', scatola(2.6, 0.5, 1.3, xC, 1.0, 7.75), '#6f6a62');    // macerie dentro
     ostacolo(3.0, 1.2, 1.7, xC, 0.6, 7.75);
 
     /* deposito materiali: bancali di mattoni, sabbia, betoniera, carriola */
     [[7.4, 9.0], [8.6, 9.0], [7.9, 10.4]].forEach(([x, z], i) => {
-      aggiungi('legno', scatola(1.0, 0.14, 1.0, x, 0.07, z), '#d2b48c');
+      semplice('legno', scatola(1.0, 0.14, 1.0, x, 0.07, z), '#d2b48c');
       const h = 0.55 + i * 0.15;
       for (let r = 0; r < Math.round(h / 0.075); r++) for (let c = 0; c < 3; c++)
-        aggiungi('vari', scatola(0.88, 0.07, 0.28, x, 0.18 + r * 0.075, z - 0.3 + c * 0.3), variaz(i === 2 ? '#a54c29' : '#b8613a', 0.1));
+        semplice('vari', scatola(0.88, 0.07, 0.28, x, 0.18 + r * 0.075, z - 0.3 + c * 0.3), variaz(i === 2 ? '#a54c29' : '#b8613a', 0.1));
       ostacolo(1.0, 0.8, 1.0, x, 0.4, z);
     });
     aggiungi('vari', posa(new THREE.ConeGeometry(1.2, 0.9, 14), 9.8, 0.45, 11.6), '#cdb98e');   // mucchio di sabbia
     // betoniera
-    aggiungi('vari', posa(new THREE.CylinderGeometry(0.42, 0.5, 0.75, 14), 5.6, 1.0, 11.1, 0, 0, 0.6), '#e9a21b');
-    aggiungi('vari', posa(new THREE.ConeGeometry(0.42, 0.35, 14), 5.95, 1.48, 11.1, 0, 0, 0.6 - Math.PI / 2 + Math.PI), '#e9a21b');
-    aggiungi('metallo', scatola(0.9, 0.08, 0.7, 5.6, 0.55, 11.1), '#4b5157');
-    [[-0.35, -0.3], [0.35, -0.3], [-0.35, 0.3], [0.35, 0.3]].forEach(([dx, dz]) => aggiungi('metallo', tubo([5.6 + dx, 0.0, 11.1 + dz], [5.6 + dx * 0.6, 0.55, 11.1 + dz * 0.6], 0.025, 6), '#4b5157'));
+    semplice('vari', posa(new THREE.CylinderGeometry(0.42, 0.5, 0.75, 14), 5.6, 1.0, 11.1, 0, 0, 0.6), '#e9a21b');
+    semplice('vari', posa(new THREE.ConeGeometry(0.42, 0.35, 14), 5.95, 1.48, 11.1, 0, 0, 0.6 - Math.PI / 2 + Math.PI), '#e9a21b');
+    semplice('metallo', scatola(0.9, 0.08, 0.7, 5.6, 0.55, 11.1), '#4b5157');
+    [[-0.35, -0.3], [0.35, -0.3], [-0.35, 0.3], [0.35, 0.3]].forEach(([dx, dz]) => semplice('metallo', tubo([5.6 + dx, 0.0, 11.1 + dz], [5.6 + dx * 0.6, 0.55, 11.1 + dz * 0.6], 0.025, 6), '#4b5157'));
     // carriola
-    aggiungi('vari', scatola(0.6, 0.25, 0.8, 4.6, 0.55, 9.9, 0.1, 0.4), '#2e7d4f');
-    aggiungi('scuro', posa(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 12), 4.75, 0.17, 10.3, 0, 0.4, Math.PI / 2), '#222222');
-    [-0.2, 0.2].forEach((d) => aggiungi('metallo', tubo([4.6 + d, 0.42, 9.7], [4.6 + d * 1.2 - 0.28, 0.55, 9.2], 0.02, 6), '#4b5157'));
+    semplice('vari', scatola(0.6, 0.25, 0.8, 4.6, 0.55, 9.9, 0.1, 0.4), '#2e7d4f');
+    semplice('scuro', posa(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 12), 4.75, 0.17, 10.3, 0, 0.4, Math.PI / 2), '#222222');
+    [-0.2, 0.2].forEach((d) => semplice('metallo', tubo([4.6 + d, 0.42, 9.7], [4.6 + d * 1.2 - 0.28, 0.55, 9.2], 0.02, 6), '#4b5157'));
 
     /* baracca di cantiere, bagno chimico */
     aggiungi('lamiera', scatola(2.4, 2.5, 6.0, -8.9, 1.25, 8.6), '#ffffff');
-    aggiungi('vari', scatola(2.5, 0.12, 6.1, -8.9, 2.56, 8.6), '#8d959e');
-    aggiungi('vari', scatola(0.05, 2.0, 0.9, -7.68, 1.0, 9.6), '#5a6470');
-    aggiungi('vetro', posa(new THREE.PlaneGeometry(1.2, 0.8), -7.67, 1.6, 7.6, 0, Math.PI / 2, 0));
+    semplice('vari', scatola(2.5, 0.12, 6.1, -8.9, 2.56, 8.6), '#8d959e');
+    semplice('vari', scatola(0.05, 2.0, 0.9, -7.68, 1.0, 9.6), '#5a6470');
+    semplice('vetro', posa(new THREE.PlaneGeometry(1.2, 0.8), -7.67, 1.6, 7.6, 0, Math.PI / 2, 0));
     ostacolo(2.4, 2.5, 6.0, -8.9, 1.25, 8.6);
-    aggiungi('vari', scatola(1.1, 2.25, 1.1, -9.6, 1.13, 4.6), '#1f6fb2');
-    aggiungi('vari', scatola(1.15, 0.1, 1.15, -9.6, 2.3, 4.6), '#e9eef2');
+    if (macchine) ostacolo(1.3, 2.3, 3.6, 9.75, 1.15, 7.9);   // miniescavatore
+    semplice('vari', scatola(1.1, 2.25, 1.1, -9.6, 1.13, 4.6), '#1f6fb2');
+    semplice('vari', scatola(1.15, 0.1, 1.15, -9.6, 2.3, 4.6), '#e9eef2');
 
     /* postazione DPI all'ingresso */
     aggiungi('legno', scatola(1.2, 0.06, 0.55, -2.3, 1.0, 11.0), '#d2b48c');
@@ -549,7 +579,21 @@
       palazzo(-29, 0, 11, 12.8, 13, 'facciata2'); palazzo(29, -2, 12, 9.6, 12, 'facciata1');
       const albero = (x, z, h, cipresso) => {
         aggiungi('legno', scatola(0.22, h * 0.45, 0.22, x, h * 0.22, z), '#5f4a35');
-        if (cipresso) aggiungi('verde', posa(new THREE.ConeGeometry(0.75, h, 8), x, h * 0.55 + 0.3, z), variaz('#3d5e36', 0.08));
+        if (ricca) {   // chiome irregolari, più scure sotto e all'interno
+          const palle = cipresso ? [[0, 0.52, 0, 0.85, h * 0.5]] : [[0, 0.62, 0, 1.35, 1.2], [0.85, 0.68, 0.3, 0.95, 0.85], [-0.8, 0.66, -0.25, 1.0, 0.9], [0.1, 0.82, 0.1, 0.95, 0.8], [-0.2, 0.62, 0.85, 0.85, 0.75], [0.2, 0.63, -0.85, 0.85, 0.75]];
+          palle.forEach(([dx, fy, dz, r, ry]) => {
+            const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, c = new Float32Array(p.count * 3), nn = g.attributes.normal, v = new THREE.Vector3();
+            for (let i = 0; i < p.count; i++) {
+              v.fromBufferAttribute(p, i).normalize(); const u = v.clone(); if (cipresso) { const k = 0.62 - 0.5 * v.y; v.x *= k; v.z *= k; }
+              const a = Math.sin(u.x * 9 + x) * Math.sin(u.y * 8 + z) * Math.sin(u.z * 9 + dx * 5), f = Math.sin(u.x * 23 + dz * 7) * Math.sin(u.y * 27 + x) * Math.sin(u.z * 25);
+              v.multiplyScalar(1 + a * 0.16 + f * 0.13); p.setXYZ(i, v.x * r, v.y * ry, v.z * r);
+              const l = Math.max(0.25, 0.62 + u.y * 0.28 + a * 0.25 + f * 0.55), t = cipresso ? [0.055, 0.115, 0.045] : [0.17, 0.29, 0.07]; c.set([t[0] * l * 1.6, t[1] * l * 1.6, t[2] * l * 1.6], i * 3);
+              u.y += 0.25; u.normalize(); nn.setXYZ(i, u.x, u.y, u.z);
+            }
+            g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.translate(x + dx, cipresso ? h * 0.55 : h * fy + 0.3, z + dz);
+            aggiungi('verde', g, null);
+          });
+        } else if (cipresso) aggiungi('verde', posa(new THREE.ConeGeometry(0.75, h, 8), x, h * 0.55 + 0.3, z), variaz('#3d5e36', 0.08));
         else [[0, 0, 1.6], [0.7, 0.4, 1.1], [-0.6, 0.3, 1.2], [0.1, 0.9, 1.0]].forEach(([dx, dy, r]) =>
           aggiungi('verde', posa(new THREE.IcosahedronGeometry(r, 1), x + dx, h * 0.62 + dy, z + dx * 0.4), variaz('#6b9a4c', 0.12)));
       };
@@ -562,11 +606,11 @@
       }
       // furgone del cantiere parcheggiato
       const xF = -14, zF = 19.4;
-      aggiungi('vari', scatola(4.8, 1.9, 1.95, xF, 1.35, zF), '#f2f2ef');
-      aggiungi('vari', scatola(1.2, 1.15, 1.9, xF + 2.9, 0.95, zF), '#f2f2ef');
-      aggiungi('vetro', posa(new THREE.PlaneGeometry(1.7, 0.6), xF + 3.52, 1.25, zF, 0, Math.PI / 2, -0.35));
-      aggiungi('vari', scatola(4.9, 0.05, 1.97, xF, 1.1, zF), '#e8711a');
-      [[-1.6, -0.98], [-1.6, 0.98], [2.6, -0.98], [2.6, 0.98]].forEach(([dx, dz]) => aggiungi('scuro', posa(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 14), xF + dx, 0.36, zF + dz, Math.PI / 2, 0, 0), '#1d1f22'));
+      semplice('vari', scatola(4.8, 1.9, 1.95, xF, 1.35, zF), '#f2f2ef');
+      semplice('vari', scatola(1.2, 1.15, 1.9, xF + 2.9, 0.95, zF), '#f2f2ef');
+      semplice('vetro', posa(new THREE.PlaneGeometry(1.7, 0.6), xF + 3.52, 1.25, zF, 0, Math.PI / 2, -0.35));
+      semplice('vari', scatola(4.9, 0.05, 1.97, xF, 1.1, zF), '#e8711a');
+      [[-1.6, -0.98], [-1.6, 0.98], [2.6, -0.98], [2.6, 0.98]].forEach(([dx, dz]) => semplice('scuro', posa(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 14), xF + dx, 0.36, zF + dz, Math.PI / 2, 0, 0), '#1d1f22'));
       ostacolo(6, 2.2, 2.1, xF + 0.6, 1.1, zF);
     }
 

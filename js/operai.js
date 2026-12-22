@@ -154,6 +154,7 @@
       if (a.cartellina) {
         const c = m(parti('cartellina', a, false, () => [col(T(new THREE.BoxGeometry(0.23, 0.31, 0.012), 0, 0, 0), '#6d4c2f'), col(T(new THREE.BoxGeometry(0.2, 0.26, 0.004), 0, -0.01, 0.008), '#fafafa')]), this.spalle[0].mano);
         c.position.set(0.04, -0.06, 0.08); c.rotation.set(-0.9, 0.2, 0);
+        this.cartella = c;
       }
       this.ombra = new THREE.Mesh(geoOmbra, matOmbra); this.ombra.rotation.x = -Math.PI / 2; this.ombra.position.y = 0.025; this.g.add(this.ombra);
       this.secchio = m(parti('secchio', a, false, () => [col(new THREE.CylinderGeometry(0.13, 0.11, 0.26, 12), '#3a3d42'), col(T(new THREE.TorusGeometry(0.11, 0.008, 4, 12, Math.PI), 0, 0.13, 0), '#9aa0a6')]), this.spalle[1].mano);
@@ -262,7 +263,7 @@
       this.anima(s, cammina);
       if (this.agganciato && this.g.visible) {
         this.g.updateMatrixWorld();
-        const dorso = new THREE.Vector3(0, this.posa === 'ginocchio' ? 1.0 : 1.45, -0.14).applyMatrix4(this.g.matrixWorld);
+        const dorso = this.dorso ? this.dorso(new THREE.Vector3()) : new THREE.Vector3(0, this.posa === 'ginocchio' ? 1.0 : 1.45, -0.14).applyMatrix4(this.g.matrixWorld);
         const lv = this.puntoLinea(dorso);
         const len = dorso.distanceTo(lv);
         this.cordino.position.copy(dorso).add(lv).multiplyScalar(0.5);

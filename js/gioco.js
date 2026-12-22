@@ -1249,7 +1249,7 @@
       'Passaggi segnati giusti': st.giusti, 'Passaggi totali': st.totali,
       'Passaggi osservati da vicino': b.vicini + d.vicini,
       'Feedback correttivo efficace': G.fbCorr ? 'SÌ' : 'NO', 'Feedback positivo efficace': G.fbPos ? 'SÌ' : 'NO',
-      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE,
+      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
       'Prima partita': G.primaPartita === null ? '' : (G.primaPartita ? 'SÌ' : 'NO'), 'Giorno': G.giornoNome || '',
       'Domande a memoria giuste': G.memoria ? G.memoria.giuste : '', 'Domande a memoria fatte': G.memoria ? G.memoria.fatte : 0,
       'Risposte sicure': st.risposteSicure, 'Errori sicuri': st.erroriSicuri,

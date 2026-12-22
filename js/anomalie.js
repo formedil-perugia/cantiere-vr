@@ -199,7 +199,7 @@
     CVR.fondi(pali);
     // A7: prolunga a terra con giunta nastrata (anomalia) oppure alta, sopra il passaggio (in regola)
     const cavo = (punti, r, colore) => mesh(h.colora(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p))), 64, r, 6, false), colore), mVC, false);
-    const terra = [[-7.66, 0.45, 9.6], [-7.3, 0.03, 9.75], [-4.5, 0.03, 10.15], [-1.6, 0.03, 10.0], [1.5, 0.03, 10.35], [3.9, 0.03, 10.7], [5.15, 0.4, 11.0]];
+    const terra = [[-7.66, 0.45, 9.6], [-7.3, 0.03, 9.75], [-4.5, 0.03, 10.15], [-1.6, 0.03, 10.0], [1.5, 0.03, 10.35], [3.9, 0.03, 10.7]].concat(CVR.S.motoreBetoniera ? [[5.6, 0.03, 10.2], [6.1, 0.3, 10.35], [6.12, 0.72, 10.62]] : [[5.15, 0.4, 11.0]]);
     obj.A7 = {
       terra: new THREE.Group(), alta: new THREE.Group(),
       zone: [[-5.9, 9.95, 2.9], [-3.0, 10.05, 2.9], [0.0, 10.17, 3.1], [2.7, 10.5, 2.5]].map(([x, z, w]) => h.zona('R8', w, 0.35, 0.6, x, 0.15, z)),
@@ -207,7 +207,7 @@
     };
     obj.A7.terra.add(cavo(terra, 0.012, '#e8711a'));
     obj.A7.terra.add(mesh(h.colora(h.posa(new THREE.CylinderGeometry(0.024, 0.024, 0.16, 8), -1.6, 0.035, 10.0, 0, 0, Math.PI / 2), '#16181b'), mVC, false));
-    obj.A7.alta.add(cavo([[-7.66, 1.9, 9.6], [-7.66, 2.25, 12.4], [-1.4, 2.08, 12.55], [4.8, 2.08, 12.55], [5.25, 1.6, 11.7], [5.3, 1.0, 11.2]], 0.012, '#e8711a'));
+    obj.A7.alta.add(cavo([[-7.66, 1.9, 9.6], [-7.66, 2.25, 12.4], [-1.4, 2.08, 12.55], [4.8, 2.08, 12.55]].concat(CVR.S.motoreBetoniera ? [[6.3, 1.9, 12.2], [6.45, 1.3, 11.1], [6.2, 0.9, 10.75]] : [[5.25, 1.6, 11.7], [5.3, 1.0, 11.2]]), 0.012, '#e8711a'));
     root.add(obj.A7.terra); root.add(obj.A7.alta);
     // A11: transenne e cartello attorno allo sbocco del canale
     const strisce = document.createElement('canvas'); strisce.width = 128; strisce.height = 16;

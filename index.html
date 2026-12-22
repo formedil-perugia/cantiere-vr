@@ -15,6 +15,7 @@
   <script src="js/ui.js"></script>
   <script src="js/scena.js"></script>
   <script src="js/operai.js"></script>
+  <script src="js/persone.js"></script>
   <script src="js/anomalie.js"></script>
   <script src="js/movimento.js"></script>
   <script src="js/gioco.js"></script>
@@ -64,14 +65,18 @@
     <fieldset id="board">
       <legend>Board delle opzioni</legend>
       <p class="nota">Ogni funzione del gioco si accende o si spegne qui. Le scelte restano su questo dispositivo e viaggiano con «Apri sul Meta Quest».</p>
+      <div class="definizione" role="radiogroup" aria-label="Definizione">
+        <h3>Definizione</h3>
+        <div class="def-gradi">
+          <label><input type="radio" name="c-def" value="minima"><span><b>Minima</b><small>operai semplici, niente ombre né palazzine, meno pixel</small></span></label>
+          <label><input type="radio" name="c-def" value="bassa"><span><b>Bassa</b><small>come la versione 0.3: operai e macchine semplici, con le ombre</small></span></label>
+          <label><input type="radio" name="c-def" value="media" checked><span><b>Media</b><small>persone e macchine realistiche, alleggerite per il visore</small></span></label>
+          <label><input type="radio" name="c-def" value="alta"><span><b>Alta</b><small>persone al massimo dettaglio, ombre più nitide, più pixel</small></span></label>
+        </div>
+        <p class="nota" id="def-nota">Se nel visore l'immagine scatta, scendi di un grado: la pagina si ricarica da sola.</p>
+      </div>
       <div id="board-gruppi" class="board-gruppi"></div>
       <div class="riga-pulsanti"><button id="b-consigliato" type="button">Come consigliato</button><span id="c-board-stato" class="stato"></span></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Grafica</legend>
-      <label class="scelta"><input type="radio" name="c-grafica" value="realistica" checked> <b>Realistica</b><small>texture, ombre del sole, tre palazzine vicine e colline intorno</small></label>
-      <label class="scelta"><input type="radio" name="c-grafica" value="leggera"> <b>Leggera</b><small>senza ombre, senza palazzine e con meno pixel nel visore: la pagina si ricarica</small></label>
     </fieldset>
 
     <details id="aula">

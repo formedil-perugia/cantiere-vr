@@ -10,8 +10,15 @@
   const CHIAVE = 'cvr_impostazioni';
   CVR.impostazioni = {
     sessione: '', squadra: '', livello: 'Base', modalita: 'subito',
-    mano: 'destra', posizione: 'piedi', scriptUrl: '', grafica: 'realistica', traguardo: CONF.traguardoClasse || 85,
+    mano: 'destra', posizione: 'piedi', scriptUrl: '', definizione: '', traguardo: CONF.traguardoClasse || 85,
     lingua: 'it', nAnomalie: 0, opzioni: {}
+  };
+  /* ---------- definizione: quattro gradi, dal più leggero al più dettagliato ---------- */
+  CVR.GRADI = ['minima', 'bassa', 'media', 'alta'];
+  CVR.definizione = function () {
+    const i = CVR.impostazioni;
+    if (!CVR.GRADI.includes(i.definizione)) i.definizione = i.grafica === 'leggera' ? 'minima' : 'media';
+    return i.definizione;
   };
   /* ---------- board: ogni funzione del gioco si accende o si spegne dal cruscotto ----------
      L'ordine conta per il codice che viaggia nel link «Apri sul Meta Quest»: le voci nuove vanno in fondo. */
@@ -337,6 +344,7 @@
   AFRAME.registerComponent('cvr-motore', {
     tick(t, dt) {
       if (!CVR.pronto) return;
+      if (CVR.contaFotogramma) CVR.contaFotogramma(t);
       dt = Math.min(dt || 16, 100) * (CVR.velocita || 1);
       CVR.tempo += dt;
       animazioni.forEach((fn) => { if (fn(dt, t) === false) animazioni.delete(fn); });
