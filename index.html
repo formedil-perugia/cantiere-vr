@@ -23,7 +23,11 @@
   <script src="js/siti/trincea.js"></script>
   <script src="js/siti/strada.js"></script>
   <script src="js/ple.js"></script>
+  <script src="js/guida.js"></script>
   <script src="js/siti/ple.js"></script>
+  <script src="js/siti/scuola.js"></script>
+  <script src="js/scuola-moduli.js"></script>
+  <script src="js/scuola.js"></script>
   <script src="js/movimento.js"></script>
   <script src="js/gioco.js"></script>
   <script src="js/qrcode.js"></script>
@@ -39,6 +43,15 @@
       <p class="sotto">Cruscotto docente · <span id="c-titolo-cantiere">rifacimento della copertura di una palazzina</span></p>
     </header>
 
+    <section id="facile" aria-label="Partita facile">
+      <label class="facile-interruttore"><input type="checkbox" id="c-facile" role="switch"><span class="leva" aria-hidden="true"></span><span><b>Partita facile</b><small>una cosa alla volta, con la guida che si ritira da sola · per chi mette il visore la prima volta</small></span></label>
+      <div class="facile-durata" role="radiogroup" aria-label="Durata della Partita facile">
+        <label><input type="radio" name="c-minuti" value="5"><span><b>5 minuti</b><small id="fac-5"></small></span></label>
+        <label><input type="radio" name="c-minuti" value="8" checked><span><b>8 minuti</b><small id="fac-8"></small></span></label>
+      </div>
+      <p class="nota" id="fac-nota">Con la Partita facile accesa valgono solo cantiere, corsista, definizione, lingua e voce. Le parti in grigio non contano e restano come le hai lasciate.</p>
+    </section>
+
     <fieldset id="scelta-cantiere">
       <legend>Cantiere</legend>
       <div class="definizione" role="radiogroup" aria-label="Cantiere">
@@ -48,8 +61,22 @@
           <label><input type="radio" name="c-cantiere" value="trincea"><span><b>Trincea</b><small>posa di una fognatura a 2,5 metri · si osserva chi scende con la scala</small></span></label>
           <label><input type="radio" name="c-cantiere" value="strada"><span><b>Strada</b><small>asfaltatura con traffico alternato · si osserva chi cammina sulla banchina</small></span></label>
           <label><input type="radio" name="c-cantiere" value="ple"><span><b>PLE</b><small>piattaforma autocarrata: la usi tu in sei passi · si osserva chi si aggancia nel cestello</small></span></label>
+          <label><input type="radio" name="c-cantiere" value="scuola"><span><b>Scuola PLE</b><small>si impara a usarla: Rosa fa vedere, poi si prova con la guida, poi da soli</small></span></label>
         </div>
         <p class="nota">Cambiando cantiere la pagina si ricarica da sola. Livelli, modalità e board valgono per tutti i cantieri.</p>
+      </div>
+    </fieldset>
+
+    <fieldset id="scelta-modulo">
+      <legend>Scuola PLE: quale modulo?</legend>
+      <div class="definizione" role="radiogroup" aria-label="Modulo della scuola PLE">
+        <div class="def-gradi">
+          <label><input type="radio" name="c-modulo" value="1" checked><span><b>1 · Prepara e controlla</b><small>il posto di lavoro, il giro della macchina con i difetti da trovare, l'accensione</small></span></label>
+          <label><input type="radio" name="c-modulo" value="2"><span><b>2 · Stabilizza e sali</b><small>piastre, piedi e bolla, prova a vuoto, DPI, peso e cordino</small></span></label>
+          <label><input type="radio" name="c-modulo" value="3"><span><b>3 · Manovra e scendi</b><small>le leve vere fino a due punti in quota, il vento, il rientro e la chiusura</small></span></label>
+          <label><input type="radio" name="c-modulo" value="4"><span><b>4 · Emergenze</b><small>malore in quota, macchina bloccata, allarme di inclinazione</small></span></label>
+        </div>
+        <p class="nota">Ogni modulo ha tre procedure e dura circa 7-9 minuti; chi ha già visto Rosa può saltare la dimostrazione. Qui contano solo modulo, corsista, definizione, lingua e voce. Alla fine c'è la <a id="l-scheda" href="stampa.html?tipo=scuola" target="_blank" rel="noopener">scheda per il docente</a>, senza nomi. È un allenamento: non sostituisce la prova pratica per l'abilitazione.</p>
       </div>
     </fieldset>
 
@@ -59,7 +86,7 @@
     </section>
     <p class="nota">Mai nomi dei lavoratori: il risultato è della squadra.</p>
 
-    <fieldset>
+    <fieldset class="con-facile-no">
       <legend>Quando il corsista trova un'anomalia</legend>
       <label class="scelta"><input type="radio" name="c-modo" value="subito" checked> <b>Spiegazione subito</b><small>gesto o cantiere, riga giusta, spiegazione</small></label>
       <label class="scelta"><input type="radio" name="c-modo" value="primadopo"> <b>Prima e dopo</b><small>come sopra, poi l'anomalia si corregge davanti agli occhi</small></label>
@@ -67,7 +94,7 @@
     </fieldset>
 
     <section class="griglia">
-      <fieldset>
+      <fieldset class="con-facile-no">
         <legend>Livello</legend>
         <label class="scelta"><input type="radio" name="c-liv" value="Base" checked> <b>Base</b><small>4 anomalie evidenti, 6 passaggi da osservare</small></label>
         <label class="scelta"><input type="radio" name="c-liv" value="Intermedio"> <b>Intermedio</b><small>5 anomalie, anche meno evidenti; 8 passaggi con Paolo e Ionuț</small></label>

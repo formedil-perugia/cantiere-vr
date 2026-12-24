@@ -11,7 +11,7 @@
   CVR.impostazioni = {
     sessione: '', squadra: '', livello: 'Base', modalita: 'subito',
     mano: 'destra', posizione: 'piedi', scriptUrl: '', definizione: '', traguardo: CONF.traguardoClasse || 85,
-    lingua: 'it', nAnomalie: 0, cantiere: 'copertura', opzioni: {}
+    lingua: 'it', nAnomalie: 0, cantiere: 'copertura', facile: 0, minutiFacile: 8, opzioni: {}
   };
   /* ---------- definizione: quattro gradi, dal più leggero al più dettagliato ---------- */
   CVR.GRADI = ['minima', 'bassa', 'media', 'alta'];
@@ -65,7 +65,11 @@
   CVR.impostazioni.opzioni = Object.assign({}, ...CVR.OPZIONI.map((o) => ({ [o.k]: o.v })), CVR.impostazioni.opzioni || {});
   CVR.salvaImpostazioni = function () { CVR.scriviLocale(CHIAVE, CVR.impostazioni); };
   /* una funzione è accesa? */
-  CVR.opz = (k) => CVR.impostazioni.opzioni[k] !== false;
+  CVR.opz = (k) => (CVR.facileOra && k in SPENTE ? SPENTE[k] : CVR.impostazioni.opzioni[k] !== false);
+  /* ---------- Partita facile: 5 o 8 minuti. Non tocca il board: finché si gioca, queste voci valgono così ---------- */
+  const SPENTE = { memoria: false, sicurezza: false, calano: false, mani: false, vento: false, caduta: false, previsione: false, hawthorne: false, imprevisti: false, squadra: false, piano: false, distintivi: false, domandeAula: false, regista: false, rosa: true, giorno: true, caso: true, chiave: true };
+  CVR.facile = () => (CVR.Cantiere && CVR.Cantiere.scuola ? 0 : [5, 8].includes(Number(CVR.impostazioni.facile)) ? Number(CVR.impostazioni.facile) : 0);
+  CVR.facileOra = 0;   // si fissa all'inizio di ogni partita
   /* opzioni del board in poche lettere, per il link che manda il gioco al visore */
   CVR.codiceOpzioni = function () {
     let n = 0;
@@ -78,7 +82,7 @@
     CVR.OPZIONI.forEach((o, i) => { CVR.impostazioni.opzioni[o.k] = Math.floor(n / 2 ** i) % 2 === 1; });
     return true;
   };
-  CVR.anomaliePerPartita = () => Math.max(3, Math.min(6, Number(CVR.impostazioni.nAnomalie) || CVR.LIVELLI[CVR.impostazioni.livello].anomalie));
+  CVR.anomaliePerPartita = () => CVR.facileOra ? 3 : Math.max(3, Math.min(6, Number(CVR.impostazioni.nAnomalie) || CVR.LIVELLI[CVR.impostazioni.livello].anomalie));
 
   /* ---------- dati: copia interna, poi foglio Google se collegato ---------- */
   const ID_RE = /^(FL|AT|OP)-\d{3}-(4|5|NF|OB|DV|AV|R)\.\d+$/;

@@ -33,9 +33,9 @@
   };
   U.cartelloCantiere = (h, titolo, righe) => {
     const tx = h.tela(512, 384, (c, w, hh) => {
-      c.fillStyle = '#fff'; c.fillRect(0, 0, w, hh); c.fillStyle = '#E8711A'; c.fillRect(0, 0, w, 64); c.fillStyle = '#fff'; c.font = '800 38px Montserrat, Arial'; c.fillText('CANTIERE', 24, 46);
+      c.fillStyle = '#fff'; c.fillRect(0, 0, w, hh); c.fillStyle = '#E8711A'; c.fillRect(0, 0, w, 64); c.fillStyle = '#fff'; c.font = '800 38px Montserrat, Arial'; c.fillText(righe && righe.sole ? 'AREA DI PROVA' : 'CANTIERE', 24, 46);
       c.fillStyle = '#1F3864'; let fs = 34; c.font = `800 ${fs}px Montserrat, Arial`; while (c.measureText(titolo).width > 464 && fs > 18) { fs--; c.font = `800 ${fs}px Montserrat, Arial`; } c.fillText(titolo, 24, 122);
-      c.fillStyle = '#4a4f57'; c.font = '500 22px Montserrat, Arial'; ['Impresa esecutrice: Edilizia Esempio', 'Capocantiere: Rosa'].concat(righe || []).forEach((t, i) => c.fillText(t, 24, 186 + i * 38));
+      c.fillStyle = '#4a4f57'; c.font = '500 22px Montserrat, Arial'; (righe && righe.sole ? righe : ['Impresa esecutrice: Edilizia Esempio', 'Capocantiere: Rosa'].concat(righe || [])).forEach((t, i) => c.fillText(t, 24, 186 + i * 38));
     });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), lam({ map: tx })); m.position.set(2.6, 1.6, 12.68); h.root.add(m);
     [1.9, 3.3].forEach((x) => h.aggiungi('metallo', h.tubo([x, 0, 12.7], [x, 2.2, 12.7], 0.03, 6), '#8a9097'));

@@ -48,7 +48,7 @@
       const s = this.s; this.mezzo.position.y = s.su;
       this.gambe.forEach((o, i) => {
         const q = s.gambe[i], f = clamp(q / 0.55, 0, 1), giu = clamp((q - 0.55) / 0.45, 0, 1);
-        o.trave.position.x = -0.98 * (1 - f); o.piede.position.y = 0.40 - 0.34 * giu - s.su; o.piastra.visible = q > 0.02;
+        o.trave.position.x = -0.98 * (1 - f); o.piede.position.y = 0.40 - 0.34 * giu - s.su; o.piastra.visible = s.piastre === undefined ? q > 0.02 : s.piastre;
       });
       this.torretta.rotation.y = s.r; this.braccio.rotation.x = s.a; this.b2.position.z = -s.l / 2; this.b3.position.z = -s.l;
       this.cesto.position.copy(this.punta(s)); this.cancello.rotation.y = s.cancello * 1.45;
@@ -114,7 +114,46 @@
     destra: { t: V('Prima guarda a destra, poi ruota.'), ok: (d) => d.x > 0.32 }
   };
   const LAVORO = { a: 37.2 * RAD, l: 5.35, r: 11.5 * RAD };   // cestello alla staffa allentata
-  P.LAVORO = LAVORO;
+  P.LAVORO = LAVORO; P.PASSI = PASSI;
+  P.scuola = null;   // la scuola guida (js/scuola.js) mette qui le sue regole: limiti, arrivi, leva guidata, testo del quadro
+
+  /* Partita facile: gli stessi sei passi, con meno tocchi e una leva alla volta */
+  const FACILI = [['alto', 'terra'], ['fungo', 'cesto'], ['g0', 'bolla'], ['sali', 'chiudi', 'aggancia'], ['staffa'], ['sgancia', 'esci', 'rientra', 'chiave']];
+  const FRASI = {
+    '0alto': V('Guarda in alto: linee elettriche e ostacoli.'), '0terra': V('Accordati con Paolo, che resta a terra.'), '1fungo': V('Prova il pulsante di emergenza.'), '1cesto': V('Controlla il cestello.'),
+    '2g0': V('Metti le piastre e abbassa gli stabilizzatori.'), '2bolla': V('Guarda la bolla: è al centro?'), '3sali': V('Sali nel cestello.'), '3chiudi': V('Chiudi il cancelletto.'), '3aggancia': V('Aggancia il cordino.'),
+    '4staffa': V('Stringi la staffa.'), '5sgancia': V('Sgancia il cordino.'), '5esci': V('Apri il cancelletto e scendi.'), '5rientra': V('Rientra gli stabilizzatori.'), '5chiave': V('Togli la chiave.')
+  };
+  const GUARDA = { su: [V('Prima guarda in alto.'), 0, 2.4, -2.2], giu: [V('Prima guarda in basso.'), 0.75, -1.5, -0.6], avanti: [V('Guarda la facciata.'), 0, 0.1, -2.6], dietro: [V('Prima guarda in basso.'), 0.75, -1.5, -0.4], sinistra: [V('Prima guarda a sinistra.'), -2.4, 0, -1.2], destra: [V('Prima guarda a destra.'), 2.4, 0, -1.2] };
+  const MOSSE = {
+    pc: { a1: V('Tieni premuta la freccia in alto del Braccio.'), 'a-1': V('Tieni premuta la freccia in basso del Braccio.'), l1: V('Tieni premuta la freccia in alto dello Sfilo.'), 'l-1': V('Tieni premuta la freccia in basso dello Sfilo.'), r1: V('Tieni premuta la freccia a sinistra della Rotazione.'), 'r-1': V('Tieni premuta la freccia a destra della Rotazione.') },
+    vr: { a1: V('Afferra la leva accesa e spingila in avanti: sali.'), 'a-1': V('Afferra la leva accesa e tirala verso di te: scendi.'), l1: V('Afferra la leva accesa e spingila in avanti: ti avvicini.'), 'l-1': V('Afferra la leva accesa e tirala verso di te: rientri.'), r1: V('Afferra la leva accesa e spostala a sinistra.'), 'r-1': V('Afferra la leva accesa e spostala a destra.') }
+  };
+  const facile = () => !!CVR.facileOra;
+  const segniDi = (i) => (facile() ? PASSI[i].segni.filter((d) => FACILI[i].includes(d.k)) : PASSI[i].segni);
+  /* la leva da usare adesso, con il verso e il punto in cui si ferma da sola */
+  function giusta() {
+    if (!P.manovra) return null;
+    const lista = P.passo === 4 ? [[0, LAVORO.a], [1, LAVORO.l], [2, LAVORO.r]] : [[1, 0], [2, 0], [0, 0]];
+    for (const [i, x] of lista) { const d = x - A.s[LEVE[i].k]; if (Math.abs(d) > 1e-4) return { i, v: Math.sign(d), x }; }
+    return null;
+  }
+  P.guidaLeva = function (g) {   // frase e punto per la leva da usare adesso (partita facile e scuola guida)
+    const d = LEVE[g.i], sg = g.v > 0 ? d.piu : d.meno, visto = attiva === d.k + g.v || CVR.tempo - (P.visto[sg] || -1e9) < 11000, c = A.cesto.position;
+    if (!visto) { const w = GUARDA[sg]; return { k: 'sguardo-' + d.k + g.v, frase: w[0], pos: P3(c.x + w[1], c.y - 0.1 + w[2], c.z - 0.45 + w[3]), fermo: true, subito: true }; }
+    return { k: 'leva-' + d.k + g.v, frase: MOSSE[M().desktop ? 'pc' : 'vr'][d.k + g.v], pos: M().desktop ? P3(c.x + 0.05 - 0.2 + g.i * 0.2 + (g.i === 2 ? -0.045 * g.v : 0), c.y + PIANO + 0.985 + (g.i === 2 ? -0.02 : g.v * 0.02 - 0.02), c.z - 0.84) : leve[g.i].g.getWorldPosition(P3()).add(P3(0, 0.15, 0)), piccolo: true, subito: true };
+  };
+  /* che cosa fare adesso, per la guida */
+  P.compito = function () {
+    if (!P.attiva || P.passo < 0) return null;
+    const sotto = t('Passo {n} di 6 · {x}', { n: P.passo + 1, x: t(PASSI[P.passo].nome) });
+    if (P.manovra) {
+      const g = giusta(); if (!g) return null;
+      return Object.assign(P.guidaLeva(g), { sotto });
+    }
+    const d = segniDi(P.passo).find((x) => !fatto(P.passo, x)), s = d && segni[P.passo + d.k]; if (!s || !s.el.object3D.visible) return null;
+    return { k: P.passo + d.k, frase: FRASI[P.passo + d.k], pos: s.el.object3D.getWorldPosition(P3()).add(P3(0, d.c ? 0 : 0.02, 0)), piccolo: !!d.c || d.m === 'lavoro', subito: !!d.c || d.m === 'lavoro', sotto };
+  };
 
   /* ---------- partita ---------- */
   const G = () => CVR.Gioco, M = () => CVR.Mov, t = (x, v) => CVR.t(x, v);
@@ -126,7 +165,7 @@
   P.costruisci = function (h, x, z) {
     el = document.createElement('a-entity'); CVR.scena.appendChild(el);
     A = P.A = new Macchina(x, z, el.object3D); h.root.add(A.g);
-    const nero = new THREE.MeshLambertMaterial({ color: 0x1d2024 }), rosso = new THREE.MeshLambertMaterial({ color: 0xc62020 }), arancio = new THREE.MeshLambertMaterial({ color: 0xe8711a });
+    const nero = new THREE.MeshLambertMaterial({ color: 0x1d2024 }), rosso = new THREE.MeshLambertMaterial({ color: 0xc62020 }), arancio = new THREE.MeshLambertMaterial({ color: 0xe8711a }); P.matLeve = { arancio, acceso: new THREE.MeshBasicMaterial({ color: 0xffa02a, fog: false }), spento: new THREE.MeshLambertMaterial({ color: 0x5b6066 }) };
     const targaEl = document.createElement('a-entity'); el.appendChild(targaEl); targaEl.object3D.position.set(0.05, PIANO + 0.985, -0.855); targaEl.object3D.rotation.x = -0.75;
     P.targa = document.createElement('canvas'); P.targa.width = 768; P.targa.height = 220; P.targaTx = new THREE.CanvasTexture(P.targa); P.targaTx.colorSpace = THREE.SRGBColorSpace; P.targaTx.anisotropy = 8;
     targaEl.object3D.add(new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.172), new THREE.MeshBasicMaterial({ map: P.targaTx })));
@@ -134,7 +173,7 @@
       const g = new THREE.Group(); g.position.set(-0.15 + i * 0.2, PIANO + 1.13, -1.0); g.rotation.order = 'YXZ';
       const asta = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.13, 8).translate(0, 0.065, 0), nero), pomo = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 10).translate(0, 0.14, 0), arancio);
       g.add(asta, pomo); el.object3D.add(g);
-      const o = { d, g, val: 0, vel: 0 };
+      const o = { d, g, pomo, val: 0, vel: 0 };
       // frecce disegnate sul quadro: sul computer si tengono premute
       [1, -1].forEach((s) => {
         const e = CVR.S.zona('LEVA', i === 2 ? 0.08 : 0.15, i === 2 ? 0.11 : 0.052, 0.03, i === 2 ? s * -0.045 + 0.2 : -0.2 + i * 0.2, i === 2 ? -0.028 : s * 0.028 - 0.028, 0.012, 0, targaEl);
@@ -156,6 +195,7 @@
     meta = new THREE.Group(); const mm = new THREE.MeshBasicMaterial({ color: 0xE8711A, transparent: true, opacity: 0.22, depthWrite: false });
     const sc = new THREE.Mesh(new THREE.BoxGeometry(1.66, 1.14, 1.0).translate(0, PIANO + 0.57, -0.63), mm); meta.add(sc, new THREE.LineSegments(new THREE.EdgesGeometry(sc.geometry), new THREE.LineBasicMaterial({ color: 0xE8711A })));
     meta.position.copy(A.punta(Object.assign({}, A.s, LAVORO, { su: 0.12 }))); meta.visible = false; h.root.add(meta);
+    Object.assign(P, { bolla, fungo, meta, el, leve, sposta, anima, mostra, ferma: fermo, quadro: () => quadro, scriviTarga: disegnaTarga, testoModo });
     CVR.anima(tick);
   };
   /* segnali: si creano con gli altri, quando il corsista entra */
@@ -163,7 +203,7 @@
     const sg = (k, testo, pos, azione, genitore, largo) => {
       const s = new CVR.Segnale({ testo: t(testo), pos, azione, colore: '#E8711A', genitore, larghezza: largo || 0.7 }); s.it = testo; s.livelloSegnale = '-'; s.chiave = k; M().segnali.push(s); segni[k] = s; return s;
     };
-    PASSI.forEach((p, i) => p.segni.forEach((d) => {
+    if (!CVR.Cantiere.scuola) PASSI.forEach((p, i) => p.segni.forEach((d) => {
       const pos = d.c ? P3(...d.c) : d.m === 'lavoro' ? P3(...S.staffa).add(P3(0, -0.72, -0.45)) : P3(...d.p);
       sg(i + d.k, d.t, pos, () => tocca(i, d), d.c ? el : null, d.t.length > 30 ? 0.85 : 0.62);
     }));
@@ -188,7 +228,7 @@
     Object.assign(A.s, { gambe: [0, 0, 0, 0], su: 0, a: 0, l: 0, r: 0, cancello: 0 }); A.applica(); leve.forEach((o) => { o.val = o.vel = 0; o.mano = null; }); if (G().vignetta) G().vignetta(false);
     meta.visible = false; bolla.aria.position.set(0.03, 0, 0.022); if (quadro) quadro.nascondi(); mostra(); if (CVR.Cantiere.sito.staffa) CVR.Cantiere.sito.staffa(false);
   };
-  P.inizio = function () { disegnaTarga(); testoModo(); P.attiva = true; P.passo = 0; mostra(); };
+  P.inizio = function () { const g0 = segni['2g0']; g0.it = facile() ? T_('Piastre e stabilizzatori') : T_('Piastra e stabilizzatore'); g0.mostrato = t(g0.it); g0.testo(g0.mostrato); disegnaTarga(); testoModo(); P.attiva = true; P.passo = 0; mostra(); };
   /* dopo il giro la macchina passa alla squadra: stabilizzata, braccio a riposo */
   P.allaSquadra = function () {
     P.attiva = P.manovra = false; P.passo = -1; meta.visible = false; quadro && quadro.nascondi(); G().vignetta(false);
@@ -204,7 +244,8 @@
     if (P.attiva && P.passo >= 0) {
       const p = PASSI[P.passo], n = p.segni.filter((d) => fatto(P.passo, d)).length;
       const pronti = P.passo === 4 ? P.alLavoro : P.passo === 5 ? P.aRiposo : true;
-      if (pronti) p.segni.forEach((d) => { if (!fatto(P.passo, d) && n >= (d.dopo || 0)) segni[P.passo + d.k].livelloSegnale = d.liv || 'terra'; });
+      if (pronti && facile()) { const d = segniDi(P.passo).find((x) => !fatto(P.passo, x)); if (d) segni[P.passo + d.k].livelloSegnale = d.liv || 'terra'; }
+      else if (pronti) p.segni.forEach((d) => { if (!fatto(P.passo, d) && n >= (d.dopo || 0)) segni[P.passo + d.k].livelloSegnale = d.liv || 'terra'; });
     }
     if (segni.modo && P.manovra) segni.modo.livelloSegnale = 'cestello';
     M().aggiornaSegnali();
@@ -213,11 +254,12 @@
   function tocca(i, d) {
     if (!P.attiva || P.passo !== i || fatto(i, d) || G().pannelloAperto || G().fase !== 'giro') return;
     const s = A.s, g = M();
-    if (!d.liv) { const q = P3(); g.piedi(q); if (Math.hypot(q.x - d.p[0], q.z - d.p[2]) > 5.2) { G().avviso(T_('Avvicinati alla macchina.'), null, 1700); return; } }
+    if (!d.liv) { const q = P3(); g.piedi(q); if (Math.hypot(q.x - d.p[0], q.z - d.p[2]) > 5.2) { if (facile()) { const v = CVR.Guida.vicino(P3(...d.p), q); if (v) { CVR.Guida.spostato = true; g.vai('terra', v, P3(...d.p)); return; } } G().avviso(T_('Avvicinati alla macchina.'), null, 1700); return; } }
     P.fatti[i + d.k] = true; CVR.Suoni.ok(); CVR.vibra(CVR.manoDominante, 0.7, 70);
     if (d.v) G().avviso(d.v, true, 3600);
     let dopo = 900;
-    if (/^g\d$/.test(d.k)) { const n = +d.k[1]; CVR.Suoni.motore(1500); anima(1500, (u) => { s.gambe[n] = u; if (P.passo === 2) { const m = Math.min(...s.gambe); s.su = 0.12 * clamp((m - 0.55) / 0.45, 0, 1); } A.applica(); }, () => CVR.S.aggiornaOmbre()); dopo = 1600; }
+    if (d.k === 'g0' && facile()) { CVR.Suoni.motore(2600); anima(2600, (u) => { s.gambe = [u, u, u, u]; s.su = 0.12 * clamp((u - 0.55) / 0.45, 0, 1); A.applica(); }, () => CVR.S.aggiornaOmbre()); dopo = 2700; }
+    else if (/^g\d$/.test(d.k)) { const n = +d.k[1]; CVR.Suoni.motore(1500); anima(1500, (u) => { s.gambe[n] = u; if (P.passo === 2) { const m = Math.min(...s.gambe); s.su = 0.12 * clamp((m - 0.55) / 0.45, 0, 1); } A.applica(); }, () => CVR.S.aggiornaOmbre()); dopo = 1600; }
     if (d.k === 'bolla') anima(1600, (u) => { bolla.aria.position.set(0.03 * (1 - u), 0, 0.022 * (1 - u)); });
     if (d.k === 'fungo') anima(500, (u) => { fungo.position.x = 1.035 - Math.sin(u * Math.PI) * 0.018; });
     if (d.k === 'cesto') anima(1600, (u) => { s.cancello = Math.sin(u * Math.PI); A.applica(); });
@@ -232,7 +274,7 @@
     if (d.k === 'esci') { s.cancello = 1; A.applica(); CVR.giocatoreAgganciato = false; g.vai('terra', P3(A.x + 1.75, 0, A.z - 5.2), P3(A.x, 1.2, A.z - 1)); setTimeout(() => { s.cancello = 0; A.applica(); }, 1200); }
     if (d.k === 'rientra') { CVR.Suoni.motore(1900); anima(1900, (u) => { s.gambe = [1 - u, 1 - u, 1 - u, 1 - u]; s.su = 0.12 * clamp(1 - u * 2.2, 0, 1); A.applica(); }, () => CVR.S.aggiornaOmbre()); }
     mostra(); G().aggiornaCartellina();
-    if (PASSI[i].segni.every((x) => fatto(i, x))) setTimeout(() => (i === 5 ? fine() : decisione(i)), dopo + (d.v ? 1700 : 300));
+    if (segniDi(i).every((x) => fatto(i, x))) setTimeout(() => (i === 5 ? fine() : decisione(i)), dopo + (d.v ? 1700 : 300));
   }
   const vivo = () => G().fase === 'giro' && P.attiva;
   /* «Fermati se»: una situazione, due strade. Metà delle volte è giusto fermarsi, metà andare avanti */
@@ -259,6 +301,7 @@
     mostra(); G().aggiornaCartellina(); aggiornaQuadro(true);
   }
   function spiega(giu) {
+    if (facile()) return;   // ci pensa la frase in alto, una leva alla volta
     const x = giu ? V('Ora si scende. Prima rientra lo sfilo, poi riporta il braccio in asse e abbassalo fino a riposo.') : V('Sulle leve la manovra è dolce. Prima alza il braccio, poi allunga lo sfilo e ruota verso la sagoma arancione.');
     const y = V('Prima di ogni movimento guarda dove vai: se non guardi, la leva non parte.');
     const z = M().desktop ? T_('Tieni premute le frecce bianche sul quadro, oppure i tasti freccia per il braccio, W e S per lo sfilo, A e D per la rotazione. Trascina il mouse per guardare.') : T_('Afferra una leva con il grilletto e sposta la mano: in avanti per salire o allungare, indietro per tornare, di lato per ruotare. Se lasci, si ferma.');
@@ -267,7 +310,7 @@
   function fine() {
     if (!vivo()) return;
     if (G().pannelloAperto) { setTimeout(fine, 900); return; }
-    P.attiva = false; P.passo = -1; mostra(); G().tetto = true; G().aggiornaCartellina(); CVR.Suoni.trovato();
+    P.attiva = false; P.passo = -1; mostra(); G().tetto = true; G().aggiornaCartellina(); CVR.Suoni.trovato(); if (facile()) return G().verificaFineGiro();
     const f = P.fermate, m = P.mosse, x = f.giuste === f.fatte ? V('Sei passi completi, nell\'ordine giusto. È lo stesso schema che trovi sulla macchina, ogni giorno.') : V('Sei passi completi. Rileggi sullo schema le situazioni in cui ci si ferma: sono quelle che contano di più.');
     G().apri({ blocchi: [{ tipo: 'etichetta', t: t('La tua PLE') }, { tipo: 'titolo', t: t('Macchina chiusa e in ordine') }, { tipo: 'dati', coppie: [
       [t('Fermarsi o andare avanti: scelte giuste'), `${f.giuste} ${t('su')} ${f.fatte}`, f.giuste === f.fatte ? CVR.COL.verde : CVR.COL.arancio],
@@ -277,6 +320,7 @@
   /* ---------- manovra ---------- */
   const dir = P3(), q = P3(), b0 = P3(), ultimo = {};
   function limite(s, k, v) {
+    if (P.scuola) return P.scuola.limite(s, k, v);
     const p = A.punta(s), fronte = p.z - 1.13, sb = (L0 + s.l) * Math.cos(s.a);
     if (k !== 'a' && s.a < 19.5 * RAD && v > 0 && k === 'l') return V('Prima alza il braccio di almeno venti gradi, poi allunga.');
     if (k === 'r' && s.a < 19.5 * RAD) return Math.abs(s.r) < Math.abs(A.s.r) ? '' : V('Prima alza il braccio, poi ruota.');
@@ -303,22 +347,26 @@
     Object.keys(SGUARDI).forEach((k) => { if (SGUARDI[k].ok(dir)) P.visto[k] = ora; });
     // mano sulla leva: conta lo spostamento rispetto al cestello
     leve.forEach((o, i) => { if (o.mano) { CVR.manoDominante.object3D.getWorldPosition(q).sub(A.cesto.position).sub(o.mano); const v = i === 2 ? -q.x : q.y - q.z; o.val = Math.abs(v) < 0.018 ? 0 : clamp(v / 0.10, -1, 1); } });
-    let k = -1; if (!G().pannelloAperto) leve.forEach((o, i) => { if (Math.abs(o.val) > 0.05 && (k < 0 || Math.abs(o.val) > Math.abs(leve[k].val))) k = i; });
+    const gui = facile() || !!(P.scuola && P.scuola.guidato()), gi = facile() ? giusta() : gui ? P.scuola.giusta() : null, RM = P.scuola ? 62 * RAD : 25 * RAD;
+    let k = -1; if (!G().pannelloAperto && gi && Math.abs(leve[gi.i].val) > 0.05) k = gi.i; else if (!G().pannelloAperto) leve.forEach((o, i) => { if (Math.abs(o.val) > 0.05 && (k < 0 || Math.abs(o.val) > Math.abs(leve[k].val))) k = i; });
     leve.forEach((o, i) => { const v = i === k ? o.val : 0; if (i === 2) o.g.rotation.z += (v * 0.45 - o.g.rotation.z) * 0.3; else o.g.rotation.x += (-v * 0.45 - o.g.rotation.x) * 0.3; });
     let mosso = false;
+    if (gui !== P._leveFacili || (gi && gi.i) !== P._levaAccesa) { P._leveFacili = gui; P._levaAccesa = gi ? gi.i : undefined; leve.forEach((o, i) => { o.pomo.material = !gui ? P.matLeve.arancio : gi && gi.i === i ? P.matLeve.acceso : P.matLeve.spento; }); }
+    if (gui && k >= 0 && (!gi || gi.i !== k || gi.v !== Math.sign(leve[k].val))) { if (gi && gi.i !== k) dice(V('Usa la leva accesa.')); k = -1; }
     if (k >= 0) {
       const o = leve[k], d = o.d, v = Math.sign(o.val), guarda = v > 0 ? d.piu : d.meno, chiave = d.k + v;
       if (attiva !== chiave) {   // nuovo movimento: prima lo sguardo
-        if (ora - (P.visto[guarda] || -1e9) < 5000) { attiva = chiave; P.mosse.bene++; o.vel = 0; CVR.Suoni.motore(0); } else {
-          if (P.chiesto[chiave] === undefined || ora - P.chiesto[chiave] > 5000) { if (P.chiesto[chiave] === undefined || ora - P.chiesto[chiave] > 9000) P.mosse.senza++; P.chiesto[chiave] = ora; dice(SGUARDI[guarda].t); }
+        if (ora - (P.visto[guarda] || -1e9) < (gui ? 12000 : P.scuola ? 8000 : 5000)) { attiva = chiave; P.mosse.bene++; o.vel = 0; CVR.Suoni.motore(0); } else {
+          if (P.chiesto[chiave] === undefined || ora - P.chiesto[chiave] > 5000) { if (P.chiesto[chiave] === undefined || ora - P.chiesto[chiave] > 9000) { P.mosse.senza++; if (P.scuola) P.scuola.senzaSguardo(); } P.chiesto[chiave] = ora; dice(SGUARDI[guarda].t); }
           aggiornaQuadro(); return true;
         }
       }
       o.vel += clamp(o.val * d.max - o.vel, -s * 0.9, s * 0.9);
       const n = Object.assign({}, A.s), L = L0 + n.l;
-      if (d.k === 'a') n.a = clamp(n.a + o.vel * s / L, 0, 68 * RAD); if (d.k === 'l') n.l = clamp(n.l + o.vel * s, 0, 5.8); if (d.k === 'r') { n.r = clamp(n.r + o.vel * s / (L * Math.cos(n.a)), -25 * RAD, 25 * RAD); if (n.r * A.s.r < 0) { n.r = 0; o.val = 0; } }
+      if (d.k === 'a') n.a = clamp(n.a + o.vel * s / L, 0, 68 * RAD); if (d.k === 'l') n.l = clamp(n.l + o.vel * s, 0, 5.8); if (d.k === 'r') { n.r = clamp(n.r + o.vel * s / (L * Math.cos(n.a)), -RM, RM); if (n.r * A.s.r < 0 && (!P.scuola || P.scuola.alCentro())) { n.r = 0; o.val = 0; } }
+      const arrivata = gi && (n[d.k] - gi.x) * v >= 0; if (arrivata) n[d.k] = gi.x;   // Partita facile: la leva si ferma da sola
       const no = limite(n, d.k, v);
-      if (no) { o.vel = 0; dice(no); CVR.Suoni.motore(-1); } else { mosso = Math.abs(n[d.k] - A.s[d.k]) > 1e-6; A.s = n; A.s.gambe = [1, 1, 1, 1]; }
+      if (no) { o.vel = 0; if (P.scuola && P.scuola.sbaglio(d.k, v)) { CVR.Suoni.motore(-1); attiva = null; return true; } dice(no); CVR.Suoni.motore(-1); } else { mosso = Math.abs(n[d.k] - A.s[d.k]) > 1e-6; A.s = n; A.s.gambe = [1, 1, 1, 1]; if (arrivata) { o.val = 0; o.mano = null; CVR.Suoni.ok(); CVR.vibra(CVR.manoDominante, 0.8, 90); } }
     } else { leve.forEach((o) => { o.vel = 0; }); if (attiva) { attiva = null; CVR.Suoni.motore(-1); CVR.S.aggiornaOmbre(); if (P.scatti) M().dissolvi(sposta); } }
     if (P.scatti) { scattoT += mosso ? dt : 0; if (scattoT > 1100) { scattoT = 0; M().dissolvi(sposta); } } else if (mosso) sposta();
     // bordi scuriti solo mentre ci si muove, nel visore
@@ -328,6 +376,7 @@
     return true;
   }
   function arrivi() {
+    if (P.scuola) return P.scuola.arrivi(!attiva);
     if (P.passo === 4 && !P.alLavoro) {
       const c = A.punta(A.s), m = meta.position;
       if (!attiva && Math.abs(c.x - m.x) < 0.5 && Math.abs(c.y - m.y) < 0.45 && Math.abs(c.z - m.z) < 0.5) { P.alLavoro = true; P.manovra = false; attiva = null; if (P.scatti) sposta(); meta.visible = false; fermo(); CVR.Suoni.trovato(); G().avviso(V('Sei al punto di lavoro: piedi sul piano, mani dentro il parapetto.'), true, 3200); mostra(); }
@@ -340,9 +389,9 @@
   function fermo() { leve.forEach((o) => { o.val = o.vel = 0; o.mano = null; }); CVR.Suoni.motore(-1); moto = 0; if (G().vignetta) G().vignetta(false); CVR.S.aggiornaOmbre(); quadro.nascondi(); }
   let quadroPrima = '';
   function aggiornaQuadro(forza) {
-    if (!quadro) return; if (!P.manovra || G().pannelloAperto) { quadro.nascondi(); return; }
+    if (!quadro) return; if (!P.manovra || G().pannelloAperto || facile() || (P.scuola && P.scuola.guidato())) { quadro.nascondi(); return; }
     const p = A.punta(A.s), f = (x) => x.toFixed(1).replace('.', ','), h = f(Math.max(0, p.y + PIANO)), sb = f((L0 + A.s.l) * Math.cos(A.s.a)), an = Math.round(A.s.a / RAD);
-    const m = meta.position, cosa = P.passo === 4
+    const m = meta.position, cosa = P.scuola ? P.scuola.quadro() : P.passo === 4
       ? (A.s.a < 20 * RAD ? T_('Alza il braccio') : Math.abs(p.x - m.x) > 0.45 ? T_('Ruota verso la sagoma') : p.z - m.z > 0.45 ? (p.y - m.y > 0.8 ? T_('Allunga e abbassa') : T_('Allunga lo sfilo')) : p.y < m.y - 0.4 ? T_('Alza il braccio') : p.y > m.y + 0.4 ? T_('Abbassa il braccio') : p.z - m.z < -0.45 ? T_('Rientra lo sfilo') : T_('Lascia la leva: sei arrivato'))
       : (A.s.l > 0.25 ? T_('Rientra lo sfilo') : Math.abs(A.s.r) > 1.6 * RAD ? T_('Riporta il braccio in asse') : T_('Abbassa il braccio'));
     const x = [h, sb, an, cosa].join('|'); if (x === quadroPrima && quadro.visibile && !forza) return; quadroPrima = x;

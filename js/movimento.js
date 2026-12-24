@@ -20,6 +20,13 @@
     const non = dom === 'right' ? 'left' : 'right';
     const md = document.getElementById('mano-dom'), mn = document.getElementById('mano-non');
     CVR.manoDominante = md; CVR.manoNonDominante = mn;
+    // sul computer il clic a terra sposta sempre; nel visore solo nel giro della Partita facile
+    document.querySelectorAll('.nav').forEach((el) => el.addEventListener('click', (e) => {
+      if (!e.detail.intersection) return;
+      if (CVR.Gioco.fase === 'scuola' && CVR.Gioco.pannelloAperto) return;
+      if (!M.desktop && CVR.Gioco.fase !== 'scuola' && !(CVR.facileOra && CVR.Gioco.fase === 'giro' && !CVR.Cantiere.procedura && !CVR.Gioco.pannelloAperto)) return;
+      M.teletrasporta(e.detail.intersection.point, el.dataset.livello);
+    }));
     if (!desktop) {
       md.setAttribute('laser-controls', { hand: dom });
       md.setAttribute('raycaster', { objects: '.clic, .solido', far: 45, interval: 40, lineColor: '#E8711A', lineOpacity: 0.9 });
@@ -32,10 +39,6 @@
       sc.setAttribute('raycaster', { objects: '.clic, .nav', far: 60, interval: 30, enabled: true });
       sc.setAttribute('cursor', { rayOrigin: 'mouse', fuse: false });
       CVR.raggioAttivo = () => sc.components.raycaster;
-      document.querySelectorAll('.nav').forEach((el) => el.addEventListener('click', (e) => {
-        if (!M.desktop || !e.detail.intersection) return;
-        M.teletrasporta(e.detail.intersection.point, el.dataset.livello);
-      }));
       window.addEventListener('keydown', (e) => {
         if (e.key === 'q' || e.key === 'Q') M.gira(Math.PI / 6);
         if (e.key === 'e' || e.key === 'E') M.gira(-Math.PI / 6);
@@ -55,6 +58,9 @@
     M.cordino = new CVR.Cordino(CVR.Cantiere.procedura ? 'trattenuta' : 'guidato');
     M.creaSegnali();
   };
+
+  /* Partita facile: nel visore il raggio tocca anche il terreno */
+  M.raggioFacile = function (on) { if (!M.desktop && CVR.manoDominante) CVR.manoDominante.setAttribute('raycaster', 'objects', on ? '.clic, .solido, .nav' : '.clic, .solido'); };
 
   /* posizione dei piedi del corsista nel mondo */
   M.piedi = function (out) {
@@ -226,6 +232,7 @@
   };
   M.aggiornaSegnali = function () {
     M.segnali.forEach((s) => s.mostra(s.livelloSegnale === M.livello && !M.nascondiSegnali));
+    if (CVR.facileOra && !CVR.Cantiere.procedura) { M.segnali.forEach((s) => s.mostra(false)); return; }   // Partita facile: un livello solo, niente cartelli
     if (M.segnaleAggancio) M.segnaleAggancio.mostra(M.livello === CVR.Cantiere.livGate && !CVR.giocatoreAgganciato && !M.nascondiSegnali && !!CVR.accessoAperto);
     if (M.segnaleSali) M.segnaleSali.mostra(M.livello === CVR.Cantiere.livGate && !M.nascondiSegnali && !!CVR.accessoAperto);
   };

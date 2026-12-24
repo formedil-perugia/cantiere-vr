@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const par = new URLSearchParams(location.search);
-  const tipo = ['checklist', 'ruoli', 'cantiere', 'richiamo'].includes(par.get('tipo')) ? par.get('tipo') : 'checklist';
+  const tipo = ['checklist', 'ruoli', 'cantiere', 'richiamo', 'scuola'].includes(par.get('tipo')) ? par.get('tipo') : 'checklist';
   const giorno = /^\d{4}-\d{2}-\d{2}$/.test(par.get('d') || '') ? par.get('d') : new Date().toISOString().slice(0, 10);
   const s = (par.get('s') || '').trim(), q = (par.get('q') || '').trim();
   const esc = (x) => String(x === undefined || x === null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
@@ -87,11 +87,36 @@
     return `<div class="foglio"><div class="carte">${biglietto}${biglietto}${biglietto}${biglietto}</div></div>`;
   }
 
+  /* scuola guida della PLE: una scheda per ogni modulo svolto, dal Foglio della sessione e da questo dispositivo */
+  const leggiLocale = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  async function righeScuola() {
+    let r = [], fonte = 'questo dispositivo'; const imp = (() => { try { return JSON.parse(localStorage.getItem('cvr_impostazioni') || '{}'); } catch (e) { return {}; } })(), url = (imp.scriptUrl === undefined ? window.CVR_CONFIG.urlFoglio : imp.scriptUrl || '').trim();
+    if (s && url) { try { const c = new AbortController(), o = setTimeout(() => c.abort(), 12000), j = await (await fetch(url + (url.includes('?') ? '&' : '?') + 'azione=sessione&sessione=' + encodeURIComponent(s), { signal: c.signal })).json(); clearTimeout(o); if (j.ok && Array.isArray(j.partite)) { r = j.partite; fonte = 'Foglio Google'; } } catch (e) { /* senza rete restano le partite di questo dispositivo */ } }
+    const e = (x) => /SCUOLA modulo/.test(String(x['Versione gioco'] || '')); r = r.filter(e); const visti = new Set(r.map((x) => x['Squadra'] + '|' + x['Note']));
+    leggiLocale('cvr_storico').filter((x) => e(x) && (!s || String(x['Sessione']).trim() === s)).forEach((x) => { if (!visti.has(x['Squadra'] + '|' + x['Note'])) { visti.add(x['Squadra'] + '|' + x['Note']); r.push(x); } });
+    return { r, fonte };
+  }
+  async function scuola() {
+    const { r, fonte } = await righeScuola(), PRATICA = ['Controlli prima dell\'uso', 'Stabilizzazione e bolla', 'Imbracatura e aggancio', 'Manovra con le leve', 'Rientro e chiusura', 'Discesa di emergenza'];
+    const pratica = `<h3>Prova sulla macchina vera (da compilare a mano)</h3><table class="tacche scuola"><thead><tr><th>Che cosa</th><th>Fatto da solo</th><th>Con aiuto</th><th>Da rifare</th></tr></thead><tbody>${PRATICA.map((x) => `<tr><td>${x}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+    const scheda = (x) => {
+      const p = String(x['Note']).split(' | '), dopo = (k) => (p.find((y) => y.startsWith(k)) || '').slice(k.length).trim(), proc = p.slice(1).filter((y) => !/^(ERRORI|AIUTI|DA RIVEDERE):/.test(y)), elenco = (y) => (/^(nessuno|niente)?$/.test(y) ? `<p>${y || 'niente'}</p>` : `<ul class="consigli">${y.split('; ').map((z) => `<li>${esc(z)}</li>`).join('')}</ul>`);
+      return `<div class="foglio"><section class="cantiere">${testata('Scuola PLE · scheda per il docente')}
+        <div class="campi"><span>Sessione: ${linea(x['Sessione'])}</span><span>Squadra o postazione: ${linea(x['Squadra'])}</span><span>Durata: ${linea(String(x['Durata giro (min)'] || '').replace('.', ',') + ' min')}</span></div>
+        <div class="riga">${esc(p[0])}<small>${esc(x['Esito'])}</small></div>
+        <table class="tacche scuola"><thead><tr><th>Procedura fatta da solo</th><th>Giuste al primo colpo</th></tr></thead><tbody>${proc.map((y) => { const i = y.indexOf(': '); return `<tr><td>${esc(y.slice(0, i))}</td><td><b>${esc(y.slice(i + 2))}</b></td></tr>`; }).join('')}</tbody></table>
+        <div class="tabelle"><div><h3>Errori (quante volte)</h3>${elenco(dopo('ERRORI:'))}<h3>Passi fatti con un indizio</h3>${elenco(dopo('AIUTI:'))}</div><div><h3>Da rivedere insieme</h3>${elenco(dopo('DA RIVEDERE:'))}</div></div>${pratica}
+        <p class="piede">Nessun nome. L'allenamento nel visore non sostituisce la prova pratica sulla macchina vera per l'abilitazione. Dati: ${fonte}.</p></section></div>`;
+    };
+    if (r.length) return r.map(scheda).join('');
+    return `<div class="foglio"><section class="cantiere">${testata('Scuola PLE · scheda per il docente')}<div class="riga">Nessun modulo registrato${s ? ' nella sessione ' + esc(s) : ''}.<small>La scheda si riempie alla fine di ogni modulo. Aprila dal cruscotto con la stessa sessione usata nel visore.</small></div>${pratica}</section></div>`;
+  }
+
   async function avvio() {
     let testo = RISERVA;
     try { const r = await fetch('data/dati.json', { cache: 'no-cache' }); const d = await r.json(); if (d.righe && d.righe[RIGA]) testo = d.righe[RIGA].testo; } catch (e) { /* testo di riserva */ }
-    document.getElementById('fogli').innerHTML = tipo === 'ruoli' ? ruoli() : tipo === 'cantiere' ? cantiere(testo) : tipo === 'richiamo' ? richiamo() : checklist(testo);
-    document.title = { checklist: 'Check list per l\'aula', ruoli: 'Carte dei ruoli', cantiere: 'Osservazione in cantiere', richiamo: 'Richiami a 7 e 30 giorni' }[tipo] + ' · Cantiere VR';
+    document.getElementById('fogli').innerHTML = tipo === 'ruoli' ? ruoli() : tipo === 'cantiere' ? cantiere(testo) : tipo === 'richiamo' ? richiamo() : tipo === 'scuola' ? await scuola() : checklist(testo);
+    document.title = { checklist: 'Check list per l\'aula', ruoli: 'Carte dei ruoli', cantiere: 'Osservazione in cantiere', richiamo: 'Richiami a 7 e 30 giorni', scuola: 'Scuola PLE: scheda per il docente' }[tipo] + ' · Cantiere VR';
   }
   avvio();
 })();

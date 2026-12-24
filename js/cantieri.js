@@ -11,7 +11,7 @@
 
   CVR.CANTIERI = {
     copertura: {
-      k: 'copertura', nome: 'Copertura', titolo: 'Rifacimento della copertura di una palazzina',
+      k: 'copertura', siFacile: T_('Si aggancia'), noFacile: T_('Non si aggancia'), nome: 'Copertura', titolo: 'Rifacimento della copertura di una palazzina',
       riga: 'OP-024-4.4', idTut: 'TUT1', rigaDpi: 'FL-330-4.2', idGate: 'AGG1', livGate: 'L4', livMeta: 'tetto', livB: 'L4', casco: true, cordino: true, caduta: true,
       x: {
         metaOk: T_('Copertura controllata'), metaDa: T_('Sali anche in copertura'), metaNo: T_('Non sei ancora salito in copertura.'),
@@ -39,7 +39,7 @@
     },
 
     solaio: {
-      k: 'solaio', nome: 'Carpenteria', titolo: 'Solaio in cemento armato al secondo piano',
+      k: 'solaio', siFacile: T_('Si aggancia'), noFacile: T_('Non si aggancia'), livFacile: 'P2', doveFacile: P3(0, 6.4, 2.2), nome: 'Carpenteria', titolo: 'Solaio in cemento armato al secondo piano',
       riga: 'FL-030-4.5', idTut: 'TUT2', rigaDpi: 'FL-418-4.2', idGate: 'AGG2', livGate: 'P2', livMeta: 'bordo', livB: 'P2', casco: true, cordino: true,
       x: {
         metaOk: T_('Bordo del solaio controllato'), metaDa: T_('Controlla anche il bordo del solaio'), metaNo: T_('Non sei ancora stato al bordo del solaio.'),
@@ -66,7 +66,7 @@
     },
 
     trincea: {
-      k: 'trincea', nome: 'Trincea', titolo: 'Posa di una fognatura in trincea', abito: 'gilet',
+      k: 'trincea', siFacile: T_('Usa la scala'), noFacile: T_('Non usa la scala'), nome: 'Trincea', titolo: 'Posa di una fognatura in trincea', abito: 'gilet',
       riga: 'FL-291-5.3', idTut: 'TUT3', rigaDpi: 'OP-002-4.1', idGate: 'AGG3', livGate: 'terra', livMeta: 'scavo', livB: 'terra', casco: true, cordino: false,
       x: {
         metaOk: T_('Fondo dello scavo controllato'), metaDa: T_('Scendi anche nello scavo'), metaNo: T_('Non sei ancora sceso nello scavo.'),
@@ -92,7 +92,7 @@
     },
 
     strada: {
-      k: 'strada', nome: 'Strada', titolo: 'Asfaltatura con senso unico alternato', abito: 'completo',
+      k: 'strada', siFacile: T_('Usa la banchina'), noFacile: T_('Va sulla carreggiata'), nome: 'Strada', titolo: 'Asfaltatura con senso unico alternato', abito: 'completo',
       riga: 'FL-436-5.8', idTut: 'TUT4', rigaDpi: 'FL-436-4.1', idGate: 'AGG4', livGate: 'terra', livMeta: 'testata', livB: 'terra', casco: false, cordino: false,
       x: {
         metaOk: T_('Segnaletica della testata controllata'), metaDa: T_('Controlla anche la testata del cantiere'), metaNo: T_('Non sei ancora andato alla testata del cantiere.'),
@@ -119,7 +119,7 @@
     },
 
     ple: {
-      k: 'ple', nome: 'PLE', titolo: 'Manutenzione della gronda con piattaforma autocarrata',
+      k: 'ple', siFacile: T_('Si aggancia'), noFacile: T_('Non si aggancia'), nome: 'PLE', titolo: 'Manutenzione della gronda con piattaforma autocarrata',
       procedura: () => CVR.PLE,
       riga: 'OP-005-5.9', idTut: 'TUT5', rigaDpi: 'OP-005-4.1', idGate: 'AGG5', livGate: 'terra', livMeta: 'cestello', livB: 'terra', casco: true, cordino: true,
       x: {
@@ -145,6 +145,10 @@
       ]
     }
   };
+
+  /* scuola guida: la stessa macchina, senza anomalie da cercare. Quattro moduli in js/scuola-moduli.js */
+  CVR.CANTIERI.scuola = { k: 'scuola', scuola: true, modello: 'ple', nome: 'Scuola PLE', titolo: 'Scuola guida della piattaforma autocarrata', procedura: () => CVR.PLE,
+    riga: 'OP-005-5.9', idTut: 'TUT5', rigaDpi: 'OP-005-4.1', idGate: 'AGG5', livGate: 'terra', livMeta: 'cestello', livB: 'terra', casco: true, cordino: true, x: CVR.CANTIERI.ple.x, imprevisti: [] };
 
   /* il cantiere arriva dal link («Apri sul Meta Quest») o dalle impostazioni: cambiarlo ricarica la pagina */
   const daLink = new URLSearchParams(location.search).get('c');

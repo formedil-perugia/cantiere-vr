@@ -65,3 +65,5 @@ table.tacche tfoot td { font-weight: 800; color: var(--blu); background: #f7f9fb
   .barra { display: none; }
   .foglio { margin: 0; box-shadow: none; width: auto; min-height: 279mm; }
 }
+
+.tacche.scuola td, .tacche.scuola th { text-align: left; padding: 1.6mm 2.5mm; } .tacche.scuola { width: 100%; margin: 3mm 0; } .tacche.scuola td:not(:first-child) { min-width: 24mm; }

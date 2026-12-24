@@ -256,7 +256,7 @@
   S.costruisci = async function () {
     const grado = CVR.definizione(), leggera = grado === 'minima', ricca = grado === 'media' || grado === 'alta';
     let macchine = null;
-    await Promise.all([S.caricaTexture(), ricca || CVR.Cantiere.k !== 'copertura' ? S.caricaMacchine(CVR.Cantiere.k === 'copertura' ? 'cantiere' : CVR.Cantiere.k + (ricca ? '' : '-bassa')).then((m) => { macchine = m; }) : null]);
+    await Promise.all([S.caricaTexture(), ricca || CVR.Cantiere.k !== 'copertura' ? S.caricaMacchine(CVR.Cantiere.k === 'copertura' ? 'cantiere' : (CVR.Cantiere.modello || CVR.Cantiere.k) + (ricca ? '' : '-bassa')).then((m) => { macchine = m; }) : null]);
     textureDisegnate();
     const root = CVR.scena.object3D;
     const rend = CVR.scena.renderer;

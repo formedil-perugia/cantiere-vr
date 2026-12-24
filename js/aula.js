@@ -91,7 +91,7 @@
     $('db-sessione').textContent = s;
     const dati = ultimo && ultimo.s === s && squadraScelta ? ultimo.dati : await caricaSessione(s);
     ultimo = { s, dati };
-    const partite = dati.partite;
+    const partite = dati.partite.filter((x) => String(x['Modalità']) !== 'Scuola PLE');   // la scuola guida ha la sua scheda (stampa.html?tipo=scuola)
     const squadre = Array.from(new Set(partite.map((g) => String(g['Squadra']).trim()).filter(Boolean)));
     const squadra = squadraScelta || (squadre.includes(q) ? q : squadre[squadre.length - 1]) || q;
     $('db-squadra').innerHTML = (squadre.length ? squadre : [squadra]).map((x) => `<option${x === squadra ? ' selected' : ''}>${esc(x)}</option>`).join('');

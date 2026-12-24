@@ -8,7 +8,7 @@ window.CVR_CONFIG = {
   urlGioco: 'https://formedil-perugia.github.io/cantiere-vr/',
   // traguardo comune della classe: media della % di passaggi sicuri dopo il feedback
   traguardoClasse: 85,
-  versione: 'Versione 0.6 · 22/12/2026',
+  versione: 'Versione 0.8 · 24/12/2026',
   // cantieri del gioco: riga osservata e parole per telefoni, stampe e regia
   cantieri: {
     copertura: { nome: 'Copertura', riga: 'OP-024-4.4', testo: 'Aggancia il cordino alla linea vita prima di salire sulla copertura.', S: 'se si aggancia prima di salire', R: 'se sale senza agganciarsi', NA: 'se nessuno sale', si: 'Si aggancia', no: 'Non si aggancia', chi: 'Chi si aggancia?', arriva: 'sta arrivando all\'accesso',
@@ -20,6 +20,8 @@ window.CVR_CONFIG = {
     strada: { nome: 'Strada', riga: 'FL-436-5.8', testo: 'Cammina sulla banchina durante gli spostamenti a piedi.', S: 'se cammina sulla banchina', R: 'se cammina sulla carreggiata', NA: 'se nessuno si sposta', si: 'Usa la banchina', no: 'Va sulla carreggiata', chi: 'Chi usa la banchina?', arriva: 'sta arrivando all\'uscita dal cantiere',
       prevedi: 'Prima di ogni spostamento prevedi se l\'operaio camminerà sulla banchina, poi segni la tacca.', esempio: 'Ti ho visto camminare sulla banchina: è il gesto giusto', chiNo: 'chi cammina sulla carreggiata', chiSi: 'chi cammina sulla banchina' },
     ple: { nome: 'PLE', riga: 'OP-005-5.9', testo: 'Aggancia il cordino all\'ancoraggio del cestello appena chiuso il cancelletto.', S: 'se si aggancia appena chiuso il cancelletto', R: 'se si solleva senza agganciarsi', NA: 'se nessuno sale', si: 'Si aggancia', no: 'Non si aggancia', chi: 'Chi si aggancia?', arriva: 'sta arrivando al cestello',
+      prevedi: 'Prima di ogni salita prevedi se l\'operaio si aggancerà, poi segni la tacca.', esempio: 'Ti ho visto agganciarti appena chiuso il cancelletto: è il gesto giusto', chiNo: 'chi non si aggancia', chiSi: 'chi si aggancia' },
+    scuola: { nome: 'Scuola PLE', riga: 'OP-005-5.9', testo: 'Aggancia il cordino all\'ancoraggio del cestello appena chiuso il cancelletto.', S: 'se si aggancia appena chiuso il cancelletto', R: 'se si solleva senza agganciarsi', NA: 'se nessuno sale', si: 'Si aggancia', no: 'Non si aggancia', chi: 'Chi si aggancia?', arriva: 'sta arrivando al cestello',
       prevedi: 'Prima di ogni salita prevedi se l\'operaio si aggancerà, poi segni la tacca.', esempio: 'Ti ho visto agganciarti appena chiuso il cancelletto: è il gesto giusto', chiNo: 'chi non si aggancia', chiSi: 'chi si aggancia' }
   }
 };

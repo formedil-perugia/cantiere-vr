@@ -52,6 +52,16 @@
   }
   const yDi = (p) => (p.liv !== undefined ? CVR.S.P.liv[p.liv] : p.tetto ? CVR.S.yTetto(p.z) : p.y);
 
+  /* Partita facile: tre anomalie ben visibili, tutte raggiungibili dallo stesso livello */
+  A.FACILI = { copertura: ['A6', 'A8', 'A10', 'A11'], solaio: ['A21', 'A22', 'A23', 'A25', 'A27'], trincea: ['A31', 'A32', 'A34', 'A36', 'A37'], strada: ['A42', 'A45', 'A46', 'A47'], ple: [] };
+  A.scegliFacili = function (k) {
+    const D = CVR.Dati, pool = (A.FACILI[k] || []).filter((id) => D.attivo(id)), g = (l) => l.filter((id) => D.campo(id, 'Tipo') === 'Gesto').length;
+    if (!pool.length) return {};
+    let ids = pool.slice(0, 3); for (let i = 0; i < 40; i++) { const c = CVR.mescola(pool.slice()).slice(0, 3); if (g(c) && g(c) < c.length) { ids = c; break; } }
+    A._occupate = new Set(['2-4']);
+    return Object.fromEntries(ids.map((id) => [id, Math.floor(Math.random() * A.TIPI[id].varianti)]));
+  };
+
   /* ---------- scelta delle anomalie della partita ---------- */
   A.scegli = function (livello, n, caso) {
     const D = CVR.Dati;
