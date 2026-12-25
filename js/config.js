@@ -8,7 +8,7 @@ window.CVR_CONFIG = {
   urlGioco: 'https://formedil-perugia.github.io/cantiere-vr/',
   // traguardo comune della classe: media della % di passaggi sicuri dopo il feedback
   traguardoClasse: 85,
-  versione: 'Versione 0.8 · 24/12/2026',
+  versione: 'Versione 0.9 · 24/12/2026',
   // cantieri del gioco: riga osservata e parole per telefoni, stampe e regia
   cantieri: {
     copertura: { nome: 'Copertura', riga: 'OP-024-4.4', testo: 'Aggancia il cordino alla linea vita prima di salire sulla copertura.', S: 'se si aggancia prima di salire', R: 'se sale senza agganciarsi', NA: 'se nessuno sale', si: 'Si aggancia', no: 'Non si aggancia', chi: 'Chi si aggancia?', arriva: 'sta arrivando all\'accesso',

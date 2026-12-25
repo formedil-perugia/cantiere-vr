@@ -57,6 +57,7 @@
   let righe = {};
   async function caricaRighe() {
     try { const r = await fetch('data/dati.json', { cache: 'no-cache' }); righe = (await r.json()).righe || {}; } catch (e) { righe = {}; }
+    try { righe = Object.assign((await (await fetch('data/fasi-righe.json', { cache: 'no-cache' })).json()), righe); } catch (e) { /* solo le righe comuni */ }
     try { righe = Object.assign((await (await fetch('data/cantieri.json', { cache: 'no-cache' })).json()).righe, righe); } catch (e) { /* solo le righe comuni */ }
   }
   const testoRiga = (id, riserva) => (righe[id] && righe[id].testo) || riserva || id;

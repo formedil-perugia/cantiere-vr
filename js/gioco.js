@@ -227,6 +227,7 @@
     const mosch = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12), mMetallo); mosch.scale.set(0.7, 1.3, 1); mosch.position.set(0.1, -0.62, 0.07); imb.add(mosch);
     imb.position.set(-1.38, 1.72, 11.0); g.add(imb);
     CVR.scena.object3D.add(g);
+    if (C.dpiKit) { imb.clear(); C.dpiKit(imb, CVR.S.h); }
     CVR.fondi(cg); CVR.fondi(imb);   // poche mesh: meno draw call
     if (C.abito) imb.children.slice().forEach((m) => { m.material = lam(C.abito === 'gilet' ? 0xd6f014 : 0xff5c0a); });
     // DPI veri: gli stessi modelli che indossano gli operai (in tutti i gradi, sono visti da vicino)
@@ -234,7 +235,7 @@
       const pz = {}; f.scene.traverse((o) => { if (o.isMesh) pz[o.name.replace(/[^a-z].*$/i, '')] = o; });
       const mat = new THREE.MeshLambertMaterial({ map: pz.elmetto.material.map, side: THREE.DoubleSide });
       const metti = (gr, nomi, y, ry) => { gr.clear(); nomi.forEach((n) => { const m = new THREE.Mesh(pz[n].geometry, mat); m.castShadow = true; m.position.y = y; gr.add(m); }); gr.rotation.y = ry; };
-      metti(cg, ['elmetto'], 0, 0.5); metti(imb, C.abito ? [C.abito] : ['imbracatura', 'cordino'], 0, 0.35);
+      metti(cg, ['elmetto'], 0, 0.5); if (!C.dpiKit) metti(imb, C.abito ? [C.abito] : ['imbracatura', 'cordino'], 0, 0.35);
       S.aggiornaOmbre();
     }, undefined, () => { /* restano quelli semplici */ });
     G.dpiObj = { casco: cg, imbrac: imb };
@@ -1214,7 +1215,7 @@
     G.prontoPer = pronto;
     if (pronto) blocchi.push({ tipo: 'esito', ok: true, t: t('Pronto per il livello {l}: tutte le anomalie senza suggerimenti, tacche al massimo a una di distanza dal vero.', { l: t(pronto) }) });
     blocchi.push({ tipo: 'bottoni', voci: [{ id: 'avanti', t: t('Avanti'), stile: 'primario' }], dim: 0.9 });
-    apri({ blocchi, azione: () => (opz('piano') ? piano() : distintivi()) });
+    apri({ blocchi, azione: () => { const poi = () => (opz('piano') ? piano() : distintivi()); if (C.fase && C.fase.salto && opz('salto')) CVR.Kit.salto(C.fase.salto, poi); else poi(); } });
   }
 
   /* ---------- impegno «Quando… allora…» ---------- */

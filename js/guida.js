@@ -71,7 +71,7 @@
     if (f === 'dpi') {
       const da = M().piedi(); if (da.distanceTo(S.punti.dpi) > 2.2 && !U.spostato) return { k: 'vai', frase: pc ? V('Ora clicca il cerchio a terra: ti sposti lì.') : V('Ora punta il cerchio a terra e premi il grilletto: ti sposti lì.'), dove: S.punti.dpi, pos: P3(-2, 1.2, 11), senza: true };
       if (!g.dpi.casco) return { k: 'casco', frase: V('Metti l\'elmetto.'), pos: P3(-2.55, 1.2, 11), fermo: true };
-      if (!g.dpi.imbrac) return { k: 'imbrac', frase: CVR.Cantiere.abito ? V('Metti gli indumenti ad alta visibilità.') : V('Metti l\'imbracatura.'), pos: P3(-1.38, 1.35, 11), fermo: true };
+      if (!g.dpi.imbrac) return { k: 'imbrac', frase: CVR.Cantiere.abito ? V('Metti gli indumenti ad alta visibilità.') : CVR.Cantiere.dpiKit ? V('Metti gli altri DPI, qui accanto.') : V('Metti l\'imbracatura.'), pos: P3(-1.38, 1.35, 11), fermo: true };
       return null;
     }
     if (f === 'giro' && CVR.Cantiere.procedura) { const c = CVR.PLE.compito(); return c; }

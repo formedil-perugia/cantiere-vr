@@ -399,6 +399,8 @@
         dxR = -2.9; dxG = -1.7; dxZ = -0.35; sxR = 0.1; busto = 0.04; testa = 0.05;
       } else if (this.posa === 'segnala') {
         dxR = -2.6 + Math.sin(this.tLavoro * 2.6) * 0.3; dxG = -0.3; sxR = -0.3; busto = 0; testa = 0;
+      } else if (this.posa === 'regge') { sxR = -0.62; dxR = -0.62; sxG = -0.75; dxG = -0.75; sxZ = -0.12; dxZ = 0.12; busto = 0.06; testa = 0;
+      } else if (this.posa === 'alzate') { sxR = -2.65; dxR = -2.65; sxG = -0.35; dxG = -0.35; busto = -0.04; testa = 0;
       } else if (this.posa === 'rastrella') {
         const c = Math.sin(this.tLavoro * 1.7) * 0.18; busto = 0.22; sxR = -0.95 + c; dxR = -1.15 + c; sxG = -0.7; dxG = -0.35; gsR = -0.25; gdR = 0.2; testa = 0;
       } else if (this.posa === 'parla') {

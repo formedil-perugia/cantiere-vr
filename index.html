@@ -9,6 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icona-192.png">
   <link rel="stylesheet" href="css/stile.css">
+  <link rel="stylesheet" href="css/console.css">
   <script src="js/config.js"></script>
   <script src="js/aframe-1.8.0.min.js"></script>
   <script src="js/base.js"></script>
@@ -22,6 +23,30 @@
   <script src="js/siti/solaio.js"></script>
   <script src="js/siti/trincea.js"></script>
   <script src="js/siti/strada.js"></script>
+  <script src="js/fase.js"></script>
+  <script src="js/kit-attrezzi.js"></script>
+  <script src="js/fasi/comuni.js"></script>
+  <script src="js/fasi/tracce.js"></script>
+  <script src="js/fasi/massetto.js"></script>
+  <script src="js/fasi/muro.js"></script>
+  <script src="js/fasi/pavimenti.js"></script>
+  <script src="js/fasi/controsoffitto.js"></script>
+  <script src="js/fasi/amianto.js"></script>
+  <script src="js/fasi/resina.js"></script>
+  <script src="js/fasi/caldo.js"></script>
+  <script src="js/fasi/fotovoltaico.js"></script>
+  <script src="js/fasi/interni.js"></script>
+  <script src="js/fasi/demolizione.js"></script>
+  <script src="js/fasi/gru.js"></script>
+  <script src="js/fasi/prefabbricati.js"></script>
+  <script src="js/fasi/escavatore.js"></script>
+  <script src="js/fasi/getto.js"></script>
+  <script src="js/fasi/elettrico.js"></script>
+  <script src="js/fasi/pozzetto.js"></script>
+  <script src="js/fasi/smerigliatrice.js"></script>
+  <script src="js/fasi/guaina.js"></script>
+  <!-- FASI -->
+  <script>CVR.fasiPronte = true; CVR.scegliCantiere();</script>
   <script src="js/ple.js"></script>
   <script src="js/guida.js"></script>
   <script src="js/siti/ple.js"></script>
@@ -34,136 +59,99 @@
   <script src="js/aula.js"></script>
 </head>
 <body>
-  <div id="caricamento">Preparo il cantiere…</div>
+  <div id="caricamento">Cantiere VR</div>
 
   <main id="cruscotto">
-    <header>
-      <div class="marchio">FORMEDIL PERUGIA</div>
-      <h1>Cantiere VR <span>Ogni gesto conta</span></h1>
-      <p class="sotto">Cruscotto docente · <span id="c-titolo-cantiere">rifacimento della copertura di una palazzina</span></p>
+    <header class="testata">
+      <div class="testata-in"><div><div class="marchio">FORMEDIL PERUGIA</div><h1>Cantiere VR</h1></div><p class="sotto">Scegli il lavoro, scegli come, comincia.</p></div>
     </header>
+    <div class="banco">
+      <div class="passi">
+        <section class="passo" id="scelta-cantiere" aria-labelledby="t-lavoro">
+          <h2 id="t-lavoro"><i>1</i>Che lavoro si fa?</h2>
+          <div class="schede-gruppi" id="gruppi" role="tablist" aria-label="Gruppi di lavori"></div>
+          <div id="lavori"></div>
+        </section>
 
-    <section id="facile" aria-label="Partita facile">
-      <label class="facile-interruttore"><input type="checkbox" id="c-facile" role="switch"><span class="leva" aria-hidden="true"></span><span><b>Partita facile</b><small>una cosa alla volta, con la guida che si ritira da sola · per chi mette il visore la prima volta</small></span></label>
-      <div class="facile-durata" role="radiogroup" aria-label="Durata della Partita facile">
-        <label><input type="radio" name="c-minuti" value="5"><span><b>5 minuti</b><small id="fac-5"></small></span></label>
-        <label><input type="radio" name="c-minuti" value="8" checked><span><b>8 minuti</b><small id="fac-8"></small></span></label>
+        <section class="passo" id="scelta-come" aria-labelledby="t-come">
+          <h2 id="t-come"><i>2</i>Come si gioca?</h2>
+          <div class="carte" id="come" role="radiogroup" aria-labelledby="t-come">
+            <label id="come-scuola"><input type="radio" name="c-come" value="scuola"><span><b>Scuola</b><small>Si impara la procedura: guardo, provo con la guida, faccio da solo.</small></span></label>
+            <label><input type="radio" name="c-come" value="facile"><span><b>Partita facile</b><small>Una cosa alla volta, con la guida. Per chi mette il visore la prima volta.</small></span></label>
+            <label><input type="radio" name="c-come" value="completa" checked><span><b>Partita completa</b><small>Giro con i pericoli, osservazione della squadra, feedback.</small></span></label>
+          </div>
+          <div class="dettaglio per-facile"><span class="etichetta">Durata</span><div class="seg" role="radiogroup" aria-label="Durata"><label><input type="radio" name="c-minuti" value="5"><span>5 minuti</span></label><label><input type="radio" name="c-minuti" value="8" checked><span>8 minuti</span></label></div><p class="aiuto"><span id="fac-5"></span><span id="fac-8"></span></p></div>
+          <div class="affiancati"><div class="dettaglio per-completa"><span class="etichetta">Livello</span><div class="seg" role="radiogroup" aria-label="Livello"><label><input type="radio" name="c-liv" value="Base" checked><span>Base</span></label><label><input type="radio" name="c-liv" value="Intermedio"><span>Intermedio</span></label><label><input type="radio" name="c-liv" value="Avanzato"><span>Avanzato</span></label></div><p class="aiuto" id="aiuto-liv"></p></div>
+          <div class="dettaglio per-completa"><span class="etichetta">Le risposte</span><div class="seg" role="radiogroup" aria-label="Quando arrivano le risposte"><label><input type="radio" name="c-modo" value="subito" checked><span>Subito</span></label><label><input type="radio" name="c-modo" value="primadopo"><span>Con correzione</span></label><label><input type="radio" name="c-modo" value="conferma"><span>Alla fine</span></label></div><p class="aiuto" id="aiuto-modo"></p></div></div>
+          <div class="dettaglio per-modulo"><span class="etichetta">Modulo</span><div class="seg" role="radiogroup" aria-label="Modulo della scuola PLE"><label><input type="radio" name="c-modulo" value="1" checked><span>1 · Prepara</span></label><label><input type="radio" name="c-modulo" value="2"><span>2 · Sali</span></label><label><input type="radio" name="c-modulo" value="3"><span>3 · Manovra</span></label><label><input type="radio" name="c-modulo" value="4"><span>4 · Emergenze</span></label></div><p class="aiuto" id="aiuto-modulo"></p></div>
+          <p class="aiuto per-scuola">È un allenamento: non sostituisce la prova pratica. Alla fine c'è la <a id="l-scheda" href="stampa.html?tipo=scuola" target="_blank" rel="noopener">scheda per il docente</a>, senza nomi.</p>
+        </section>
+
+        <section class="passo" aria-labelledby="t-chi">
+          <h2 id="t-chi"><i>3</i>Chi gioca?</h2>
+          <div class="campi">
+            <label>Squadra<input id="c-squadra" autocomplete="off" placeholder="es. Squadra 1"></label>
+            <label>Sessione<input id="c-sessione" autocomplete="off" placeholder="es. 2026-12-21"></label>
+            <label>Lingua nel visore<select id="c-lingua"></select></label>
+          </div>
+          <div class="campi due">
+            <div><span class="etichetta">Mano dominante</span><div class="seg" role="radiogroup" aria-label="Mano dominante"><label><input type="radio" name="c-mano" value="destra" checked><span>Destra</span></label><label><input type="radio" name="c-mano" value="sinistra"><span>Sinistra</span></label></div></div>
+            <div><span class="etichetta">Posizione</span><div class="seg" role="radiogroup" aria-label="Posizione"><label><input type="radio" name="c-pos" value="piedi" checked><span>In piedi</span></label><label><input type="radio" name="c-pos" value="seduti"><span>Seduto</span></label></div></div>
+          </div>
+          <p class="aiuto">Mai nomi dei lavoratori: il risultato è della squadra.</p>
+        </section>
+
+        <details class="passo cassetto" id="board">
+          <summary><b>Impostazioni</b><small id="c-board-stato"></small></summary>
+          <h3>Qualità dell'immagine</h3>
+          <div class="seg" role="radiogroup" aria-label="Qualità dell'immagine"><label><input type="radio" name="c-def" value="minima"><span>Minima</span></label><label><input type="radio" name="c-def" value="bassa"><span>Bassa</span></label><label><input type="radio" name="c-def" value="media" checked><span>Media</span></label><label><input type="radio" name="c-def" value="alta"><span>Alta</span></label></div>
+          <p class="aiuto" id="def-nota">Se nel visore l'immagine scatta, scendi di un grado.</p>
+          <label class="in-riga con-facile-no">Pericoli per partita <select id="c-nanom"><option value="0">come da livello</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+          <div id="board-gruppi" class="board-gruppi"></div>
+          <button id="b-consigliato" type="button">Torna alle impostazioni consigliate</button>
+        </details>
+
+        <details class="passo cassetto" id="aula">
+          <summary><b>Strumenti per l'aula</b><small>telefoni, debriefing, regia, stampe</small></summary>
+          <div class="attrezzi">
+            <button id="b-qr" type="button"><b>Telefoni dell'aula</b><small>QR: tutti segnano le tacche</small></button>
+            <button id="b-debrief" type="button"><b>Debriefing</b><small>visore e aula a confronto</small></button>
+            <button id="b-regia" type="button"><b>Regia</b><small>decidi tu chi sbaglia</small></button>
+            <button id="b-richiamo" type="button"><b>Richiami</b><small>domande dopo 7 e 30 giorni</small></button>
+          </div>
+          <label class="in-riga">Traguardo della classe: passaggi sicuri dopo il feedback <input id="c-traguardo" type="number" min="50" max="100" step="5" autocomplete="off"> %</label>
+          <h3>Da stampare o aprire</h3>
+          <ul class="elenco"><li><a href="img/ple-schema.pdf" target="_blank" rel="noopener">schema A4 della PLE</a></li><li><a href="#" id="l-checklist">check list per l'aula</a></li><li><a href="#" id="l-ruoli">carte dei ruoli</a></li><li><a href="#" id="l-cantiere-carta">osservazione in cantiere (carta)</a></li><li><a href="#" id="l-cantiere-tel">osservazione in cantiere (telefono)</a></li><li><a href="#" id="l-richiamo-carta">richiami a 7 e 30 giorni (carta)</a></li></ul>
+        </details>
+
+        <details class="passo cassetto" id="foglio">
+          <summary><b>Foglio Google e risultati</b><small id="c-attesa"></small></summary>
+          <label>Indirizzo dell'app web (termina con /exec)<input id="c-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+          <p id="c-dati" class="aiuto"></p>
+          <div class="riga-pulsanti"><button id="b-prova" type="button">Prova il collegamento</button><button id="b-invia" type="button">Invia i risultati in attesa</button><button id="b-csv" type="button">Scarica i risultati (CSV)</button></div>
+        </details>
       </div>
-      <p class="nota" id="fac-nota">Con la Partita facile accesa valgono solo cantiere, corsista, definizione, lingua e voce. Le parti in grigio non contano e restano come le hai lasciate.</p>
-    </section>
 
-    <fieldset id="scelta-cantiere">
-      <legend>Cantiere</legend>
-      <div class="definizione" role="radiogroup" aria-label="Cantiere">
-        <div class="def-gradi">
-          <label><input type="radio" name="c-cantiere" value="copertura" checked><span><b>Copertura</b><small>tetto di una palazzina con ponteggio · si osserva chi si aggancia prima di salire</small></span></label>
-          <label><input type="radio" name="c-cantiere" value="solaio"><span><b>Carpenteria</b><small>solaio in cemento armato al secondo piano · si osserva chi si aggancia prima del bordo</small></span></label>
-          <label><input type="radio" name="c-cantiere" value="trincea"><span><b>Trincea</b><small>posa di una fognatura a 2,5 metri · si osserva chi scende con la scala</small></span></label>
-          <label><input type="radio" name="c-cantiere" value="strada"><span><b>Strada</b><small>asfaltatura con traffico alternato · si osserva chi cammina sulla banchina</small></span></label>
-          <label><input type="radio" name="c-cantiere" value="ple"><span><b>PLE</b><small>piattaforma autocarrata: la usi tu in sei passi · si osserva chi si aggancia nel cestello</small></span></label>
-          <label><input type="radio" name="c-cantiere" value="scuola"><span><b>Scuola PLE</b><small>si impara a usarla: Rosa fa vedere, poi si prova con la guida, poi da soli</small></span></label>
+      <aside class="via" aria-label="La partita pronta">
+        <div class="via-scheda">
+          <div class="via-icona" id="v-icona" aria-hidden="true"></div>
+          <h2 id="c-titolo-cantiere"></h2>
+          <p id="v-breve"></p>
+          <dl id="v-dati"></dl>
         </div>
-        <p class="nota">Cambiando cantiere la pagina si ricarica da sola. Livelli, modalità e board valgono per tutti i cantieri.</p>
-      </div>
-    </fieldset>
-
-    <fieldset id="scelta-modulo">
-      <legend>Scuola PLE: quale modulo?</legend>
-      <div class="definizione" role="radiogroup" aria-label="Modulo della scuola PLE">
-        <div class="def-gradi">
-          <label><input type="radio" name="c-modulo" value="1" checked><span><b>1 · Prepara e controlla</b><small>il posto di lavoro, il giro della macchina con i difetti da trovare, l'accensione</small></span></label>
-          <label><input type="radio" name="c-modulo" value="2"><span><b>2 · Stabilizza e sali</b><small>piastre, piedi e bolla, prova a vuoto, DPI, peso e cordino</small></span></label>
-          <label><input type="radio" name="c-modulo" value="3"><span><b>3 · Manovra e scendi</b><small>le leve vere fino a due punti in quota, il vento, il rientro e la chiusura</small></span></label>
-          <label><input type="radio" name="c-modulo" value="4"><span><b>4 · Emergenze</b><small>malore in quota, macchina bloccata, allarme di inclinazione</small></span></label>
+        <div class="via-pulsanti">
+          <label class="ricomincia nascosto" id="v-nuova"><input type="checkbox" id="c-nuova"> Ricomincia da capo</label>
+          <button id="b-vr" class="grande" type="button" disabled>Entra in VR</button>
+          <button id="b-quest" class="grande" type="button">Apri sul Meta Quest</button>
+          <button id="b-pc" class="grande secondario" type="button">Prova sul computer</button>
+          <p id="v-stato" class="aiuto" role="status"></p>
         </div>
-        <p class="nota">Ogni modulo ha tre procedure e dura circa 7-9 minuti; chi ha già visto Rosa può saltare la dimostrazione. Qui contano solo modulo, corsista, definizione, lingua e voce. Alla fine c'è la <a id="l-scheda" href="stampa.html?tipo=scuola" target="_blank" rel="noopener">scheda per il docente</a>, senza nomi. È un allenamento: non sostituisce la prova pratica per l'abilitazione.</p>
-      </div>
-    </fieldset>
-
-    <section class="griglia">
-      <label>Codice sessione<input id="c-sessione" autocomplete="off" placeholder="es. 2026-12-21"></label>
-      <label>Squadra<input id="c-squadra" autocomplete="off" placeholder="es. Squadra 1"></label>
-    </section>
-    <p class="nota">Mai nomi dei lavoratori: il risultato è della squadra.</p>
-
-    <fieldset class="con-facile-no">
-      <legend>Quando il corsista trova un'anomalia</legend>
-      <label class="scelta"><input type="radio" name="c-modo" value="subito" checked> <b>Spiegazione subito</b><small>gesto o cantiere, riga giusta, spiegazione</small></label>
-      <label class="scelta"><input type="radio" name="c-modo" value="primadopo"> <b>Prima e dopo</b><small>come sopra, poi l'anomalia si corregge davanti agli occhi</small></label>
-      <label class="scelta"><input type="radio" name="c-modo" value="conferma"> <b>Solo conferma</b><small>nessuna risposta durante il giro, spiegazioni alla fine (verifica)</small></label>
-    </fieldset>
-
-    <section class="griglia">
-      <fieldset class="con-facile-no">
-        <legend>Livello</legend>
-        <label class="scelta"><input type="radio" name="c-liv" value="Base" checked> <b>Base</b><small>4 anomalie evidenti, 6 passaggi da osservare</small></label>
-        <label class="scelta"><input type="radio" name="c-liv" value="Intermedio"> <b>Intermedio</b><small>5 anomalie, anche meno evidenti; 8 passaggi con Paolo e Ionuț</small></label>
-        <label class="scelta"><input type="radio" name="c-liv" value="Avanzato"> <b>Avanzato</b><small>6 anomalie, rumore di cantiere, chiamate alla radio e una trappola</small></label>
-        <label class="in-riga">Anomalie per partita <select id="c-nanom"><option value="0">come da livello</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
-      </fieldset>
-      <fieldset>
-        <legend>Corsista</legend>
-        <label class="scelta"><input type="radio" name="c-mano" value="destra" checked> Mano dominante destra</label>
-        <label class="scelta"><input type="radio" name="c-mano" value="sinistra"> Mano dominante sinistra</label>
-        <label class="scelta"><input type="radio" name="c-pos" value="piedi" checked> In piedi</label>
-        <label class="scelta"><input type="radio" name="c-pos" value="seduti"> Seduto</label>
-      </fieldset>
-    </section>
-
-    <fieldset id="board">
-      <legend>Board delle opzioni</legend>
-      <p class="nota">Ogni funzione del gioco si accende o si spegne qui. Le scelte restano su questo dispositivo e viaggiano con «Apri sul Meta Quest».</p>
-      <div class="definizione" role="radiogroup" aria-label="Definizione">
-        <h3>Definizione</h3>
-        <div class="def-gradi">
-          <label><input type="radio" name="c-def" value="minima"><span><b>Minima</b><small>operai semplici, niente ombre né palazzine, meno pixel</small></span></label>
-          <label><input type="radio" name="c-def" value="bassa"><span><b>Bassa</b><small>come la versione 0.3: operai e macchine semplici, con le ombre</small></span></label>
-          <label><input type="radio" name="c-def" value="media" checked><span><b>Media</b><small>persone e macchine realistiche, alleggerite per il visore</small></span></label>
-          <label><input type="radio" name="c-def" value="alta"><span><b>Alta</b><small>persone al massimo dettaglio, ombre più nitide, più pixel</small></span></label>
-        </div>
-        <p class="nota" id="def-nota">Se nel visore l'immagine scatta, scendi di un grado: la pagina si ricarica da sola.</p>
-      </div>
-      <div id="board-gruppi" class="board-gruppi"></div>
-      <div class="riga-pulsanti"><button id="b-consigliato" type="button">Come consigliato</button><span id="c-board-stato" class="stato"></span></div>
-    </fieldset>
-
-    <details id="aula">
-      <summary>Aula: telefoni degli osservatori, debriefing, stampe</summary>
-      <p class="nota">Mentre un corsista gioca, il resto dell'aula guarda la trasmissione sulla TV e segna le tacche sul telefono o su carta. Alla fine il debriefing mette a confronto visore, aula e valori veri.</p>
-      <div class="riga-pulsanti">
-        <button id="b-qr" type="button">QR per i telefoni dell'aula</button>
-        <button id="b-debrief" type="button">Debriefing sullo schermo</button>
-        <button id="b-regia" type="button">Regia dal computer</button>
-        <button id="b-richiamo" type="button">QR dei richiami</button>
-      </div>
-      <label class="corta">Traguardo della classe: media dei passaggi sicuri dopo il feedback (%)<input id="c-traguardo" type="number" min="50" max="100" step="5" autocomplete="off"></label>
-      <p class="nota">Stampe e pagine: <a href="img/ple-schema.pdf" target="_blank" rel="noopener">schema A4 della PLE</a> · <a href="#" id="l-checklist">check list per l'aula</a> · <a href="#" id="l-ruoli">carte dei ruoli</a> · <a href="#" id="l-cantiere-carta">osservazione in cantiere (carta)</a> · <a href="#" id="l-cantiere-tel">osservazione in cantiere (telefono)</a> · <a href="#" id="l-richiamo-carta">richiami a 7 e 30 giorni (carta)</a></p>
-    </details>
-
-    <details>
-      <summary>Collegamento al Foglio Google e risultati</summary>
-      <label>Indirizzo dell'app web (Apps Script, termina con /exec)<input id="c-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
-      <div class="riga-pulsanti"><button id="b-prova" type="button">Prova il collegamento</button></div>
-      <p id="c-dati" class="stato"></p>
-      <p id="c-attesa" class="stato"></p>
-      <div class="riga-pulsanti">
-        <button id="b-invia" type="button">Invia i risultati in attesa</button>
-        <button id="b-csv" type="button">Scarica i risultati (CSV)</button>
-      </div>
-    </details>
-
-    <label class="scelta piccola"><input type="checkbox" id="c-nuova"> Ricomincia da capo anche se c'è una partita in corso</label>
-
-    <footer>
-      <button id="b-vr" class="grande" type="button">Entra in VR</button>
-      <button id="b-pc" class="grande secondario" type="button">Prova sul computer</button>
-      <button id="b-quest" class="grande secondario" type="button">Apri sul Meta Quest</button>
-    </footer>
-    <p id="c-nota-vr" class="nota"></p>
-    <p id="c-nota-quest" class="nota">«Apri sul Meta Quest» manda il gioco al visore acceso, con sessione, squadra, modalità, livello, lingua e board scelti qui. La prima volta la pagina di Meta chiede di entrare con lo stesso account Meta del visore.</p>
-    <p class="piede">Schede POS Rev. 03 del libro «Ogni gesto conta» · <span id="c-versione"></span></p>
+      </aside>
+    </div>
+      <p class="piede"><span id="c-nota-quest">«Apri sul Meta Quest» manda la partita al visore acceso. La prima volta Meta chiede lo stesso account del visore.</span><br>Schede POS Rev. 03 del libro «Ogni gesto conta» · <span id="c-versione"></span></p>
+    <div class="nascosto"><input type="checkbox" id="c-facile"><input type="radio" name="c-schema" value="scuola"><input type="radio" name="c-schema" value="comportamenti" checked></div>
   </main>
-  <button id="b-esci" class="nascosto" type="button">Cruscotto</button>
+  <button id="b-esci" class="nascosto" type="button">Console</button>
 
   <div id="velo-qr" class="velo nascosto" role="dialog" aria-label="Codice QR per i telefoni">
     <div class="velo-scheda qr-scheda">
@@ -235,6 +223,7 @@
     </a-entity>
   </a-scene>
 
+  <script src="js/console.js"></script>
   <script src="js/avvio.js"></script>
 </body>
 </html>

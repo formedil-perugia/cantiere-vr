@@ -1,0 +1,4300 @@
+{
+"domande": [
+{
+"ID domanda": "F70",
+"Domanda": "Che cosa indossi durante la scanalatura?",
+"Risposta": "Il facciale FFP3.",
+"Riga collegata": "FL-124-4.7",
+"Attiva": "SÌ",
+"Cantiere": "tracce"
+},
+{
+"ID domanda": "F71",
+"Domanda": "Che cosa usi prima di tracciare il muro?",
+"Risposta": "Il cercafili, per trovare gli impianti nascosti.",
+"Riga collegata": "FL-124-5.1",
+"Attiva": "SÌ",
+"Cantiere": "tracce"
+},
+{
+"ID domanda": "F72",
+"Domanda": "Che cosa colleghi prima di avviare lo scanalatore?",
+"Risposta": "L'aspiratore.",
+"Riga collegata": "FL-124-5.2",
+"Attiva": "SÌ",
+"Cantiere": "tracce"
+},
+{
+"ID domanda": "F73",
+"Domanda": "Come tieni la scanalatrice mentre tagli?",
+"Risposta": "Con tutte e due le mani.",
+"Riga collegata": "AT-157-5.3",
+"Attiva": "SÌ",
+"Cantiere": "tracce"
+},
+{
+"ID domanda": "F74",
+"Domanda": "Con che cosa pulisci la zona a fine lavoro?",
+"Risposta": "Con l'aspiratore, mai con la scopa.",
+"Riga collegata": "AT-157-5.4",
+"Attiva": "SÌ",
+"Cantiere": "tracce"
+},
+{
+"ID domanda": "F80",
+"Domanda": "Che cosa indossi prima di usare il martello demolitore?",
+"Risposta": "Gli otoprotettori.",
+"Riga collegata": "FL-093-4.5",
+"Attiva": "SÌ",
+"Cantiere": "massetto"
+},
+{
+"ID domanda": "F81",
+"Domanda": "Che cosa fai al massetto prima di demolirlo?",
+"Risposta": "Lo bagno.",
+"Riga collegata": "FL-093-5.1",
+"Attiva": "SÌ",
+"Cantiere": "massetto"
+},
+{
+"ID domanda": "F82",
+"Domanda": "Quando fai la pausa con il martello?",
+"Risposta": "Quando scade il tempo indicato dal preposto.",
+"Riga collegata": "AT-101-5.8",
+"Attiva": "SÌ",
+"Cantiere": "massetto"
+},
+{
+"ID domanda": "F83",
+"Domanda": "Come tieni il martello?",
+"Risposta": "Con tutte e due le mani sulle impugnature.",
+"Riga collegata": "AT-101-5.6",
+"Attiva": "SÌ",
+"Cantiere": "massetto"
+},
+{
+"ID domanda": "F84",
+"Domanda": "Che cosa fai prima di cambiare la punta?",
+"Risposta": "Stacco la spina.",
+"Riga collegata": "AT-101-5.9",
+"Attiva": "SÌ",
+"Cantiere": "massetto"
+},
+{
+"ID domanda": "F90",
+"Domanda": "Come sollevi un blocco da terra?",
+"Risposta": "Piego le ginocchia e tengo la schiena dritta.",
+"Riga collegata": "FL-243-5.12",
+"Attiva": "SÌ",
+"Cantiere": "muro"
+},
+{
+"ID domanda": "F91",
+"Domanda": "A che altezza metti i blocchi prima di iniziare?",
+"Risposta": "All'altezza del piano di lavoro.",
+"Riga collegata": "FL-243-5.5",
+"Attiva": "SÌ",
+"Cantiere": "muro"
+},
+{
+"ID domanda": "F92",
+"Domanda": "Che cosa fai se il carico è pesante o ingombrante?",
+"Risposta": "Chiamo un collega.",
+"Riga collegata": "FL-243-5.13",
+"Attiva": "SÌ",
+"Cantiere": "muro"
+},
+{
+"ID domanda": "F93",
+"Domanda": "Quali guanti usi con la malta?",
+"Risposta": "Guanti rivestiti in nitrile.",
+"Riga collegata": "FL-243-4.4",
+"Attiva": "SÌ",
+"Cantiere": "muro"
+},
+{
+"ID domanda": "F94",
+"Domanda": "Quanto è largo il piano di un ponte su cavalletti?",
+"Risposta": "Almeno novanta centimetri.",
+"Riga collegata": "FL-243-OB.3",
+"Attiva": "SÌ",
+"Cantiere": "muro"
+},
+{
+"ID domanda": "F100",
+"Domanda": "Che cosa allacci prima della posa?",
+"Risposta": "Le ginocchiere.",
+"Riga collegata": "FL-250-4.7",
+"Attiva": "SÌ",
+"Cantiere": "pavimenti"
+},
+{
+"ID domanda": "F101",
+"Domanda": "Ogni quanto fai una pausa in piedi?",
+"Risposta": "A ogni ora di posa.",
+"Riga collegata": "FL-250-5.2",
+"Attiva": "SÌ",
+"Cantiere": "pavimenti"
+},
+{
+"ID domanda": "F102",
+"Domanda": "Che cosa apri prima di avviare la taglierina?",
+"Risposta": "L'acqua.",
+"Riga collegata": "FL-250-5.1",
+"Attiva": "SÌ",
+"Cantiere": "pavimenti"
+},
+{
+"ID domanda": "F103",
+"Domanda": "Con che cosa sollevi le lastre pesanti?",
+"Risposta": "Con pinze, ventose o mezzi, e in due se sono ingombranti.",
+"Riga collegata": "FL-250-OB.3",
+"Attiva": "SÌ",
+"Cantiere": "pavimenti"
+},
+{
+"ID domanda": "F104",
+"Domanda": "Che cosa indossi per stuccare?",
+"Risposta": "I guanti in nitrile.",
+"Riga collegata": "FL-250-5.3",
+"Attiva": "SÌ",
+"Cantiere": "pavimenti"
+},
+{
+"ID domanda": "F110",
+"Domanda": "Con che cosa sollevi la lastra?",
+"Risposta": "Con l'alzalastre o con un compagno.",
+"Riga collegata": "FL-071-5.3",
+"Attiva": "SÌ",
+"Cantiere": "controsoffitto"
+},
+{
+"ID domanda": "F111",
+"Domanda": "Che cosa fai prima di salire sul trabattello?",
+"Risposta": "Blocco le ruote.",
+"Riga collegata": "FL-071-5.1",
+"Attiva": "SÌ",
+"Cantiere": "controsoffitto"
+},
+{
+"ID domanda": "F112",
+"Domanda": "Che cosa indossi prima di forare il solaio?",
+"Risposta": "Gli occhiali.",
+"Riga collegata": "FL-071-5.2",
+"Attiva": "SÌ",
+"Cantiere": "controsoffitto"
+},
+{
+"ID domanda": "F113",
+"Domanda": "Si può spostare il trabattello con una persona sopra?",
+"Risposta": "No, mai.",
+"Riga collegata": "FL-071-DV.2",
+"Attiva": "SÌ",
+"Cantiere": "controsoffitto"
+},
+{
+"ID domanda": "F114",
+"Domanda": "Come eviti di affaticare le spalle?",
+"Risposta": "Alterno le posizioni e faccio pause.",
+"Riga collegata": "FL-071-OB.5",
+"Attiva": "SÌ",
+"Cantiere": "controsoffitto"
+},
+{
+"ID domanda": "F120",
+"Domanda": "Che cosa fai prima di toccare la lastra?",
+"Risposta": "Spruzzo l'incapsulante.",
+"Riga collegata": "FL-335-5.2",
+"Attiva": "SÌ",
+"Cantiere": "amianto"
+},
+{
+"ID domanda": "F121",
+"Domanda": "Che cosa provi prima di entrare nell'area?",
+"Risposta": "La tenuta della maschera.",
+"Riga collegata": "FL-335-4.6",
+"Attiva": "SÌ",
+"Cantiere": "amianto"
+},
+{
+"ID domanda": "F122",
+"Domanda": "Da dove esci dall'area di lavoro?",
+"Risposta": "Solo dall'unità di decontaminazione, ogni volta.",
+"Riga collegata": "FL-335-5.3",
+"Attiva": "SÌ",
+"Cantiere": "amianto"
+},
+{
+"ID domanda": "F123",
+"Domanda": "Come si tolgono le lastre?",
+"Risposta": "Intere, in due, mai lanciate né spezzate.",
+"Riga collegata": "FL-335-OB.9",
+"Attiva": "SÌ",
+"Cantiere": "amianto"
+},
+{
+"ID domanda": "F124",
+"Domanda": "Che cosa sigilli con il nastro prima di entrare?",
+"Risposta": "Polsi e caviglie della tuta.",
+"Riga collegata": "FL-335-4.5",
+"Attiva": "SÌ",
+"Cantiere": "amianto"
+},
+{
+"ID domanda": "F130",
+"Domanda": "Che cosa indossi prima di aprire i componenti?",
+"Risposta": "I guanti chimici.",
+"Riga collegata": "FL-477-4.2",
+"Attiva": "SÌ",
+"Cantiere": "resina"
+},
+{
+"ID domanda": "F131",
+"Domanda": "Che cosa accendi prima della stesura?",
+"Risposta": "La ventilazione.",
+"Riga collegata": "FL-477-5.8",
+"Attiva": "SÌ",
+"Cantiere": "resina"
+},
+{
+"ID domanda": "F132",
+"Domanda": "Che cosa indossi sul viso prima della stesura?",
+"Risposta": "La semimaschera A2P2.",
+"Riga collegata": "FL-477-4.4",
+"Attiva": "SÌ",
+"Cantiere": "resina"
+},
+{
+"ID domanda": "F133",
+"Domanda": "Che cosa fai con i guanti sporchi di resina?",
+"Risposta": "Li cambio.",
+"Riga collegata": "FL-477-5.9",
+"Attiva": "SÌ",
+"Cantiere": "resina"
+},
+{
+"ID domanda": "F134",
+"Domanda": "Con che cosa ti lavi le mani?",
+"Risposta": "Con acqua e sapone, mai con il solvente.",
+"Riga collegata": "FL-477-5.13",
+"Attiva": "SÌ",
+"Cantiere": "resina"
+},
+{
+"ID domanda": "F140",
+"Domanda": "Che cosa fai a ogni pausa quando fa caldo?",
+"Risposta": "Bevo acqua.",
+"Riga collegata": "FL-304-5.3",
+"Attiva": "SÌ",
+"Cantiere": "caldo"
+},
+{
+"ID domanda": "F141",
+"Domanda": "Dove fai la pausa nelle ore calde?",
+"Risposta": "All'ombra.",
+"Riga collegata": "FL-130-OB.4",
+"Attiva": "SÌ",
+"Cantiere": "caldo"
+},
+{
+"ID domanda": "F142",
+"Domanda": "Che cosa allacci prima della posa?",
+"Risposta": "Le ginocchiere.",
+"Riga collegata": "FL-251-4.8",
+"Attiva": "SÌ",
+"Cantiere": "caldo"
+},
+{
+"ID domanda": "F143",
+"Domanda": "Che cosa indossi prima di battere la pietra?",
+"Risposta": "Gli occhiali.",
+"Riga collegata": "FL-251-5.2",
+"Attiva": "SÌ",
+"Cantiere": "caldo"
+},
+{
+"ID domanda": "F144",
+"Domanda": "Che cosa fai prima di spazzare la sabbia?",
+"Risposta": "Bagno la superficie.",
+"Riga collegata": "FL-251-5.3",
+"Attiva": "SÌ",
+"Cantiere": "caldo"
+},
+{
+"ID domanda": "F150",
+"Domanda": "Che cosa fai prima di salire sulla copertura?",
+"Risposta": "Aggancio il cordino all'ancoraggio.",
+"Riga collegata": "FL-164-4.5",
+"Attiva": "SÌ",
+"Cantiere": "fotovoltaico"
+},
+{
+"ID domanda": "F151",
+"Domanda": "Che cosa controlli prima di salire?",
+"Risposta": "Le protezioni dei lucernari.",
+"Riga collegata": "FL-164-5.1",
+"Attiva": "SÌ",
+"Cantiere": "fotovoltaico"
+},
+{
+"ID domanda": "F152",
+"Domanda": "Dove cammini durante il montaggio?",
+"Risposta": "Sulle tavole di ripartizione.",
+"Riga collegata": "FL-164-5.2",
+"Attiva": "SÌ",
+"Cantiere": "fotovoltaico"
+},
+{
+"ID domanda": "F153",
+"Domanda": "Che cosa misuri prima di collegare?",
+"Risposta": "L'assenza di tensione, con il tester.",
+"Riga collegata": "FL-164-5.3",
+"Attiva": "SÌ",
+"Cantiere": "fotovoltaico"
+},
+{
+"ID domanda": "F154",
+"Domanda": "Si può camminare su un lucernario?",
+"Risposta": "No, mai.",
+"Riga collegata": "FL-164-DV.1",
+"Attiva": "SÌ",
+"Cantiere": "fotovoltaico"
+},
+{
+"ID domanda": "F160",
+"Domanda": "Che cosa fai prima di salire sul trabattello?",
+"Risposta": "Blocco il freno di ogni ruota.",
+"Riga collegata": "OP-019-5.4",
+"Attiva": "SÌ",
+"Cantiere": "interni"
+},
+{
+"ID domanda": "F161",
+"Domanda": "Quanto lontano sta il piede della scala?",
+"Risposta": "Un quarto dell'altezza.",
+"Riga collegata": "OP-018-5.2",
+"Attiva": "SÌ",
+"Cantiere": "interni"
+},
+{
+"ID domanda": "F162",
+"Domanda": "Dove tieni il bacino quando sei sulla scala?",
+"Risposta": "Dentro i montanti.",
+"Riga collegata": "OP-018-5.7",
+"Attiva": "SÌ",
+"Cantiere": "interni"
+},
+{
+"ID domanda": "F163",
+"Domanda": "Si può spostare il trabattello con una persona sopra?",
+"Risposta": "No, mai.",
+"Riga collegata": "OP-019-DV.1",
+"Attiva": "SÌ",
+"Cantiere": "interni"
+},
+{
+"ID domanda": "F164",
+"Domanda": "Da dove sali sul trabattello?",
+"Risposta": "Dalla scala interna.",
+"Riga collegata": "OP-019-5.7",
+"Attiva": "SÌ",
+"Cantiere": "interni"
+},
+{
+"ID domanda": "F170",
+"Domanda": "Da dove cominci a demolire la parete?",
+"Risposta": "Dalla parte alta.",
+"Riga collegata": "FL-095-5.2",
+"Attiva": "SÌ",
+"Cantiere": "demolizione"
+},
+{
+"ID domanda": "F171",
+"Domanda": "Che cosa misuri prima della demolizione?",
+"Risposta": "L'assenza di tensione.",
+"Riga collegata": "FL-095-5.1",
+"Attiva": "SÌ",
+"Cantiere": "demolizione"
+},
+{
+"ID domanda": "F172",
+"Domanda": "Dove vanno le macerie?",
+"Risposta": "Nel canale di scarico.",
+"Riga collegata": "FL-095-5.3",
+"Attiva": "SÌ",
+"Cantiere": "demolizione"
+},
+{
+"ID domanda": "F173",
+"Domanda": "Dove cammini durante la demolizione del solaio?",
+"Risposta": "Sulle tavole sopra le strutture portanti.",
+"Riga collegata": "FL-104-5.2",
+"Attiva": "SÌ",
+"Cantiere": "demolizione"
+},
+{
+"ID domanda": "F174",
+"Domanda": "Si può salire sulla parete in demolizione?",
+"Risposta": "No, mai.",
+"Riga collegata": "FL-095-DV.3",
+"Attiva": "SÌ",
+"Cantiere": "demolizione"
+},
+{
+"ID domanda": "F180",
+"Domanda": "Che cosa fai prima del segnale di tiro?",
+"Risposta": "Allontano le mani dalla fune.",
+"Riga collegata": "AT-072-5.3",
+"Attiva": "SÌ",
+"Cantiere": "gru"
+},
+{
+"ID domanda": "F181",
+"Domanda": "Che cosa leggi prima di agganciare?",
+"Risposta": "L'etichetta della portata.",
+"Riga collegata": "AT-072-5.1",
+"Attiva": "SÌ",
+"Cantiere": "gru"
+},
+{
+"ID domanda": "F182",
+"Domanda": "Che cosa metti sugli spigoli vivi?",
+"Risposta": "Il paraspigolo.",
+"Riga collegata": "AT-072-5.2",
+"Attiva": "SÌ",
+"Cantiere": "gru"
+},
+{
+"ID domanda": "F183",
+"Domanda": "Di quanto sollevi il carico prima di trasferirlo?",
+"Risposta": "Di pochi centimetri, per vedere se è in equilibrio.",
+"Riga collegata": "FL-237-5.3",
+"Attiva": "SÌ",
+"Cantiere": "gru"
+},
+{
+"ID domanda": "F184",
+"Domanda": "Si può sostare sotto il carico?",
+"Risposta": "No, mai.",
+"Riga collegata": "AT-072-DV.1",
+"Attiva": "SÌ",
+"Cantiere": "gru"
+},
+{
+"ID domanda": "F190",
+"Domanda": "Quando sganci il pannello?",
+"Risposta": "Dopo averlo vincolato.",
+"Riga collegata": "FL-236-5.3",
+"Attiva": "SÌ",
+"Cantiere": "prefabbricati"
+},
+{
+"ID domanda": "F191",
+"Domanda": "Con che cosa guidi il carico?",
+"Risposta": "Con la fune.",
+"Riga collegata": "FL-236-5.2",
+"Attiva": "SÌ",
+"Cantiere": "prefabbricati"
+},
+{
+"ID domanda": "F192",
+"Domanda": "Che cosa consulti prima del primo sollevamento?",
+"Risposta": "Il piano di montaggio.",
+"Riga collegata": "FL-236-5.1",
+"Attiva": "SÌ",
+"Cantiere": "prefabbricati"
+},
+{
+"ID domanda": "F193",
+"Domanda": "Che cosa fai con il vento a raffica?",
+"Risposta": "Sospendo il montaggio.",
+"Riga collegata": "FL-236-OB.8",
+"Attiva": "SÌ",
+"Cantiere": "prefabbricati"
+},
+{
+"ID domanda": "F194",
+"Domanda": "Si può salire sul pezzo in posa?",
+"Risposta": "No, mai.",
+"Riga collegata": "FL-236-DV.1",
+"Attiva": "SÌ",
+"Cantiere": "prefabbricati"
+},
+{
+"ID domanda": "F200",
+"Domanda": "Che cosa fa l'operatore prima di ruotare?",
+"Risposta": "Suona l'avvisatore acustico.",
+"Riga collegata": "AT-059-5.7",
+"Attiva": "SÌ",
+"Cantiere": "escavatore"
+},
+{
+"ID domanda": "F201",
+"Domanda": "Dove sta la benna a ogni sosta?",
+"Risposta": "Appoggiata a terra.",
+"Riga collegata": "AT-059-5.11",
+"Attiva": "SÌ",
+"Cantiere": "escavatore"
+},
+{
+"ID domanda": "F202",
+"Domanda": "Che cosa indossi nell'area dei mezzi?",
+"Risposta": "Il gilet ad alta visibilità.",
+"Riga collegata": "FL-372-4.6",
+"Attiva": "SÌ",
+"Cantiere": "escavatore"
+},
+{
+"ID domanda": "F203",
+"Domanda": "Dove ti metti mentre caricano il dumper?",
+"Risposta": "Fuori dalla traiettoria della benna.",
+"Riga collegata": "AT-056-5.4",
+"Attiva": "SÌ",
+"Cantiere": "escavatore"
+},
+{
+"ID domanda": "F204",
+"Domanda": "Si può sostare nel raggio d'azione?",
+"Risposta": "No, mai.",
+"Riga collegata": "AT-059-DV.2",
+"Attiva": "SÌ",
+"Cantiere": "escavatore"
+},
+{
+"ID domanda": "F210",
+"Domanda": "Come guidi il terminale durante il getto?",
+"Risposta": "Con tutte e due le mani.",
+"Riga collegata": "FL-137-5.2",
+"Attiva": "SÌ",
+"Cantiere": "getto"
+},
+{
+"ID domanda": "F211",
+"Domanda": "Che cosa metti sotto gli stabilizzatori?",
+"Risposta": "Le piastre.",
+"Riga collegata": "FL-137-5.1",
+"Attiva": "SÌ",
+"Cantiere": "getto"
+},
+{
+"ID domanda": "F212",
+"Domanda": "Dove ti metti prima della retromarcia della betoniera?",
+"Risposta": "Dove l'autista mi vede.",
+"Riga collegata": "FL-138-5.1",
+"Attiva": "SÌ",
+"Cantiere": "getto"
+},
+{
+"ID domanda": "F213",
+"Domanda": "Che cosa indossi durante il getto?",
+"Risposta": "Guanti in nitrile, occhiali e stivali.",
+"Riga collegata": "FL-137-4.4",
+"Attiva": "SÌ",
+"Cantiere": "getto"
+},
+{
+"ID domanda": "F214",
+"Domanda": "Si può sostare sotto il braccio della pompa?",
+"Risposta": "No, mai.",
+"Riga collegata": "FL-137-DV.1",
+"Attiva": "SÌ",
+"Cantiere": "getto"
+},
+{
+"ID domanda": "F220",
+"Domanda": "Che cosa applichi al sezionatore appena lo apri?",
+"Risposta": "Lucchetto e cartello.",
+"Riga collegata": "FL-216-5.1",
+"Attiva": "SÌ",
+"Cantiere": "elettrico"
+},
+{
+"ID domanda": "F221",
+"Domanda": "Che cosa provi prima di restituire l'impianto?",
+"Risposta": "Il pulsante del differenziale.",
+"Riga collegata": "FL-216-5.3",
+"Attiva": "SÌ",
+"Cantiere": "elettrico"
+},
+{
+"ID domanda": "F222",
+"Domanda": "Dove si chiudono le giunzioni?",
+"Risposta": "Nelle cassette isolanti, mai con il solo nastro.",
+"Riga collegata": "FL-216-5.2",
+"Attiva": "SÌ",
+"Cantiere": "elettrico"
+},
+{
+"ID domanda": "F223",
+"Domanda": "Si può usare acqua su parti in tensione?",
+"Risposta": "No, mai.",
+"Riga collegata": "FL-216-DV.2",
+"Attiva": "SÌ",
+"Cantiere": "elettrico"
+},
+{
+"ID domanda": "F224",
+"Domanda": "Che cosa fai ai guanti isolanti prima dell'uso?",
+"Risposta": "Li gonfio per la prova d'aria.",
+"Riga collegata": "FL-216-4.4",
+"Attiva": "SÌ",
+"Cantiere": "elettrico"
+},
+{
+"ID domanda": "F230",
+"Domanda": "Che cosa agganci prima di scendere?",
+"Risposta": "La fune del verricello.",
+"Riga collegata": "FL-191-5.3",
+"Attiva": "SÌ",
+"Cantiere": "pozzetto"
+},
+{
+"ID domanda": "F231",
+"Domanda": "Che cosa chiedi prima dell'ingresso?",
+"Risposta": "Il permesso di lavoro firmato.",
+"Riga collegata": "FL-191-5.1",
+"Attiva": "SÌ",
+"Cantiere": "pozzetto"
+},
+{
+"ID domanda": "F232",
+"Domanda": "Che cosa accendi prima di entrare?",
+"Risposta": "Il ventilatore.",
+"Riga collegata": "FL-191-5.4",
+"Attiva": "SÌ",
+"Cantiere": "pozzetto"
+},
+{
+"ID domanda": "F233",
+"Domanda": "Che prova fai al rilevatore?",
+"Risposta": "Il bump test.",
+"Riga collegata": "FL-191-5.2",
+"Attiva": "SÌ",
+"Cantiere": "pozzetto"
+},
+{
+"ID domanda": "F234",
+"Domanda": "Il collega non risponde: scendi?",
+"Risposta": "No: do l'allarme e lo recupero da fuori.",
+"Riga collegata": "FL-191-DV.2",
+"Attiva": "SÌ",
+"Cantiere": "pozzetto"
+},
+{
+"ID domanda": "F240",
+"Domanda": "Che cosa fai prima del cambio disco?",
+"Risposta": "Stacco la spina.",
+"Riga collegata": "AT-169-5.2",
+"Attiva": "SÌ",
+"Cantiere": "smerigliatrice"
+},
+{
+"ID domanda": "F241",
+"Domanda": "Che cosa leggi sul disco prima di montarlo?",
+"Risposta": "La velocità massima.",
+"Riga collegata": "AT-169-5.1",
+"Attiva": "SÌ",
+"Cantiere": "smerigliatrice"
+},
+{
+"ID domanda": "F242",
+"Domanda": "Con che cosa blocchi il pezzo?",
+"Risposta": "Con la morsa o con i morsetti.",
+"Riga collegata": "AT-169-5.4",
+"Attiva": "SÌ",
+"Cantiere": "smerigliatrice"
+},
+{
+"ID domanda": "F243",
+"Domanda": "Come tieni la smerigliatrice?",
+"Risposta": "Con tutte e due le mani.",
+"Riga collegata": "AT-169-5.5",
+"Attiva": "SÌ",
+"Cantiere": "smerigliatrice"
+},
+{
+"ID domanda": "F244",
+"Domanda": "Quando appoggi la macchina?",
+"Risposta": "Solo quando il disco è fermo.",
+"Riga collegata": "AT-169-5.7",
+"Attiva": "SÌ",
+"Cantiere": "smerigliatrice"
+},
+{
+"ID domanda": "F250",
+"Domanda": "Che cosa fai al cannello a ogni pausa?",
+"Risposta": "Lo spengo.",
+"Riga collegata": "FL-146-5.3",
+"Attiva": "SÌ",
+"Cantiere": "guaina"
+},
+{
+"ID domanda": "F251",
+"Domanda": "E alla bombola?",
+"Risposta": "La chiudo.",
+"Riga collegata": "FL-146-5.4",
+"Attiva": "SÌ",
+"Cantiere": "guaina"
+},
+{
+"ID domanda": "F252",
+"Domanda": "Con che cosa provi i raccordi?",
+"Risposta": "Con acqua saponata.",
+"Riga collegata": "AT-030-5.2",
+"Attiva": "SÌ",
+"Cantiere": "guaina"
+},
+{
+"ID domanda": "F253",
+"Domanda": "Che cosa metti vicino alla zona di lavoro?",
+"Risposta": "L'estintore.",
+"Riga collegata": "AT-030-5.1",
+"Attiva": "SÌ",
+"Cantiere": "guaina"
+},
+{
+"ID domanda": "F254",
+"Domanda": "Che cosa cerchi dopo lo spegnimento?",
+"Risposta": "Le braci.",
+"Riga collegata": "AT-030-5.7",
+"Attiva": "SÌ",
+"Cantiere": "guaina"
+}
+],
+"frasi": [
+{
+"Gruppo": "Giorno · tracce",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · tracce",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · tracce",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · tracce",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · tracce",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · tracce",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · tracce",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · tracce",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · tracce",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · tracce",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · tracce",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · tracce",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · tracce",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · tracce",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · tracce",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · tracce",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · tracce",
+"Testo": "La squadra apre le tracce per l'impianto elettrico. La polvere del muro contiene silice.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · tracce",
+"Testo": "Mihai, quando tagli il muro metti prima il facciale: la polvere fine non la vedi.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · tracce",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · tracce",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · tracce",
+"Testo": "Luca, ti ho visto mettere il facciale prima di accendere: così la polvere resta fuori.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · tracce",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · tracce",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · tracce",
+"Testo": "Quando prendo in mano la scanalatrice",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · tracce",
+"Testo": "Quando qualcuno taglia vicino a me",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · tracce",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · tracce",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · tracce",
+"Testo": "metto il facciale e provo se tiene",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · tracce",
+"Testo": "controllo che l'aspiratore sia collegato",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · tracce",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · tracce",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · massetto",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · massetto",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · massetto",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · massetto",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · massetto",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · massetto",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · massetto",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · massetto",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · massetto",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · massetto",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · massetto",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · massetto",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · massetto",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · massetto",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · massetto",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · massetto",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · massetto",
+"Testo": "La squadra demolisce il vecchio massetto. Il martello è forte e vibra.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · massetto",
+"Testo": "Mihai, metti le cuffie prima di accendere il martello: l'udito che perdi non torna.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · massetto",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · massetto",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · massetto",
+"Testo": "Luca, ti ho visto mettere le cuffie prima di accendere: stasera senti bene tutta la casa.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · massetto",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · massetto",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · massetto",
+"Testo": "Quando prendo in mano il martello",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · massetto",
+"Testo": "Quando scade il mio turno",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · massetto",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · massetto",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · massetto",
+"Testo": "metto le cuffie prima di accendere",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · massetto",
+"Testo": "passo il martello al collega e riposo le mani",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · massetto",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · massetto",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · muro",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · muro",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · muro",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · muro",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · muro",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · muro",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · muro",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · muro",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · muro",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · muro",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · muro",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · muro",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · muro",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · muro",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · muro",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · muro",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · muro",
+"Testo": "La squadra alza un muro in blocchi. Ogni blocco passa dalle mani e dalla schiena.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · muro",
+"Testo": "Sandro, quando prendi il blocco da terra piega le ginocchia e tienilo vicino alla pancia.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · muro",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · muro",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · muro",
+"Testo": "Luca, ti ho visto piegare le ginocchia a ogni blocco: la schiena ti ringrazia stasera.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · muro",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · muro",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · muro",
+"Testo": "Quando prendo un peso da terra",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · muro",
+"Testo": "Quando un pezzo è lungo o pesante",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · muro",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · muro",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · muro",
+"Testo": "piego le ginocchia e lo tengo vicino al corpo",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · muro",
+"Testo": "chiamo un collega o prendo il carrello",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · muro",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · muro",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pavimenti",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pavimenti",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pavimenti",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pavimenti",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pavimenti",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pavimenti",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pavimenti",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pavimenti",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · pavimenti",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · pavimenti",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · pavimenti",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pavimenti",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pavimenti",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pavimenti",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pavimenti",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · pavimenti",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · pavimenti",
+"Testo": "La squadra posa il gres. Si lavora in ginocchio per ore.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · pavimenti",
+"Testo": "Franco, allaccia le ginocchiere prima di metterti giù: il pavimento è duro tutti i giorni.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · pavimenti",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · pavimenti",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · pavimenti",
+"Testo": "Luca, ti ho visto allacciare le ginocchiere prima di iniziare: stasera scendi le scale senza dolore.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · pavimenti",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · pavimenti",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · pavimenti",
+"Testo": "Quando sto per mettermi in ginocchio",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · pavimenti",
+"Testo": "Quando è passata un'ora di posa",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · pavimenti",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · pavimenti",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pavimenti",
+"Testo": "allaccio le ginocchiere",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pavimenti",
+"Testo": "mi alzo e cammino qualche minuto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pavimenti",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pavimenti",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · controsoffitto",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · controsoffitto",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · controsoffitto",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · controsoffitto",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · controsoffitto",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · controsoffitto",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · controsoffitto",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · controsoffitto",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · controsoffitto",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · controsoffitto",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · controsoffitto",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · controsoffitto",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · controsoffitto",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · controsoffitto",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · controsoffitto",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · controsoffitto",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · controsoffitto",
+"Testo": "La squadra monta il controsoffitto. Le braccia stanno in alto per ore.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · controsoffitto",
+"Testo": "Franco, quando alzi la lastra prendi l'alzalastre: le spalle non sono un cavalletto.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · controsoffitto",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · controsoffitto",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · controsoffitto",
+"Testo": "Luca, ti ho visto usare l'alzalastre: la spalla riposa e la lastra va su dritta.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · controsoffitto",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · controsoffitto",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · controsoffitto",
+"Testo": "Quando una lastra va in alto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · controsoffitto",
+"Testo": "Quando sento bruciare le spalle",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · controsoffitto",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · controsoffitto",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · controsoffitto",
+"Testo": "prendo l'alzalastre o chiamo un compagno",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · controsoffitto",
+"Testo": "cambio lavoro per qualche minuto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · controsoffitto",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · controsoffitto",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · amianto",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · amianto",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · amianto",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · amianto",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · amianto",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · amianto",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · amianto",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · amianto",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · amianto",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · amianto",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · amianto",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · amianto",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · amianto",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · amianto",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · amianto",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · amianto",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · amianto",
+"Testo": "La squadra abilitata toglie una vecchia tettoia in cemento-amianto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · amianto",
+"Testo": "Franco, spruzza l'incapsulante prima di toccare la lastra: asciutta libera fibre che non vedi.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · amianto",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · amianto",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · amianto",
+"Testo": "Luca, ti ho visto spruzzare e aspettare prima di toccarla: le fibre sono rimaste lì.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · amianto",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · amianto",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · amianto",
+"Testo": "Quando sto per toccare una lastra",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · amianto",
+"Testo": "Quando esco dall'area di lavoro",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · amianto",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · amianto",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · amianto",
+"Testo": "controllo che sia bagnata e colorata",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · amianto",
+"Testo": "passo dall'unità di decontaminazione",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · amianto",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · amianto",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · resina",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · resina",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · resina",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · resina",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · resina",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · resina",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · resina",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · resina",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · resina",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · resina",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · resina",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · resina",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · resina",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · resina",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · resina",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · resina",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · resina",
+"Testo": "La squadra stende un pavimento in resina. La resina fresca fa ammalare pelle e respiro.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · resina",
+"Testo": "Mihai, metti i guanti chimici prima di aprire i barattoli: l'allergia alla resina non passa più.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · resina",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · resina",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · resina",
+"Testo": "Luca, ti ho visto mettere i guanti prima di aprire: la pelle resta la tua.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · resina",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · resina",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · resina",
+"Testo": "Quando sto per aprire un barattolo",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · resina",
+"Testo": "Quando i guanti sono sporchi di resina",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · resina",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · resina",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · resina",
+"Testo": "metto prima i guanti chimici",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · resina",
+"Testo": "li cambio subito",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · resina",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · resina",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · caldo",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · caldo",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · caldo",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · caldo",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · caldo",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · caldo",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · caldo",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · caldo",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · caldo",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · caldo",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · caldo",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · caldo",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · caldo",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · caldo",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · caldo",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · caldo",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · caldo",
+"Testo": "È luglio, trentaquattro gradi. La squadra posa i cubetti in piazza.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · caldo",
+"Testo": "Franco, bevi prima di riprendere, anche se non hai sete: la sete arriva tardi.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · caldo",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · caldo",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · caldo",
+"Testo": "Luca, ti ho visto bere prima di riprendere: così arrivi a sera con la testa lucida.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · caldo",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · caldo",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · caldo",
+"Testo": "Quando finisce la pausa",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · caldo",
+"Testo": "Quando un collega è confuso o barcolla",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · caldo",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · caldo",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · caldo",
+"Testo": "bevo un bicchiere d'acqua prima di riprendere",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · caldo",
+"Testo": "lo porto all'ombra, lo bagno e chiamo il 112",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · caldo",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · caldo",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · fotovoltaico",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · fotovoltaico",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · fotovoltaico",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · fotovoltaico",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · fotovoltaico",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · fotovoltaico",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · fotovoltaico",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · fotovoltaico",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · fotovoltaico",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · fotovoltaico",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · fotovoltaico",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · fotovoltaico",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · fotovoltaico",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · fotovoltaico",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · fotovoltaico",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · fotovoltaico",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · fotovoltaico",
+"Testo": "La squadra monta i pannelli sul tetto di un capannone. Sotto i lucernari ci sono sei metri di vuoto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · fotovoltaico",
+"Testo": "Franco, aggancia il cordino prima di fare il primo passo sul tetto.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · fotovoltaico",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · fotovoltaico",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · fotovoltaico",
+"Testo": "Luca, ti ho visto agganciarti prima di muoverti: se scivoli, il cordino ti tiene.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · fotovoltaico",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · fotovoltaico",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · fotovoltaico",
+"Testo": "Quando arrivo sulla copertura",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · fotovoltaico",
+"Testo": "Quando vedo una parte trasparente",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · fotovoltaico",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · fotovoltaico",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · fotovoltaico",
+"Testo": "mi aggancio alla linea vita prima di muovermi",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · fotovoltaico",
+"Testo": "ci giro attorno e controllo la rete",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · fotovoltaico",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · fotovoltaico",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · interni",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · interni",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · interni",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · interni",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · interni",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · interni",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · interni",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · interni",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · interni",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · interni",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · interni",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · interni",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · interni",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · interni",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · interni",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · interni",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · interni",
+"Testo": "La squadra lavora ai soffitti con scala e trabattello. Da un metro e mezzo ci si fa molto male.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · interni",
+"Testo": "Franco, blocca le ruote prima di salire: quando spingi in alto il trabattello scappa.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · interni",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · interni",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · interni",
+"Testo": "Luca, ti ho visto bloccare tutte le ruote prima di salire: lassù eri fermo come a terra.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · interni",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · interni",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · interni",
+"Testo": "Quando sto per salire sul trabattello",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · interni",
+"Testo": "Quando non arrivo a un punto dalla scala",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · interni",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · interni",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · interni",
+"Testo": "blocco tutte le ruote",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · interni",
+"Testo": "scendo e sposto la scala",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · interni",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · interni",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · demolizione",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · demolizione",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · demolizione",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · demolizione",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · demolizione",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · demolizione",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · demolizione",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · demolizione",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · demolizione",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · demolizione",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · demolizione",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · demolizione",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · demolizione",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · demolizione",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · demolizione",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · demolizione",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · demolizione",
+"Testo": "Al primo piano la squadra demolisce i vecchi tramezzi. Il solaio sotto i piedi è vecchio quanto loro.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · demolizione",
+"Testo": "Franco, comincia dalla parte alta: se togli la base la parete ti cade addosso.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · demolizione",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · demolizione",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · demolizione",
+"Testo": "Luca, ti ho visto partire dall'alto, una fila alla volta: la parete è venuta giù dove volevi tu.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · demolizione",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · demolizione",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · demolizione",
+"Testo": "Quando comincio a demolire una parete",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · demolizione",
+"Testo": "Quando le macerie arrivano al ginocchio",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · demolizione",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · demolizione",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · demolizione",
+"Testo": "parto dalla fila più alta",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · demolizione",
+"Testo": "mi fermo e svuoto il solaio",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · demolizione",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · demolizione",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · gru",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · gru",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · gru",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · gru",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · gru",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · gru",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · gru",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · gru",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · gru",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · gru",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · gru",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · gru",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · gru",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · gru",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · gru",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · gru",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · gru",
+"Testo": "L'autogrù scarica travi e cassoni. Il carico va dove lo mandi tu con le brache e con i segnali.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · gru",
+"Testo": "Franco, togli le mani dalla fune e fai un passo indietro prima di dare il tiro.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · gru",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · gru",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · gru",
+"Testo": "Luca, ti ho visto allontanarti e solo dopo dare il segnale: le tue dita sono tutte lì.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · gru",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · gru",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · gru",
+"Testo": "Quando il carico è agganciato",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · gru",
+"Testo": "Quando un carico è in aria",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · gru",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · gru",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · gru",
+"Testo": "tolgo le mani, mi allontano e poi do il segnale",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · gru",
+"Testo": "giro attorno, non passo sotto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · gru",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · gru",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · prefabbricati",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · prefabbricati",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · prefabbricati",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · prefabbricati",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · prefabbricati",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · prefabbricati",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · prefabbricati",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · prefabbricati",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · prefabbricati",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · prefabbricati",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · prefabbricati",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · prefabbricati",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · prefabbricati",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · prefabbricati",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · prefabbricati",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · prefabbricati",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · prefabbricati",
+"Testo": "L'autogrù porta i pannelli e la squadra li mette in piedi. Un pannello pesa come tre automobili.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · prefabbricati",
+"Testo": "Franco, prima fissa i puntelli e solo dopo sgancia: il gancio è l'unica cosa che lo tiene.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · prefabbricati",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · prefabbricati",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · prefabbricati",
+"Testo": "Luca, ti ho visto fissare i due puntelli e poi sganciare: il pannello non si è mosso.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · prefabbricati",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · prefabbricati",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · prefabbricati",
+"Testo": "Quando il pannello tocca terra",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · prefabbricati",
+"Testo": "Quando il vento muove la manica",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · prefabbricati",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · prefabbricati",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · prefabbricati",
+"Testo": "fisso tutti i puntelli e poi sgancio",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · prefabbricati",
+"Testo": "fermo il montaggio e vincolo tutto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · prefabbricati",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · prefabbricati",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · escavatore",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · escavatore",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · escavatore",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · escavatore",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · escavatore",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · escavatore",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · escavatore",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · escavatore",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · escavatore",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · escavatore",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · escavatore",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · escavatore",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · escavatore",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · escavatore",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · escavatore",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · escavatore",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · escavatore",
+"Testo": "L'escavatore scava e il dumper porta via la terra. Chi guida, dietro e a destra, non vede niente.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · escavatore",
+"Testo": "Franco, mentre caricano resta fuori dalla traiettoria della benna e fatti vedere.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · escavatore",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · escavatore",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · escavatore",
+"Testo": "Luca, ti ho visto fermarti fuori e aspettare il segnale: l'operatore sapeva dove eri.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · escavatore",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · escavatore",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · escavatore",
+"Testo": "Quando devo avvicinarmi a un mezzo",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · escavatore",
+"Testo": "Quando sento il motore ma non vedo l'autista",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · escavatore",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · escavatore",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · escavatore",
+"Testo": "mi fermo, mi faccio vedere e aspetto il segnale",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · escavatore",
+"Testo": "mi sposto finché non lo vedo negli occhi",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · escavatore",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · escavatore",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · getto",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · getto",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · getto",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · getto",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · getto",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · getto",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · getto",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · getto",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · getto",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · getto",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · getto",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · getto",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · getto",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · getto",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · getto",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · getto",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · getto",
+"Testo": "Oggi si getta la platea. Il braccio della pompa passa sopra la testa e il tubo è pieno di pressione.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · getto",
+"Testo": "Franco, il terminale si tiene con due mani e stando di lato: se frusta, una mano non basta.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · getto",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · getto",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · getto",
+"Testo": "Luca, ti ho visto tenere il tubo con due mani e di lato: quando ha dato il colpo eri pronto.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · getto",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · getto",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · getto",
+"Testo": "Quando prendo il terminale della pompa",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · getto",
+"Testo": "Quando il getto si ferma di colpo",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · getto",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · getto",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · getto",
+"Testo": "lo tengo con due mani e sto di lato",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · getto",
+"Testo": "mi allontano: può esserci un tappo",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · getto",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · getto",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · elettrico",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · elettrico",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · elettrico",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · elettrico",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · elettrico",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · elettrico",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · elettrico",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · elettrico",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · elettrico",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · elettrico",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · elettrico",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · elettrico",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · elettrico",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · elettrico",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · elettrico",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · elettrico",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · elettrico",
+"Testo": "Ha piovuto. L'elettricista ripara il quadro di zona mentre il cantiere va avanti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · elettrico",
+"Testo": "Franco, prima di toccare il quadro metti il tuo lucchetto e tieni la chiave in tasca.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · elettrico",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · elettrico",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · elettrico",
+"Testo": "Luca, ti ho visto mettere lucchetto e cartello: nessuno poteva ridare corrente.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · elettrico",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · elettrico",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · elettrico",
+"Testo": "Quando apro un sezionatore",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · elettrico",
+"Testo": "Quando vedo un cavo rovinato",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · elettrico",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · elettrico",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · elettrico",
+"Testo": "metto subito il mio lucchetto e il cartello",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · elettrico",
+"Testo": "stacco la spina e chiamo l'elettricista",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · elettrico",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · elettrico",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pozzetto",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pozzetto",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pozzetto",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · pozzetto",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pozzetto",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pozzetto",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pozzetto",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · pozzetto",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · pozzetto",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · pozzetto",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · pozzetto",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pozzetto",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pozzetto",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pozzetto",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · pozzetto",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · pozzetto",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · pozzetto",
+"Testo": "La squadra deve entrare in un pozzetto di fognatura. L'aria là sotto può uccidere senza odore.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · pozzetto",
+"Testo": "Franco, aggancia la fune del verricello prima di scendere: è l'unico modo di tirarti fuori.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · pozzetto",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · pozzetto",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · pozzetto",
+"Testo": "Luca, ti ho visto agganciare la fune e fare il segno all'assistente: potevamo tirarti su in un minuto.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · pozzetto",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · pozzetto",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · pozzetto",
+"Testo": "Quando sto per scendere in un pozzetto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · pozzetto",
+"Testo": "Quando un collega là sotto non risponde",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · pozzetto",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · pozzetto",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pozzetto",
+"Testo": "aggancio la fune e guardo il rilevatore",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pozzetto",
+"Testo": "do l'allarme e uso il verricello, non scendo",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pozzetto",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · pozzetto",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · smerigliatrice",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · smerigliatrice",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · smerigliatrice",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · smerigliatrice",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · smerigliatrice",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · smerigliatrice",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · smerigliatrice",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · smerigliatrice",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · smerigliatrice",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · smerigliatrice",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · smerigliatrice",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · smerigliatrice",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · smerigliatrice",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · smerigliatrice",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · smerigliatrice",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · smerigliatrice",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · smerigliatrice",
+"Testo": "La squadra taglia ferri e piastre con la smerigliatrice. Il disco gira più veloce di un treno.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · smerigliatrice",
+"Testo": "Franco, stacca la spina prima di toccare il disco: basta sfiorare il pulsante per perderci le dita.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · smerigliatrice",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · smerigliatrice",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · smerigliatrice",
+"Testo": "Luca, ti ho visto staccare la spina prima di cambiare il disco: così le dita restano dieci.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · smerigliatrice",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · smerigliatrice",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · smerigliatrice",
+"Testo": "Quando devo cambiare il disco",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · smerigliatrice",
+"Testo": "Quando comincio a tagliare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · smerigliatrice",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · smerigliatrice",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · smerigliatrice",
+"Testo": "stacco la spina e la tengo in vista",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · smerigliatrice",
+"Testo": "blocco il pezzo e uso due mani",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · smerigliatrice",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · smerigliatrice",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · guaina",
+"Testo": "È lunedì. Sono le sette e mezza: la squadra riprende dopo il fine settimana.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · guaina",
+"Testo": "È martedì. Sono le sette e quaranta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · guaina",
+"Testo": "È giovedì. Sono le otto meno un quarto e il lavoro va avanti da ieri.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Giorno · guaina",
+"Testo": "È venerdì. Sono le sette e mezza: oggi si chiude questa parte.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · guaina",
+"Testo": "Buongiorno. Oggi il giro lo fai tu: io preparo i documenti.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · guaina",
+"Testo": "Guarda tutto, anche quello che è in regola. Se trovi qualcosa, dimmi cosa e perché.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · guaina",
+"Testo": "Adesso guarda solo il gesto della riga, un passaggio alla volta.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Rosa · guaina",
+"Testo": "Domani lo rivedi tu. Il gesto si controlla spesso e per poco, come oggi.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · guaina",
+"Testo": "Qui Rosa: il furgone dei materiali arriva tra mezz'ora.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · guaina",
+"Testo": "Pausa alle dieci, come sempre.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Radio · guaina",
+"Testo": "Chi ha finito passa dal magazzino.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · guaina",
+"Testo": "Feedback subito sul gesto, a chi lo fa e a chi no",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · guaina",
+"Testo": "Nuova osservazione nei prossimi giorni, con la stessa riga",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · guaina",
+"Testo": "Ripasso in squadra del gesto prima di iniziare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Note e azioni correttive · guaina",
+"Testo": "Controllo delle attrezzature e delle protezioni",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · guaina",
+"Testo": "Oggi sei il preposto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Apertura · guaina",
+"Testo": "La squadra stende la guaina su una copertura piana. Fuoco, gas e bitume nello stesso posto.",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Feedback correttivo · guaina",
+"Testo": "Franco, spegni il cannello prima di allontanarti, anche per un minuto.",
+"Efficace": "SÌ",
+"Perché": "Dice quale gesto fare e in quale momento, come la riga della scheda."
+},
+{
+"Gruppo": "Feedback correttivo · guaina",
+"Testo": "Ragazzi, mi raccomando, state attenti.",
+"Efficace": "NO",
+"Perché": "È generico: non dice quale gesto fare né quando."
+},
+{
+"Gruppo": "Feedback correttivo · guaina",
+"Testo": "Sei sempre il solito: la prossima volta ti faccio rapporto.",
+"Efficace": "NO",
+"Perché": "Colpisce la persona, non il gesto: chi si sente accusato si difende e non cambia."
+},
+{
+"Gruppo": "Feedback positivo · guaina",
+"Testo": "Luca, ti ho visto spegnere il cannello e chiudere la bombola prima di venire qui: grazie.",
+"Efficace": "SÌ",
+"Perché": "Una conseguenza positiva, subito e precisa, fa ripetere il gesto."
+},
+{
+"Gruppo": "Feedback positivo · guaina",
+"Testo": "Non dico niente: è il suo dovere.",
+"Efficace": "NO",
+"Perché": "Senza riscontro il gesto sicuro rischia di spegnersi."
+},
+{
+"Gruppo": "Feedback positivo · guaina",
+"Testo": "Bravi tutti, oggi va bene.",
+"Efficace": "NO",
+"Perché": "È vago: non dice quale gesto ripetere."
+},
+{
+"Gruppo": "Piano: quando · guaina",
+"Testo": "Quando mi allontano dal cannello",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · guaina",
+"Testo": "Quando finisco di saldare",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · guaina",
+"Testo": "Quando un collega sta per saltare il gesto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: quando · guaina",
+"Testo": "Quando un collega fa il gesto giusto",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · guaina",
+"Testo": "lo spengo e chiudo la bombola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · guaina",
+"Testo": "controllo le braci e torno dopo un'ora",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · guaina",
+"Testo": "dico subito il gesto, con una frase sola",
+"Efficace": "",
+"Perché": ""
+},
+{
+"Gruppo": "Piano: allora · guaina",
+"Testo": "glielo riconosco subito: «così si fa»",
+"Efficace": "",
+"Perché": ""
+}
+]
+}

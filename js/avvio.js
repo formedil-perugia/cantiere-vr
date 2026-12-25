@@ -19,6 +19,7 @@
     imp.scriptUrl = $('c-url').value.trim();
     imp.minutiFacile = Number(document.querySelector('input[name="c-minuti"]:checked').value) === 5 ? 5 : 8; imp.facile = $('c-facile').checked ? imp.minutiFacile : 0;
     imp.modulo = Number((document.querySelector('input[name="c-modulo"]:checked') || {}).value) || 1;
+    imp.schema = document.querySelector('input[name="c-schema"]:checked').value;
     leggiBoard();
     CVR.salvaImpostazioni();
   }
@@ -28,7 +29,7 @@
     $('c-facile').checked = !!CVR.facile(); document.querySelector(`input[name="c-minuti"][value="${m}"]`).checked = true;
     $('fac-5').textContent = ple ? 'i sei passi con la piattaforma' : '3 pericoli da trovare e una frase da scegliere per il collega';
     $('fac-8').textContent = ple ? 'i sei passi, poi 4 passaggi da osservare e una frase da scegliere' : 'come i 5 minuti, più 4 passaggi della squadra da osservare';
-    $('cruscotto').classList.toggle('facile-on', !!CVR.facile() || !!CVR.Cantiere.scuola); $('cruscotto').classList.toggle('scuola-on', !!CVR.Cantiere.scuola);
+    CVR.Console.scrivi();
   }
   function cambiaFacile() { leggiCruscotto(); scriviFacile(); if (CVR.Gioco.fase) $('c-nuova').checked = true; }
   /* ---------- board delle opzioni ---------- */
@@ -40,12 +41,9 @@
       const div = document.createElement('div'); div.className = 'board-gruppo' + (g === 'Voce e lingua' ? '' : ' con-facile-no');
       const h = document.createElement('h3'); h.textContent = g; div.appendChild(h);
       if (g === 'Voce e lingua') {
-        const l = document.createElement('label'); l.className = 'in-riga board-lingua';
-        l.appendChild(document.createTextNode('Lingua nel visore '));
-        const sel = document.createElement('select'); sel.id = 'c-lingua';
-        CVR.LINGUE.forEach((x) => { const op = document.createElement('option'); op.value = x.c; op.textContent = x.n + (x.voce ? ' · testo e voce' : ' · solo testo'); sel.appendChild(op); });
-        sel.addEventListener('change', () => { leggiCruscotto(); caricaLingua(); });
-        l.appendChild(sel); div.appendChild(l);
+        const sel = $('c-lingua');
+        CVR.LINGUE.forEach((x) => { const op = document.createElement('option'); op.value = x.c; op.textContent = x.n + (x.voce ? '' : ' (solo testo)'); sel.appendChild(op); });
+        sel.addEventListener('change', () => { leggiCruscotto(); caricaLingua(); CVR.Console.scrivi(); });
       }
       CVR.OPZIONI.filter((o) => o.g === g).forEach((o) => {
         const l = document.createElement('label'); l.className = 'scelta';
@@ -73,11 +71,11 @@
     statoBoard();
   }
   function statoBoard() {
-    const tot = CVR.OPZIONI.length, accesa = (o) => imp.opzioni[o.k] !== false, accese = CVR.OPZIONI.filter(accesa).length;
+    const accesa = (o) => imp.opzioni[o.k] !== false;
     const diverse = CVR.OPZIONI.filter((o) => accesa(o) !== o.v).length;
     document.querySelectorAll('#board-gruppi .scelta').forEach((l) => { const c = l.querySelector('input'); l.classList.toggle('spenta', !c.checked); });
     const lingua = CVR.LINGUE.find((x) => x.c === imp.lingua) || CVR.LINGUE[0];
-    let nota = `Accese ${accese} su ${tot}` + (diverse ? ` · ${diverse} diverse da come consigliato` : ' · come consigliato');
+    let nota = diverse ? (diverse === 1 ? 'una scelta diversa da quelle consigliate' : `${diverse} scelte diverse da quelle consigliate`) : 'come consigliato';
     if (CVR.opz('voce') && !lingua.voce) nota += ` · in ${lingua.n} la voce non c'è: solo testo`;
     if (imp.lingua !== 'it' && CVR.Lingua.codice === imp.lingua && !Object.keys(CVR.Lingua.d).length) nota += ' · traduzione non trovata: resta l\'italiano';
     $('c-board-stato').textContent = nota;
@@ -93,19 +91,20 @@
   /* le voci della lingua scelta si scaricano una volta sola: così funzionano anche senza rete */
   async function salvaVoci() {
     const l = imp.lingua || 'it', voce = (CVR.Voce.elenco || {})[l];
+    if (CVR.Cantiere.fase && CVR.opz('voce') && navigator.serviceWorker && navigator.serviceWorker.controller) [CVR.Cantiere.k, 'comuni'].forEach((k) => { if (CVR.Voce.fasi && CVR.Voce.fasi[l] && CVR.Voce.fasi[l][k]) fetch(`voci/${l}/${k}.mp3`).catch(() => {}); });
     const chiave = 'cvr_voci_' + l + '_' + CVR.VERSIONE;
     if (!CVR.opz('voce') || !voce || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller || CVR.leggiLocale(chiave, false)) return;
     try { const r = await fetch('voci/' + l + '.mp3'); if (r.ok) CVR.scriviLocale(chiave, true); } catch (e) { /* senza rete: riprova la prossima volta */ }
   }
   function scriviCruscotto() {
+    CVR.Console.scrivi();
     $('c-sessione').value = imp.sessione || CVR.oggi();
     $('c-squadra').value = imp.squadra || 'Squadra 1';
     const set = (name, v) => { const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
     set('c-modo', imp.modalita || 'subito'); set('c-mano', imp.mano || 'destra'); set('c-pos', imp.posizione || 'piedi');
-    set('c-def', CVR.definizione()); set('c-cantiere', CVR.Cantiere.k); notaFluidita();
-    $('c-titolo-cantiere').textContent = CVR.Cantiere.titolo.charAt(0).toLowerCase() + CVR.Cantiere.titolo.slice(1);
+    set('c-def', CVR.definizione()); notaFluidita();
     const pc = CONF.cantieri[CVR.Cantiere.k]; $('rg-chi').textContent = pc.chi; $('rg-si').textContent = pc.si; $('rg-no').textContent = pc.no;
-    set('c-liv', imp.livello || 'Base'); set('c-modulo', String([1, 2, 3, 4].includes(Number(imp.modulo)) ? imp.modulo : 1));
+    set('c-schema', imp.schema === 'scuola' ? 'scuola' : 'comportamenti'); set('c-liv', imp.livello || 'Base'); set('c-modulo', String([1, 2, 3, 4].includes(Number(imp.modulo)) ? imp.modulo : 1));
     $('c-nanom').value = String(imp.nAnomalie || 0);
     scriviBoard(); scriviFacile();
     $('c-url').value = imp.scriptUrl || '';
@@ -114,14 +113,15 @@
   function aggiornaStato() {
     $('c-dati').textContent = `Dati: ${CVR.Dati.fonte}${CVR.Dati.aggiornato ? ' (' + CVR.Dati.aggiornato + ')' : ''} · ${CVR.Dati.d ? CVR.Dati.d.collegamenti.length : 0} collegamenti`;
     const att = CVR.leggiLocale('cvr_attesa', []), sto = CVR.leggiLocale('cvr_storico', []);
-    $('c-attesa').textContent = `${att.length} da inviare · ${sto.length} partite salvate su questo dispositivo`;
+    $('c-attesa').textContent = (att.length ? `${att.length} da inviare · ` : '') + (sto.length === 1 ? 'una partita salvata qui' : `${sto.length} partite salvate qui`);
+    if (CVR.Console) CVR.Console.scrivi();
     $('b-invia').disabled = !att.length;
     $('b-csv').disabled = !sto.length;
   }
 
   /* sessione, squadra e modalità arrivate nell'indirizzo (pulsante «Apri sul Meta Quest» del computer):
      si applicano una volta, poi si tolgono dall'indirizzo, così un ricaricamento non annulla le modifiche fatte qui */
-  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o', 'def', 'c', 'f', 'm'];
+  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o', 'def', 'c', 'f', 'm', 'sc'];
   function daIndirizzo() {
     const par = new URLSearchParams(location.search);
     if (!PARAMETRI.some((k) => par.has(k))) return;
@@ -135,6 +135,7 @@
     if (testo('o')) CVR.applicaCodiceOpzioni(testo('o'));
     if (CVR.GRADI.includes(testo('def'))) imp.definizione = testo('def');
     if (par.has('f')) { const f = Number(par.get('f')); imp.facile = f === 5 || f === 8 ? f : 0; if (imp.facile) imp.minutiFacile = f; }
+    if (par.has('sc')) imp.schema = testo('sc') === '1' ? 'scuola' : 'comportamenti';
     if (['1', '2', '3', '4'].includes(testo('m'))) imp.modulo = Number(testo('m'));
     CVR.salvaImpostazioni();
     PARAMETRI.forEach((k) => par.delete(k));
@@ -148,7 +149,7 @@
     u.searchParams.set('s', imp.sessione); u.searchParams.set('q', imp.squadra); u.searchParams.set('modo', imp.modalita);
     u.searchParams.set('l', imp.livello || 'Base'); u.searchParams.set('n', String(imp.nAnomalie || 0));
     u.searchParams.set('lg', imp.lingua || 'it'); u.searchParams.set('o', CVR.codiceOpzioni()); u.searchParams.set('def', CVR.definizione()); u.searchParams.set('c', CVR.Cantiere.k); u.searchParams.set('f', String(CVR.facile()));
-    if (CVR.Cantiere.scuola) u.searchParams.set('m', String(imp.modulo || 1));
+    if (CVR.Cantiere.fase) u.searchParams.set('sc', CVR.Cantiere.scuola ? '1' : '0'); else if (CVR.Cantiere.scuola) u.searchParams.set('m', String(imp.modulo || 1));
     return u.toString();
   }
   function apriSulQuest() {
@@ -235,16 +236,21 @@
     const sc = (CVR.scena = document.querySelector('a-scene'));
     CVR.camera = $('testa');
     try { await Promise.all([document.fonts.load('800 40px Montserrat'), document.fonts.load('500 30px Montserrat'), document.fonts.load('700 30px Montserrat', 'șțăĂȘȚ')]); } catch (e) { /* carattere di riserva */ }
-    await CVR.Dati.carica();
     daIndirizzo();   // prima della scena: il link può portare anche la definizione
+    costruisciBoard(); scriviCruscotto(); collega(sc); CVR.Console.pronto(); $('caricamento').classList.add('nascosto'); CVR.Console.riprendi();
+    await CVR.Dati.carica(); aggiornaStato();
     const grado = CVR.definizione(), pixel = { minima: 0.8, bassa: 1, media: 1, alta: 1.2 }[grado];
     if (pixel !== 1 && sc.renderer && sc.renderer.xr) { try { sc.renderer.xr.setFramebufferScaleFactor(pixel); } catch (e) { /* valore di serie */ } }
-    if (grado === 'media' || grado === 'alta') await CVR.Persone.carica(grado, (x) => { $('caricamento').textContent = `Preparo il cantiere… ${Math.round(x * 100)}%`; });
+    if (grado === 'media' || grado === 'alta') await CVR.Persone.carica(grado, CVR.Console.pronto);
     await CVR.S.costruisci();
     CVR.pronto = true;
-    costruisciBoard();
-    scriviCruscotto();
     caricaLingua();
+    misuraFluidita(sc); CVR.Console.pronto(true);
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if (/[?&]prova=1/.test(location.search)) CVR.avviaDesktop();
+  }
+
+  function collega(sc) {
     sc.addEventListener('enter-vr', async () => {
       $('cruscotto').classList.add('nascosto');
       if (CVR.Lingua.codice !== (imp.lingua || 'it')) await caricaLingua(); else await linguaPronta;
@@ -262,29 +268,18 @@
     $('b-invia').addEventListener('click', inviaAttesa);
     $('b-csv').addEventListener('click', scaricaCSV);
     $('c-versione').textContent = CVR.VERSIONE;
-    // la definizione si sceglie prima di costruire la scena: cambiarla ricarica la pagina
-    document.querySelectorAll('input[name="c-def"]').forEach((el) => el.addEventListener('change', () => {
-      leggiCruscotto(); imp.definizione = el.value; CVR.salvaImpostazioni(); location.reload();
-    }));
-    document.querySelectorAll('input[name="c-modulo"]').forEach((el) => el.addEventListener('change', () => { leggiCruscotto(); if (CVR.Gioco.fase) $('c-nuova').checked = true; }));
+    // la definizione e il lavoro si scelgono prima di costruire la scena: cambiarli ricarica la pagina, che resta dov'era
+    const su = (nome, fn) => document.querySelectorAll(`input[name="${nome}"]`).forEach((el) => el.addEventListener('change', () => fn(el)));
+    const cambia = () => { leggiCruscotto(); CVR.Console.scrivi(); if (CVR.Gioco.fase) $('c-nuova').checked = true; };
+    su('c-def', (el) => { leggiCruscotto(); imp.definizione = el.value; CVR.salvaImpostazioni(); CVR.Console.ricarica(); });
+    su('c-cantiere', (el) => { CVR.Console.scegliLavoro(el.value); leggiCruscotto(); CVR.Console.ricarica(); });
+    su('c-come', (el) => { const nuova = CVR.Console.scegliCome(el.value); cambiaFacile(); if (nuova) CVR.Console.ricarica(); });
+    ['c-modulo', 'c-liv', 'c-modo'].forEach((n) => su(n, cambia)); su('c-minuti', cambiaFacile);
+    ['c-squadra', 'c-sessione'].forEach((id) => $(id).addEventListener('input', () => CVR.Console.scrivi()));
     $('l-scheda').addEventListener('click', () => { leggiCruscotto(); $('l-scheda').href = 'stampa.html?tipo=scuola&s=' + encodeURIComponent(imp.sessione); });
-    document.querySelectorAll('input[name="c-cantiere"]').forEach((el) => el.addEventListener('change', () => {
-      leggiCruscotto(); imp.cantiere = el.value; CVR.salvaImpostazioni(); location.reload();
-    }));
-    $('c-facile').addEventListener('change', cambiaFacile); document.querySelectorAll('input[name="c-minuti"]').forEach((el) => el.addEventListener('change', () => { $('c-facile').checked = true; cambiaFacile(); }));
-    misuraFluidita(sc);
     if (CVR.Aula) CVR.Aula.init();
-    if (navigator.xr && navigator.xr.isSessionSupported) {
-      navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
-        $('b-vr').disabled = !ok;
-        // nel visore il pulsante per mandarci il gioco non serve
-        if (ok) { $('b-quest').classList.add('nascosto'); $('c-nota-quest').classList.add('nascosto'); }
-        else $('c-nota-vr').textContent = 'Questo dispositivo non apre la realtà virtuale: usa «Prova sul computer», oppure «Apri sul Meta Quest» per mandare il gioco al visore.';
-      }).catch(() => { $('b-vr').disabled = true; });
-    } else { $('b-vr').disabled = true; $('c-nota-vr').textContent = 'Realtà virtuale non disponibile qui: usa «Apri sul Meta Quest» per mandare il gioco al visore.'; }
-    $('caricamento').classList.add('nascosto');
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-    if (/[?&]prova=1/.test(location.search)) CVR.avviaDesktop();
+    // un solo pulsante principale: nel visore «Entra in VR», altrove «Apri sul Meta Quest»
+    CVR.Console.visore(false); if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(CVR.Console.visore).catch(() => {});
   }
   const sc = document.querySelector('a-scene');
   if (sc.hasLoaded) avvio(); else sc.addEventListener('loaded', avvio);

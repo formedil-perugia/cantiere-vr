@@ -57,7 +57,7 @@
     dati.domande = (dati.domande || []).filter(comune);
     if (K !== 'copertura') {
       try {
-        const n = await (await fetch('data/cantieri.json', { cache: 'no-cache' })).json(), fine = ' · ' + K;
+        const n = await (await fetch(((window.CVR_CONFIG.cantieri || {})[K] || {}).fase ? 'data/fasi.json' : 'data/cantieri.json', { cache: 'no-cache' })).json(), fine = ' · ' + K;
         dati.domande = n.domande.filter((q) => q['Cantiere'] === K).concat(dati.domande);
         const sue = n.frasi.filter((f) => f['Gruppo'].endsWith(fine)).map((f) => Object.assign({}, f, { 'Gruppo': f['Gruppo'].slice(0, -fine.length) })), gr = new Set(sue.map((f) => f['Gruppo']));
         dati.frasi = sue.concat((dati.frasi || []).filter((f) => !gr.has(f['Gruppo'])));

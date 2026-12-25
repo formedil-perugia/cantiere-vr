@@ -26,7 +26,7 @@
     { k: 'rosa', g: 'Partita', t: 'Rosa, la capocantiere', d: 'accoglie il corsista e affida il giro', v: true },
     { k: 'giorno', g: 'Partita', t: 'Un giorno diverso a ogni partita', v: true },
     { k: 'memoria', g: 'Partita', t: 'Tre domande a memoria', d: 'per chi ha già giocato', v: true },
-    { k: 'caso', g: 'Partita', t: 'Anomalie estratte a caso', d: 'in posizioni diverse a ogni partita', v: true },
+    { k: 'caso', g: 'Partita', t: 'Pericoli estratti a caso', d: 'in posizioni diverse a ogni partita', v: true },
     { k: 'sicurezza', g: 'Partita', t: '«Quanto sei sicuro?»', d: 'prima di vedere la risposta', v: true },
     { k: 'calano', g: 'Partita', t: 'Spiegazioni che calano', d: 'dopo due risposte giuste si aprono solo con «Perché?»', v: true },
     { k: 'mani', g: 'Partita', t: 'Correggere con le proprie mani', d: 'griglia, parapetto, tavola, barriera, coni, cartello', v: true },
@@ -42,7 +42,8 @@
     { k: 'benessere', g: 'Fine partita', t: '«Come ti senti adesso?»', v: true },
     { k: 'domandeAula', g: 'Fine partita', t: 'Domande per l\'aula nell\'epilogo', v: true },
     { k: 'voce', g: 'Voce e lingua', t: 'Voce', d: 'italiano, inglese, francese e spagnolo', v: true },
-    { k: 'chiave', g: 'Voce e lingua', t: 'Con la voce, poche parole nei pannelli', d: 'la voce legge il resto', v: true }
+    { k: 'chiave', g: 'Voce e lingua', t: 'Con la voce, poche parole nei pannelli', d: 'la voce legge il resto', v: true },
+    { k: 'salto', g: 'Fine partita', t: 'Salto nel tempo', d: 'solo nelle fasi sulla salute: trenta secondi, vent\'anni dopo; il corsista può saltarlo', v: true }
   ];
   CVR.LINGUE = [
     { c: 'it', n: 'Italiano', voce: true }, { c: 'en', n: 'English', voce: true }, { c: 'fr', n: 'Français', voce: true },
@@ -128,6 +129,8 @@
           this.fonte = 'copia interna (foglio non raggiungibile)';
         }
       }
+      try { Object.assign(this.d.righe, await (await fetch('data/fasi-righe.json', { cache: 'no-cache' })).json()); } catch (e) { /* senza le righe delle fasi restano i cantieri di prima */ }
+      if (CVR.fasiDati && nuovi) { nuovi.collegamenti = nuovi.collegamenti.concat(CVR.fasiDati.collegamenti); nuovi.frasi = nuovi.frasi.concat(CVR.fasiDati.frasi); nuovi.domande = nuovi.domande.concat(CVR.fasiDati.domande); }
       unisciNuovi();
       return this.d;
     },
@@ -208,18 +211,20 @@
     elenco: null, audio: null, lingua: '', timer: null, attiva: false, dopo: null,
     async carica() {
       try { const r = await fetch('data/voci.json', { cache: 'no-cache' }); this.elenco = await r.json(); } catch (e) { this.elenco = {}; }
+      // le fasi di lavoro hanno la loro voce, un file per fase: si scarica solo quella scelta
+      if (CVR.Cantiere && CVR.Cantiere.fase) { try { const r = await fetch('data/voci-fasi.json', { cache: 'no-cache' }); this.fasi = await r.json(); } catch (e) { this.fasi = null; } }
     },
     pezzo(it) {
-      const l = CVR.Lingua.codice, e = this.elenco && this.elenco[l];
-      return e && e.frasi ? e.frasi[CVR.impronta(it)] || null : null;
+      const l = CVR.Lingua.codice, e = this.elenco && this.elenco[l], h = CVR.impronta(it), f = this.fasi && this.fasi[l];
+      if (f) for (const k of [CVR.Cantiere.k, 'comuni']) if (f[k] && f[k][h]) return [f[k][h][0], f[k][h][1], 'voci/' + l + '/' + k + '.mp3'];
+      return e && e.frasi && e.frasi[h] ? [e.frasi[h][0], e.frasi[h][1], 'voci/' + l + '.mp3'] : null;
     },
     disponibile(it) { return !!(CVR.opz('voce') && this.pezzo(it)); },
-    lettore() {
-      const l = CVR.Lingua.codice;
-      if (!this.audio || this.lingua !== l) {
-        if (this.audio) { try { this.audio.pause(); } catch (e) { /* già fermo */ } }
-        this.audio = new Audio('voci/' + l + '.mp3'); this.audio.preload = 'auto'; this.lingua = l;
-      }
+    lettore(file) {
+      const f = file || 'voci/' + CVR.Lingua.codice + '.mp3'; this.lettori = this.lettori || {};
+      if (this.audio && this.lingua !== f) { try { this.audio.pause(); } catch (e) { /* già fermo */ } }
+      if (!this.lettori[f]) { this.lettori[f] = new Audio(f); this.lettori[f].preload = 'auto'; }
+      this.audio = this.lettori[f]; this.lingua = f;
       return this.audio;
     },
     /* legge un testo (italiano come chiave); restituisce true se la voce c'è */
@@ -227,7 +232,7 @@
       const p = this.pezzo(it);
       if (!CVR.opz('voce') || !p) { if (dopo) dopo(); return false; }
       this.ferma();
-      const a = this.lettore(), [inizio, durata] = p;
+      const a = this.lettore(p[2]), [inizio, durata] = p;
       const tok = (this.tok = (this.tok || 0) + 1);
       this.attiva = true; this.dopo = dopo || null;
       const fine = () => { if (tok !== this.tok || !this.attiva) return; this.attiva = false; try { a.pause(); } catch (e) { /* già fermo */ } const d = this.dopo; this.dopo = null; if (d) d(); };

@@ -25,7 +25,7 @@
   /* Rosa gira sempre dal lato del quadro: esce sulla corsia, la percorre, rientra al posto nuovo */
   function porta(st, mira, fine) {
     const da = rosa.g.position, passi = [], v = 2.6; const a = P3(st[0], 0, st[1]);
-    if (da.distanceTo(a) > 0.25) { if (da.distanceTo(a) > 1.4) passi.push({ tipo: 'vai', a: P3(3.2, 0, da.z), vel: v }, { tipo: 'vai', a: P3(3.2, 0, Math.min(9, a.z)), vel: v }); passi.push({ tipo: 'vai', a, vel: v }); }
+    if (Q.diretto) { if (da.distanceTo(a) > 0.25) passi.push({ tipo: 'vai', a, vel: v }); } else if (da.distanceTo(a) > 0.25) { if (da.distanceTo(a) > 1.4) passi.push({ tipo: 'vai', a: P3(3.2, 0, da.z), vel: v }, { tipo: 'vai', a: P3(3.2, 0, Math.min(9, a.z)), vel: v }); passi.push({ tipo: 'vai', a, vel: v }); }
     const n = turno; passi.push({ tipo: 'chiama', fn: () => { if (n === turno) fine(); } }, { tipo: 'posa', posa: 'lavoro', dur: 2.4, verso: verso([a.x, 0, a.z], mira) }, { tipo: 'posa', posa: 'fermo', dur: 0.2, verso: verso([a.x, 0, a.z], mira) }); rosa.sequenza(passi);
   }
   function sulCestello(op) { inQuota = op; segui(); }
@@ -35,7 +35,8 @@
   /* da solo i segnali dello stesso luogo stanno su due colonne, mescolati: l'ordine non si deve leggere dalla posizione */
   function puntoDi(s) {
     if (s.c) return P3(...s.c); const l = Q.LUOGHI[s.l], n = X.fase === 'solo' ? Math.max(0, (posti[s.l] || []).indexOf(s)) : 0, due = X.fase === 'solo' && (posti[s.l] || []).length > 1;
-    return P3(l.base[0], l.base[1] + (s.dy || 0) + 0.2 * Math.floor(n / 2), l.base[2] + (due ? (n % 2 ? -0.33 : 0.33) : 0));
+    const lato = due ? (n % 2 ? -0.33 : 0.33) : 0, dx = Q.diretto && !l.lato ? lato : 0;
+    return P3(l.base[0] + dx, l.base[1] + (s.dy || 0) + 0.2 * Math.floor(n / 2), l.base[2] + (dx ? 0 : lato));
   }
   const mondo = (s) => { const p = puntoDi(s); return s.c ? PLE.el.object3D.localToWorld(p) : p; };
   function togliSegni() { segni.forEach((s) => { const l = M().segnali, i = l.indexOf(s); if (i >= 0) l.splice(i, 1); CVR.segnali.delete(s); s.p.distruggi(); }); segni = []; }
@@ -60,32 +61,33 @@
   /* ---------- avvio e scelta della procedura ---------- */
   X.avvia = function () {
     turno++; [rosa, paolo, luca].forEach(togli); rosa = luca = null; inizioT = Date.now();
-    mod = Q.lista[Math.max(0, Math.min(3, (Number(CVR.impostazioni.modulo) || 1) - 1))]; X.modulo = mod; X.esiti = {}; X.salvato = false;
+    mod = Q.lista[Math.max(0, Math.min(3, (Number(CVR.impostazioni.modulo) || 1) - 1))] || Q.lista[0]; X.modulo = mod; X.esiti = {}; X.salvato = false;
     PLE.scuola = regole; PLE.mosse = { bene: 0, senza: 0 }; PLE.visto = {}; PLE.chiesto = {}; PLE.attiva = false; PLE.passo = -1; PLE.scatti = CVR.leggiLocale('cvr_ple_scatti', false);
-    rosa = persona('rosa', [3.0, 0, 7.6], 0.3); paolo = persona('paolo', [6.6, 0, -1.6], -0.3);
+    rosa = persona('rosa', Q.rosa || [3.0, 0, 7.6], 0.3); paolo = persona('paolo', Q.paolo || [6.6, 0, -1.6], -0.3);
     PLE.scriviTarga(); K.targhe.forEach((m) => m.scrivi(false)); PLE.testoModo(); if (!X.acceso) { X.acceso = true; CVR.anima(tick); }
-    K.azzera(); CVR.Suoni.impostaVento(0); M().vai('terra', CVR.S.punti.partenza.clone(), P3(1, 1.4, 5), true); fase('intro');
+    K.azzera(); CVR.Suoni.impostaVento(0); M().vai('terra', CVR.S.punti.partenza.clone(), Q.diretto ? P3(0, 1.4, 0) : P3(1, 1.4, 5), true); fase('intro');
     const n = turno; setTimeout(() => {
       if (n !== turno) return;
-      G().apri({ blocchi: [{ tipo: 'etichetta', t: t('Scuola PLE · modulo {n} di 4', { n: mod.n }) }, { tipo: 'titolo', t: t(mod.nome) }, testo(V('Impari una procedura alla volta. Prima guardi Rosa, poi provi con la guida, alla fine fai da solo.')),
-        { tipo: 'dati', coppie: mod.procedure.map((p, i) => [`${i + 1}. ${t(p.nome)}`, '']) }, { tipo: 'esito', ok: null, t: t(T_('È un allenamento: non sostituisce la prova pratica sulla macchina vera.')) }, { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Comincio'), stile: 'primario' }] }], azione: () => { G().chiudi(); apriProcedura(0); } });
+      G().apri({ blocchi: [{ tipo: 'etichetta', t: (mod.unico ? t('Scuola') + ' · ' + t(mod.nome) : t('Scuola PLE · modulo {n} di 4', { n: mod.n })) }, { tipo: 'titolo', t: t(mod.nome) }, testo(V('Impari una procedura alla volta. Prima guardi Rosa, poi provi con la guida, alla fine fai da solo.')),
+        { tipo: 'dati', coppie: mod.procedure.map((p, i) => [`${i + 1}. ${t(p.nome)}`, '']) }, { tipo: 'esito', ok: null, t: t(mod.unico ? T_('È un allenamento: non sostituisce la prova pratica in laboratorio.') : T_('È un allenamento: non sostituisce la prova pratica sulla macchina vera.')) }, { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Comincio'), stile: 'primario' }] }], azione: () => { G().chiudi(); apriProcedura(0); } });
     }, 500);
   };
   function fase(f) { X.fase = f; turno++; occupato = false; cur = null; ultimo = CVR.tempo; if (CVR.Guida) CVR.Guida.ferma(); }
   function apriProcedura(i) {
     ip = i; pr = mod.procedure[i]; X.procedura = pr; fase('intro'); togliSegni(); prepara();
-    G().apri({ blocchi: [{ tipo: 'etichetta', t: t('Modulo {m} · procedura {n} di {d}', { m: mod.n, n: i + 1, d: mod.procedure.length }) }, { tipo: 'titolo', t: t(pr.nome) }, testo(V('Rosa ti fa vedere come si fa e ti spiega il perché di ogni passo.')),
+    G().apri({ blocchi: [{ tipo: 'etichetta', t: mod.unico ? t('Procedura {n} di {d}', { n: i + 1, d: mod.procedure.length }) : t('Modulo {m} · procedura {n} di {d}', { m: mod.n, n: i + 1, d: mod.procedure.length }) }, { tipo: 'titolo', t: t(pr.nome) }, testo(V('Rosa ti fa vedere come si fa e ti spiega il perché di ogni passo.')),
       { tipo: 'bottoni', voci: [{ id: 'vedo', t: t(T_('Guardo Rosa')), stile: 'primario' }, { id: 'provo', t: t(T_('L\'ho già vista: provo subito')) }] }], azione: (id) => { G().chiudi(); if (id === 'provo') faccio('provo'); else vedo(); } });
   }
   /* rimette macchina e persone all'inizio della procedura */
   function prepara(chi) {
     fatti = new Set(); inQuota = null; luca = togli(luca); CVR.giocatoreAgganciato = false; G().agganciato = false; PLE.manovra = false; PLE.ferma(); PLE.visto = {}; PLE.chiesto = {};
-    const o = G().dpiObj; if (o) { const metti = pr.k === 'sali'; o.casco.visible = o.imbrac.visible = metti; }
+    const o = G().dpiObj; if (o) { const metti = pr.k === 'sali' || !!Q.diretto; o.casco.visible = o.imbrac.visible = metti; }
     const scegli = () => Math.floor(Math.random() * 4), solo = X.fase === 'solo', nomi = (pr.passi || []).filter((s) => s.guasto).map((s) => s.k);
     x = { chi: chi || 'io', angolo: scegli(), caso: Math.random() < 0.5 ? 1 : 0, colpi: 0, guasti: !pr.guasti || chi === 'rosa' ? [] : CVR.mescola(nomi).slice(0, solo ? pr.guasti : 1),
       sali: () => { if (x.chi === 'rosa') sulCestello(rosa); else { const p = A().dentro(); M().vai('cestello', p, p.clone().add(P3(0, 1.4, -3))); } },
       esci: () => { if (x.chi === 'rosa') { inQuota = null; rosa.g.position.set(1.75, 0, -0.5); } else M().vai('terra', P3(1.9, 0, -0.9), P3(0.8, 1.2, 1)); },
       aggancia: (si) => { CVR.Suoni.aggancio(); if (x.chi === 'rosa') { rosa.ancoraFissa = A().ancora(); if (rosa.cordino) rosa.aggancia(si); } else { CVR.giocatoreAgganciato = si; G().agganciato = si; } } };
+    x.rosa = () => rosa;
     if (X.forza) Object.assign(x, X.forza); pr.inizio(); x.guasti.forEach((k) => K.difetti[k](true));
     if (pr.luca) { luca = persona('luca', [0, 0, 0], Math.PI, { posa: pr.luca, imbracatura: true, cordino: 'trattenuta' }); luca.ancoraFissa = A().ancora(); luca.aggancia(true); x.luca = luca; sulCestello(luca); }
     CVR.S.aggiornaOmbre();
@@ -94,7 +96,7 @@
 
   /* ---------- 1. vedo ---------- */
   function vedo() {
-    fase('vedo'); visto = ''; togliSegni(); prepara('rosa'); rosa = togli(rosa); rosa = persona('rosa', [2.4, 0, pr.k === 'sali' ? 9 : 4], 0.3, { imbracatura: !!pr.inCesto || pr.k === 'sali', cordino: pr.inCesto || pr.k === 'sali' ? 'trattenuta' : undefined });
+    fase('vedo'); visto = ''; togliSegni(); prepara('rosa'); rosa = togli(rosa); rosa = persona('rosa', Q.diretto ? [0.6, 0, 0.6] : [2.4, 0, pr.k === 'sali' ? 9 : 4], 0.3, { dpi: pr.dpi, imbracatura: !!pr.inCesto || pr.k === 'sali' && !Q.diretto || !!Q.imbracatura, cordino: pr.inCesto || pr.k === 'sali' ? 'trattenuta' : undefined });
     if (M().livello !== 'terra') M().vai('terra', P3(4.6, 0, 2), P3(0, 1.4, 1), true);
     if (pr.inCesto) { sulCestello(rosa); rosa.ancoraFissa = A().ancora(); rosa.aggancia(true); guarda('largo'); }
     dopo(700, () => mostraPasso(0));
@@ -116,11 +118,11 @@
 
   /* ---------- 2. provo, 3. da solo ---------- */
   function faccio(f) {
-    fase(f); inizioFase = CVR.tempo; prepara('io'); rosa = togli(rosa); rosa = persona('rosa', [6.4, 0, 5.4], -1.9); visto = '';
+    fase(f); inizioFase = CVR.tempo; prepara('io'); rosa = togli(rosa); rosa = persona('rosa', Q.diretto ? [5.4, 0, 2.6] : [6.4, 0, 5.4], -1.9); visto = '';
     if (f === 'solo') prova = { err: {}, aiuti: new Set(), tot: pr.passi.length + (pr.falsi || []).length + (pr.sguardi ? 1 : 0) + (pr.situazione !== undefined ? 1 : 0) };
     creaSegni();
     if (pr.inCesto) { const p = A().dentro(); M().vai('cestello', p, p.clone().add(P3(0, 1.3, -3)), true); CVR.giocatoreAgganciato = G().agganciato = true; }
-    else { const s = pr.passi[0], l = Q.LUOGHI[f === 'provo' ? s.l : { sali: 'ritrovo', posto: 'largo', malore: 'largo', bloccata: 'largo', giro: 'targa' }[pr.k] || s.l]; M().vai('terra', P3(l.vista[0], 0, l.vista[1]), P3(...l.mira), true); }
+    else { const s = pr.passi[0], l = Q.LUOGHI[f === 'provo' ? s.l : pr.da || { sali: 'ritrovo', posto: 'largo', malore: 'largo', bloccata: 'largo', giro: 'targa' }[pr.k] || s.l]; M().vai('terra', P3(l.vista[0], 0, l.vista[1]), P3(...l.mira), true); }
     mostra(); if (f === 'solo') CVR.Voce.disponibile(pr.sfida) && CVR.Voce.parla(pr.sfida);
   }
   const mancano = (s) => (pr.libero ? [] : pr.passi.slice(0, pr.passi.indexOf(s)).filter((q) => !fatti.has(q.k)));
@@ -161,6 +163,7 @@
   function effetto(e, fine) {
     const q = Object.assign({}, K.q), m = A().mezzo, z0 = m.rotation.z, torna = () => { K.metti(q); m.rotation.z = z0; A().g.position.z = K.ZT; fine(); };
     CVR.Suoni.no(); CVR.vibra(CVR.manoDominante, 0.9, 160);
+    if (K.effetti && K.effetti[e]) { const n = turno; return K.effetti[e](() => { if (n === turno) fine(); }); }
     if (e === 'allarme' || e === 'inclina') { K.metti({ allarme: true, testo: e === 'allarme' ? T_('ALLARME: movimento bloccato') : T_('ALLARME: macchina non in piano') }); PLE.anima(2300, (u) => { if (e === 'inclina') m.rotation.z = z0 + Math.sin(u * Math.PI) * 1.5 * RAD; }, torna); }
     else if (e === 'errore') { K.metti({ testo: T_('ERRORE: comando non attivo') }); dopo(1300, torna); }
     else if (e === 'scivola') { CVR.Suoni.tono(70, 0.6, 'sawtooth', 0.09); PLE.anima(1500, (u) => { A().g.position.z = K.ZT + Math.sin(u * Math.PI) * 0.16; }, torna); }
@@ -186,7 +189,7 @@
     const b = [{ tipo: 'etichetta', t: t(pr.nome) }, { tipo: 'titolo', t: t(pieno ? T_('Fatto da solo, senza errori') : T_('Fatto, con qualche passo da rivedere')) }, { tipo: 'dati', coppie: [[t(T_('Giuste al primo colpo')), `${n} ${t('su')} ${prova.tot}`, pieno ? CVR.COL.verde : CVR.COL.arancio]].concat(r.map((k) => [k.startsWith('falso-') ? '«' + pulito(t(nomeGioco(pr, k))) + '»' : t(nomeGioco(pr, k)), prova.err[k] ? '✗' : '?', CVR.COL.arancio])) }];
     if (!pieno) b.push(testo(V('Rifai la prova: la seconda volta resta in mente di più.')));
     b.push({ tipo: 'bottoni', voci: (pieno ? ['avanti', 'rifai'] : ['rifai', 'avanti']).map((id, i) => ({ id, t: t(id === 'rifai' ? T_('Rifaccio da solo') : ultima ? T_('Chiudo il modulo') : T_('Procedura seguente')), stile: i ? undefined : 'primario' })) });
-    G().apri({ blocchi: b, azione: (id) => { G().chiudi(); if (id === 'rifai') return faccio('solo'); if (ultima) fineModulo(); else apriProcedura(ip + 1); } });
+    G().apri({ blocchi: b, azione: (id) => { G().chiudi(); if (id === 'rifai') return faccio('solo'); if (!ultima) return apriProcedura(ip + 1); if (mod.salto) CVR.Kit.salto(mod.salto, fineModulo); else fineModulo(); } });
   }
   const nomeGioco = (p, k) => { const s = p.passi.concat(p.falsi || []).find((q) => (k.startsWith('falso-') ? k.slice(6) : k) === q.k); return s ? s.t : nome(p, k); };
 
@@ -197,17 +200,17 @@
       e.prove.forEach((v) => { Object.entries(v.err).forEach(([k, q]) => { tutti[nome(p, k)] = (tutti[nome(p, k)] || 0) + q; }); v.aiuti.forEach((k) => { if (!aiuti.includes(nome(p, k))) aiuti.push(nome(p, k)); }); });
       Object.keys(z.err).concat(Array.from(z.aiuti)).forEach((k) => rivedere.add(nome(p, k))); });
     Object.entries(tutti).forEach(([k, q]) => err.push(`${k} (${q})`));
-    return { n, d, note: [`Modulo ${mod.n}: ${pulito(mod.nome)}`].concat(righe, [`ERRORI: ${err.join('; ') || 'nessuno'}`, `AIUTI: ${aiuti.join('; ') || 'nessuno'}`, `DA RIVEDERE: ${Array.from(rivedere).join('; ') || 'niente'}`]).join(' | ') };
+    return { n, d, note: [mod.unico ? `Fase: ${pulito(mod.nome)}` : `Modulo ${mod.n}: ${pulito(mod.nome)}`].concat(righe, [`ERRORI: ${err.join('; ') || 'nessuno'}`, `AIUTI: ${aiuti.join('; ') || 'nessuno'}`, `DA RIVEDERE: ${Array.from(rivedere).join('; ') || 'niente'}`]).join(' | ') };
   };
   function fineModulo() {
     fase('fine'); togliSegni(); const s = X.scheda(), min = Math.round((Date.now() - inizioT) / 6000) / 10;
-    G().salvaScuola({ 'Modalità': 'Scuola PLE', 'Livello': 'Modulo ' + mod.n, 'Durata giro (min)': min, 'Esito': `Da solo: ${s.n} su ${s.d} al primo colpo`, 'Note': s.note, 'Versione gioco': CVR.VERSIONE + ' · SCUOLA modulo ' + mod.n + ' · cantiere scuola' }).then(() => { X.salvato = true; if (X.fase === 'fine') pannelloFine(s); });
+    G().salvaScuola({ 'Modalità': mod.unico ? 'Scuola' : 'Scuola PLE', 'Livello': mod.unico ? '' : 'Modulo ' + mod.n, 'Durata giro (min)': min, 'Esito': `Da solo: ${s.n} su ${s.d} al primo colpo`, 'Note': s.note, 'Versione gioco': CVR.VERSIONE + ' · SCUOLA modulo ' + mod.n + ' · cantiere ' + CVR.Cantiere.k }).then(() => { X.salvato = true; if (X.fase === 'fine') pannelloFine(s); });
     pannelloFine(s);
   }
   function pannelloFine(s) {
     const c = mod.procedure.filter((p) => X.esiti[p.k]).map((p) => { const e = X.esiti[p.k].prove, a = e[0], z = e[e.length - 1]; return [t(p.nome), `${giuste(a)}/${a.tot}` + (e.length > 1 ? ` → ${giuste(z)}/${z.tot}` : ''), giuste(z) === z.tot ? CVR.COL.verde : CVR.COL.arancio]; });
-    const b = [{ tipo: 'etichetta', t: t('Scuola PLE · modulo {n} di 4', { n: mod.n }) }, { tipo: 'titolo', t: t(T_('Modulo completato')) }, { tipo: 'dati', coppie: c }, testo(V('Togli il visore per qualche minuto e racconta al docente il passo più difficile.')), { tipo: 'testo', t: X.salvato ? t(G().salvato || '') : '…', dim: 0.8, colore: CVR.COL.grigio }];
-    b.push({ tipo: 'bottoni', voci: (mod.n < 4 ? [{ id: 'dopo', t: t(T_('Modulo seguente')), stile: 'primario' }] : []).concat([{ id: 'rifai', t: t(T_('Rifaccio questo modulo')) }, { id: 'fine', t: t(T_('Ho finito')) }]) });
+    const b = [{ tipo: 'etichetta', t: (mod.unico ? t('Scuola') + ' · ' + t(mod.nome) : t('Scuola PLE · modulo {n} di 4', { n: mod.n })) }, { tipo: 'titolo', t: t(T_('Modulo completato')) }, { tipo: 'dati', coppie: c }, testo(V('Togli il visore per qualche minuto e racconta al docente il passo più difficile.')), { tipo: 'testo', t: X.salvato ? t(G().salvato || '') : '…', dim: 0.8, colore: CVR.COL.grigio }];
+    b.push({ tipo: 'bottoni', voci: (!mod.unico && mod.n < 4 ? [{ id: 'dopo', t: t(T_('Modulo seguente')), stile: 'primario' }] : []).concat([{ id: 'rifai', t: t(T_('Rifaccio questo modulo')) }, { id: 'fine', t: t(T_('Ho finito')) }]) });
     G().apri({ blocchi: b, azione: (id) => { G().chiudi(); if (id === 'fine') { G().fase = 'epilogo'; if (CVR.Mov.desktop) CVR.esci(); else CVR.avviso(t(T_('Puoi togliere il visore.')), true, 60000); return; } if (id === 'dopo') { CVR.impostazioni.modulo = mod.n + 1; CVR.salvaImpostazioni(); } X.avvia(); } });
   }
 
@@ -265,7 +268,7 @@
   function tick(dt) {
     if (G().fase !== 'scuola') return true; segui();
     // i segnali lontani crescono, così si leggono anche dall'altra parte del piazzale; quelli in colonna si distanziano
-    if (segni.length) { M().testa(tp); segni.forEach((g) => { const o = g.el.object3D; if (!o.visible || g.passo.c) return; const l = Q.LUOGHI[g.passo.l], k = Math.max(1, Math.min(2.2, Math.hypot(tp.x - g.base.x, tp.z - g.base.z) / 2.5)), y0 = l.base[1], z0 = l.base[2]; o.scale.setScalar(k); o.position.y = y0 + (g.base.y - y0) * k; o.position.z = z0 + (g.base.z - z0) * k; }); }
+    if (segni.length) { M().testa(tp); segni.forEach((g) => { const o = g.el.object3D; if (!o.visible || g.passo.c) return; const l = Q.LUOGHI[g.passo.l], k = Math.max(1, Math.min(2.2, Math.hypot(tp.x - g.base.x, tp.z - g.base.z) / 2.5)), y0 = l.base[1], z0 = l.base[2]; o.scale.setScalar(k); o.position.y = y0 + (g.base.y - y0) * k; o.position.z = z0 + (g.base.z - z0) * k; if (Q.diretto) o.position.x = l.base[0] + (g.base.x - l.base[0]) * k; }); }
     if (K.q.allarme) { tl += dt; if (tl > 480) { tl = 0; K.metti({ lampo: !K.q.lampo }); if (K.q.lampo && !CVR.Voce.attiva) CVR.Suoni.tono(880, 0.16, 'square', 0.045); } }
     return true;
   }

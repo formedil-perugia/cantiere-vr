@@ -98,25 +98,27 @@
   }
   async function scuola() {
     const { r, fonte } = await righeScuola(), PRATICA = ['Controlli prima dell\'uso', 'Stabilizzazione e bolla', 'Imbracatura e aggancio', 'Manovra con le leve', 'Rientro e chiusura', 'Discesa di emergenza'];
-    const pratica = `<h3>Prova sulla macchina vera (da compilare a mano)</h3><table class="tacche scuola"><thead><tr><th>Che cosa</th><th>Fatto da solo</th><th>Con aiuto</th><th>Da rifare</th></tr></thead><tbody>${PRATICA.map((x) => `<tr><td>${x}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+    const fase = (x) => (window.CVR_CONFIG.cantieri || {})[(/cantiere (\w+)/.exec(String((x || {})['Versione gioco'])) || [])[1]] || {};
+    const pratica = (f) => `<h3>${f.fase ? 'Prova pratica in laboratorio' : 'Prova sulla macchina vera'} (da compilare a mano)</h3><table class="tacche scuola"><thead><tr><th>Che cosa</th><th>Fatto da solo</th><th>Con aiuto</th><th>Da rifare</th></tr></thead><tbody>${(f.pratica || PRATICA).map((x) => `<tr><td>${x}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`;
     const scheda = (x) => {
+      const f = fase(x);
       const p = String(x['Note']).split(' | '), dopo = (k) => (p.find((y) => y.startsWith(k)) || '').slice(k.length).trim(), proc = p.slice(1).filter((y) => !/^(ERRORI|AIUTI|DA RIVEDERE):/.test(y)), elenco = (y) => (/^(nessuno|niente)?$/.test(y) ? `<p>${y || 'niente'}</p>` : `<ul class="consigli">${y.split('; ').map((z) => `<li>${esc(z)}</li>`).join('')}</ul>`);
-      return `<div class="foglio"><section class="cantiere">${testata('Scuola PLE · scheda per il docente')}
+      return `<div class="foglio"><section class="cantiere">${testata((f.fase ? 'Scuola' : 'Scuola PLE') + ' · scheda per il docente')}
         <div class="campi"><span>Sessione: ${linea(x['Sessione'])}</span><span>Squadra o postazione: ${linea(x['Squadra'])}</span><span>Durata: ${linea(String(x['Durata giro (min)'] || '').replace('.', ',') + ' min')}</span></div>
         <div class="riga">${esc(p[0])}<small>${esc(x['Esito'])}</small></div>
         <table class="tacche scuola"><thead><tr><th>Procedura fatta da solo</th><th>Giuste al primo colpo</th></tr></thead><tbody>${proc.map((y) => { const i = y.indexOf(': '); return `<tr><td>${esc(y.slice(0, i))}</td><td><b>${esc(y.slice(i + 2))}</b></td></tr>`; }).join('')}</tbody></table>
-        <div class="tabelle"><div><h3>Errori (quante volte)</h3>${elenco(dopo('ERRORI:'))}<h3>Passi fatti con un indizio</h3>${elenco(dopo('AIUTI:'))}</div><div><h3>Da rivedere insieme</h3>${elenco(dopo('DA RIVEDERE:'))}</div></div>${pratica}
-        <p class="piede">Nessun nome. L'allenamento nel visore non sostituisce la prova pratica sulla macchina vera per l'abilitazione. Dati: ${fonte}.</p></section></div>`;
+        <div class="tabelle"><div><h3>Errori (quante volte)</h3>${elenco(dopo('ERRORI:'))}<h3>Passi fatti con un indizio</h3>${elenco(dopo('AIUTI:'))}</div><div><h3>Da rivedere insieme</h3>${elenco(dopo('DA RIVEDERE:'))}</div></div>${pratica(f)}
+        <p class="piede">Nessun nome. L'allenamento nel visore non sostituisce ${f.fase ? 'la prova pratica' : 'la prova pratica sulla macchina vera per l\'abilitazione'}. Dati: ${fonte}.</p></section></div>`;
     };
     if (r.length) return r.map(scheda).join('');
-    return `<div class="foglio"><section class="cantiere">${testata('Scuola PLE · scheda per il docente')}<div class="riga">Nessun modulo registrato${s ? ' nella sessione ' + esc(s) : ''}.<small>La scheda si riempie alla fine di ogni modulo. Aprila dal cruscotto con la stessa sessione usata nel visore.</small></div>${pratica}</section></div>`;
+    return `<div class="foglio"><section class="cantiere">${testata('Scuola · scheda per il docente')}<div class="riga">Nessun modulo registrato${s ? ' nella sessione ' + esc(s) : ''}.<small>La scheda si riempie alla fine di ogni modulo. Aprila dalla console con la stessa sessione usata nel visore.</small></div>${SITO.fase ? `<h3>Fase: ${esc(SITO.nome)}</h3>` : ""}${pratica(SITO)}</section></div>`;
   }
 
   async function avvio() {
     let testo = RISERVA;
     try { const r = await fetch('data/dati.json', { cache: 'no-cache' }); const d = await r.json(); if (d.righe && d.righe[RIGA]) testo = d.righe[RIGA].testo; } catch (e) { /* testo di riserva */ }
     document.getElementById('fogli').innerHTML = tipo === 'ruoli' ? ruoli() : tipo === 'cantiere' ? cantiere(testo) : tipo === 'richiamo' ? richiamo() : tipo === 'scuola' ? await scuola() : checklist(testo);
-    document.title = { checklist: 'Check list per l\'aula', ruoli: 'Carte dei ruoli', cantiere: 'Osservazione in cantiere', richiamo: 'Richiami a 7 e 30 giorni', scuola: 'Scuola PLE: scheda per il docente' }[tipo] + ' · Cantiere VR';
+    document.title = { checklist: 'Check list per l\'aula', ruoli: 'Carte dei ruoli', cantiere: 'Osservazione in cantiere', richiamo: 'Richiami a 7 e 30 giorni', scuola: 'Scuola: scheda per il docente' }[tipo] + ' · Cantiere VR';
   }
   avvio();
 })();

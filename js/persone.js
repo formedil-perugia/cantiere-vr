@@ -84,8 +84,8 @@
 
   /* quale movimento registrato usa ogni posa: tutto il corpo oppure solo bacino e gambe */
   const TUTTO = { fermo: 'fermo', cammina: 'cammina', lavoro: 'lavoro', parla: 'parla' };
-  const GAMBE = { segnala: 1, rastrella: 1, aggancia: 1, sottogola: 1, porta: 1, rovescia: 1 };
-  const DITA = { rastrella: 1.1, fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, passo: 0.5 };
+  const GAMBE = { regge: 1, alzate: 1, segnala: 1, rastrella: 1, aggancia: 1, sottogola: 1, porta: 1, rovescia: 1 };
+  const DITA = { regge: 1.1, alzate: 0.5, rastrella: 1.1, fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, passo: 0.5 };
 
   class Persona extends CVR.Operaio {
     constructor(o) {
@@ -233,6 +233,8 @@
   const MANI = {
     sottogola: (o, t) => ({ L: V(0.05, o.M.hMento - 0.10, 0.12), R: V(-0.055, o.M.hMento - 0.11, 0.12) }),
     porta: () => ({ L: V(0.21, 1.47, 0.42) }),
+    regge: (o) => { const p = o.prese || [[0.2, 1.05, 0.42], [-0.2, 1.05, 0.42]]; return { L: V(...p[0]), R: V(...p[1]) }; },
+    alzate: (o, t) => ({ L: V(0.3, 1.96 + Math.sin(t * 2) * 0.03, 0.22), R: V(-0.3, 1.96 - Math.sin(t * 2) * 0.03, 0.22) }),
     ginocchio: (o, t) => ({ L: V(0.16, 0.34 + Math.max(0, Math.sin(t * 3)) * 0.13, 0.60 + Math.sin(t * 3) * 0.05), R: V(-0.14, 0.31, 0.58) }),
     rastrella: (o, t) => { const d = Math.sin(t * 1.7) * 0.12; return { L: V(0.06, 0.95, 0.44 + d), R: V(-0.09, 1.21, 0.10 + d) }; },
     segnala: (o, t) => ({ R: V(-0.32 + Math.sin(t * 2.6) * 0.16, 1.95, 0.25) }),

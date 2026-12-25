@@ -150,12 +150,15 @@
   CVR.CANTIERI.scuola = { k: 'scuola', scuola: true, modello: 'ple', nome: 'Scuola PLE', titolo: 'Scuola guida della piattaforma autocarrata', procedura: () => CVR.PLE,
     riga: 'OP-005-5.9', idTut: 'TUT5', rigaDpi: 'OP-005-4.1', idGate: 'AGG5', livGate: 'terra', livMeta: 'cestello', livB: 'terra', casco: true, cordino: true, x: CVR.CANTIERI.ple.x, imprevisti: [] };
 
-  /* il cantiere arriva dal link («Apri sul Meta Quest») o dalle impostazioni: cambiarlo ricarica la pagina */
-  const daLink = new URLSearchParams(location.search).get('c');
-  if (CVR.CANTIERI[daLink]) CVR.impostazioni.cantiere = daLink;
-  if (!CVR.CANTIERI[CVR.impostazioni.cantiere]) CVR.impostazioni.cantiere = 'copertura';
-  CVR.Cantiere = CVR.CANTIERI[CVR.impostazioni.cantiere];
-  Object.defineProperty(CVR.Cantiere, 'sito', { get() { return CVR.Siti[this.k]; } });
+  /* il cantiere arriva dal link («Apri sul Meta Quest») o dalle impostazioni: cambiarlo ricarica la pagina. Si sceglie dopo che le fasi (js/fasi) si sono presentate */
+  CVR.scegliCantiere = function () {
+    const daLink = new URLSearchParams(location.search).get('c');
+    if (CVR.CANTIERI[daLink]) CVR.impostazioni.cantiere = daLink;
+    const scelto = CVR.CANTIERI[CVR.impostazioni.cantiere] ? CVR.impostazioni.cantiere : 'copertura'; if (CVR.fasiPronte) CVR.impostazioni.cantiere = scelto;
+    CVR.Cantiere = CVR.CANTIERI[scelto];
+    Object.defineProperty(CVR.Cantiere, 'sito', { configurable: true, get() { return CVR.Siti[this.k]; } });
+  };
+  CVR.scegliCantiere();
 
   /* percorso della squadra sulla copertura (gli altri stanno in siti/*.js) */
   CVR.passiCopertura = function (S) {

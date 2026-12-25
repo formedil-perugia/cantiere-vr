@@ -34,7 +34,7 @@
     $('qr-sessione').textContent = s; $('qr-squadra').textContent = q;
     $('qr-link').textContent = url; $('qr-link').href = url;
     const locale = /^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === 'file:';
-    $('qr-nota').textContent = locale ? 'Attenzione: questa pagina è aperta da questo computer. Perché i telefoni la raggiungano, apri il cruscotto dall\'indirizzo pubblicato su GitHub Pages.' : '';
+    $('qr-nota').textContent = locale ? 'Attenzione: questa pagina è aperta da questo computer. Perché i telefoni la raggiungano, apri la console dall\'indirizzo pubblicato su GitHub Pages.' : '';
     apriVelo('velo-qr');
   }
 
@@ -91,7 +91,7 @@
     $('db-sessione').textContent = s;
     const dati = ultimo && ultimo.s === s && squadraScelta ? ultimo.dati : await caricaSessione(s);
     ultimo = { s, dati };
-    const partite = dati.partite.filter((x) => String(x['Modalità']) !== 'Scuola PLE');   // la scuola guida ha la sua scheda (stampa.html?tipo=scuola)
+    const partite = dati.partite.filter((x) => !/^Scuola/.test(String(x['Modalità'])));   // la scuola guida ha la sua scheda (stampa.html?tipo=scuola)
     const squadre = Array.from(new Set(partite.map((g) => String(g['Squadra']).trim()).filter(Boolean)));
     const squadra = squadraScelta || (squadre.includes(q) ? q : squadre[squadre.length - 1]) || q;
     $('db-squadra').innerHTML = (squadre.length ? squadre : [squadra]).map((x) => `<option${x === squadra ? ' selected' : ''}>${esc(x)}</option>`).join('');
@@ -178,7 +178,7 @@
   async function leggiStatoRegia() {
     const { s, q } = sessioneSquadra();
     const url = urlFoglio();
-    if (!url) { $('rg-stato').innerHTML = 'Collega prima il Foglio nel cruscotto (Collegamento al Foglio Google).'; return; }
+    if (!url) { $('rg-stato').innerHTML = 'Collega prima il Foglio nella console (Foglio Google e risultati).'; return; }
     try {
       const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'azione=regia_stato&sessione=' + encodeURIComponent(s) + '&squadra=' + encodeURIComponent(q));
       const j = await r.json();
