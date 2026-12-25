@@ -8,75 +8,59 @@
   <meta name="theme-color" content="#E8711A">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icona-192.png">
-  <link rel="stylesheet" href="css/stile.css">
-  <link rel="stylesheet" href="css/console.css">
-  <script src="js/config.js"></script>
-  <script src="js/aframe-1.8.0.min.js"></script>
-  <script src="js/base.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/scena.js"></script>
-  <script src="js/operai.js"></script>
-  <script src="js/persone.js"></script>
-  <script src="js/anomalie.js"></script>
-  <script src="js/cantieri.js"></script>
-  <script src="js/siti/comune.js"></script>
-  <script src="js/siti/solaio.js"></script>
-  <script src="js/siti/trincea.js"></script>
-  <script src="js/siti/strada.js"></script>
-  <script src="js/fase.js"></script>
-  <script src="js/kit-attrezzi.js"></script>
-  <script src="js/fasi/comuni.js"></script>
-  <script src="js/fasi/tracce.js"></script>
-  <script src="js/fasi/massetto.js"></script>
-  <script src="js/fasi/muro.js"></script>
-  <script src="js/fasi/pavimenti.js"></script>
-  <script src="js/fasi/controsoffitto.js"></script>
-  <script src="js/fasi/amianto.js"></script>
-  <script src="js/fasi/resina.js"></script>
-  <script src="js/fasi/caldo.js"></script>
-  <script src="js/fasi/fotovoltaico.js"></script>
-  <script src="js/fasi/interni.js"></script>
-  <script src="js/fasi/demolizione.js"></script>
-  <script src="js/fasi/gru.js"></script>
-  <script src="js/fasi/prefabbricati.js"></script>
-  <script src="js/fasi/escavatore.js"></script>
-  <script src="js/fasi/getto.js"></script>
-  <script src="js/fasi/elettrico.js"></script>
-  <script src="js/fasi/pozzetto.js"></script>
-  <script src="js/fasi/smerigliatrice.js"></script>
-  <script src="js/fasi/guaina.js"></script>
-  <!-- FASI -->
-  <script>CVR.fasiPronte = true; CVR.scegliCantiere();</script>
-  <script src="js/ple.js"></script>
-  <script src="js/guida.js"></script>
-  <script src="js/siti/ple.js"></script>
-  <script src="js/siti/scuola.js"></script>
-  <script src="js/scuola-moduli.js"></script>
-  <script src="js/scuola.js"></script>
-  <script src="js/movimento.js"></script>
-  <script src="js/gioco.js"></script>
-  <script src="js/qrcode.js"></script>
-  <script src="js/aula.js"></script>
+  <link rel="stylesheet" href="css/stile.css?v=1.0">
+  <link rel="stylesheet" href="css/console.css?v=1.0">
+  <script src="js/config.js?v=1.0"></script>
+  <script src="js/accesso.js?v=1.0" defer></script>
 </head>
 <body>
   <div id="caricamento">Cantiere VR</div>
 
-  <main id="cruscotto">
+  <section id="accesso" class="nascosto" aria-labelledby="acc-titolo">
+    <form class="acc-scheda" id="acc-modulo" autocomplete="off">
+      <img src="img/logo-formedil.png" width="1024" height="347" alt="Formedil Perugia, scuola edile">
+      <h1 id="acc-titolo">Cantiere VR</h1>
+      <p>Scrivi il codice della tua scuola. Su questo dispositivo serve una volta sola.</p>
+      <label for="acc-codice">Codice di accesso</label>
+      <input id="acc-codice" name="codice" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-describedby="acc-esito">
+      <button id="acc-entra" class="grande" type="submit">Entra</button>
+      <p id="acc-esito" role="alert"></p>
+      <p class="acc-nota">Il codice lo dà Formedil Perugia.<br>Powered by Mbro3D</p>
+    </form>
+  </section>
+
+  <main id="cruscotto" class="nascosto">
     <header class="testata">
-      <div class="testata-in"><div><div class="marchio">FORMEDIL PERUGIA</div><h1>Cantiere VR</h1></div><p class="sotto">Scegli il lavoro, scegli come, comincia.</p></div>
+      <div class="testata-in">
+        <img class="logo" src="img/logo-formedil.png" width="1024" height="347" alt="Formedil Perugia, scuola edile">
+        <div class="titolo"><h1>Cantiere VR</h1><p class="sotto">Scegli che cosa fare, scegli il lavoro, comincia.</p></div>
+        <div class="chi-entra"><b id="t-scuola"></b><button id="b-cambia-scuola" type="button">Cambia codice</button></div>
+      </div>
     </header>
+    <p id="avviso-scadenza" class="avviso nascosto"></p>
     <div class="banco">
       <div class="passi">
+        <section class="passo" aria-labelledby="t-schema">
+          <h2 id="t-schema"><i>1</i>Che cosa si fa?</h2>
+          <div class="carte grandi" id="schemi" role="radiogroup" aria-labelledby="t-schema">
+            <label><input type="radio" name="c-schema" value="scuola"><span><em id="i-scuola" aria-hidden="true"></em><b>Scuola</b><small>Si impara il lavoro: guardo, provo con la guida, faccio da solo.</small></span></label>
+            <label><input type="radio" name="c-schema" value="comportamenti" checked><span><em id="i-comportamenti" aria-hidden="true"></em><b>Comportamenti</b><small>Si osserva chi lavora: trovo i pericoli, conto i gesti, do un feedback.</small></span></label>
+          </div>
+        </section>
+
         <section class="passo" id="scelta-cantiere" aria-labelledby="t-lavoro">
-          <h2 id="t-lavoro"><i>1</i>Che lavoro si fa?</h2>
-          <div class="schede-gruppi" id="gruppi" role="tablist" aria-label="Gruppi di lavori"></div>
-          <div id="lavori"></div>
+          <h2 id="t-lavoro"><i>2</i>Quale lavoro?</h2>
+          <div class="seg" id="viste" role="radiogroup" aria-label="Come scegliere il lavoro"><label><input type="radio" name="c-vista" value="scena" checked><span>Una scena</span></label><label><input type="radio" name="c-vista" value="mestiere"><span>Percorso per mestiere</span></label><label><input type="radio" name="c-vista" value="corso"><span>Percorso per corso</span></label></div>
+          <div id="vista-scena">
+            <div class="cerca"><input id="c-cerca" type="search" autocomplete="off" aria-label="Cerca un lavoro" placeholder="Cerca: gru, polvere, ponteggio"><div class="schede-gruppi" id="gruppi" role="tablist" aria-label="Gruppi di lavori"></div></div>
+            <div id="lavori"></div>
+          </div>
+          <div id="vista-percorso" hidden></div>
         </section>
 
         <section class="passo" id="scelta-come" aria-labelledby="t-come">
-          <h2 id="t-come"><i>2</i>Come si gioca?</h2>
-          <div class="carte" id="come" role="radiogroup" aria-labelledby="t-come">
-            <label id="come-scuola"><input type="radio" name="c-come" value="scuola"><span><b>Scuola</b><small>Si impara la procedura: guardo, provo con la guida, faccio da solo.</small></span></label>
+          <h2 id="t-come"><i>3</i>Come si gioca?</h2>
+          <div class="carte per-comportamenti" id="come" role="radiogroup" aria-labelledby="t-come">
             <label><input type="radio" name="c-come" value="facile"><span><b>Partita facile</b><small>Una cosa alla volta, con la guida. Per chi mette il visore la prima volta.</small></span></label>
             <label><input type="radio" name="c-come" value="completa" checked><span><b>Partita completa</b><small>Giro con i pericoli, osservazione della squadra, feedback.</small></span></label>
           </div>
@@ -84,11 +68,13 @@
           <div class="affiancati"><div class="dettaglio per-completa"><span class="etichetta">Livello</span><div class="seg" role="radiogroup" aria-label="Livello"><label><input type="radio" name="c-liv" value="Base" checked><span>Base</span></label><label><input type="radio" name="c-liv" value="Intermedio"><span>Intermedio</span></label><label><input type="radio" name="c-liv" value="Avanzato"><span>Avanzato</span></label></div><p class="aiuto" id="aiuto-liv"></p></div>
           <div class="dettaglio per-completa"><span class="etichetta">Le risposte</span><div class="seg" role="radiogroup" aria-label="Quando arrivano le risposte"><label><input type="radio" name="c-modo" value="subito" checked><span>Subito</span></label><label><input type="radio" name="c-modo" value="primadopo"><span>Con correzione</span></label><label><input type="radio" name="c-modo" value="conferma"><span>Alla fine</span></label></div><p class="aiuto" id="aiuto-modo"></p></div></div>
           <div class="dettaglio per-modulo"><span class="etichetta">Modulo</span><div class="seg" role="radiogroup" aria-label="Modulo della scuola PLE"><label><input type="radio" name="c-modulo" value="1" checked><span>1 · Prepara</span></label><label><input type="radio" name="c-modulo" value="2"><span>2 · Sali</span></label><label><input type="radio" name="c-modulo" value="3"><span>3 · Manovra</span></label><label><input type="radio" name="c-modulo" value="4"><span>4 · Emergenze</span></label></div><p class="aiuto" id="aiuto-modulo"></p></div>
+          <ol class="tre-volte per-scuola" id="tre-volte"></ol>
+          <div class="errore-mortale"><span class="etichetta">Se l'errore è mortale</span><div class="seg" role="radiogroup" aria-label="Che cosa succede dopo un errore mortale"><label><input type="radio" name="c-vuoto" value="completa" checked><span>Caduta completa</span></label><label><input type="radio" name="c-vuoto" value="leggera"><span>Caduta leggera</span></label><label><input type="radio" name="c-vuoto" value="spenta"><span>Spenta</span></label></div><p class="aiuto" id="aiuto-vuoto"></p></div>
           <p class="aiuto per-scuola">È un allenamento: non sostituisce la prova pratica. Alla fine c'è la <a id="l-scheda" href="stampa.html?tipo=scuola" target="_blank" rel="noopener">scheda per il docente</a>, senza nomi.</p>
         </section>
 
         <section class="passo" aria-labelledby="t-chi">
-          <h2 id="t-chi"><i>3</i>Chi gioca?</h2>
+          <h2 id="t-chi"><i>4</i>Chi gioca?</h2>
           <div class="campi">
             <label>Squadra<input id="c-squadra" autocomplete="off" placeholder="es. Squadra 1"></label>
             <label>Sessione<input id="c-sessione" autocomplete="off" placeholder="es. 2026-12-21"></label>
@@ -134,6 +120,7 @@
 
       <aside class="via" aria-label="La partita pronta">
         <div class="via-scheda">
+          <p class="via-percorso nascosto" id="v-percorso"></p>
           <div class="via-icona" id="v-icona" aria-hidden="true"></div>
           <h2 id="c-titolo-cantiere"></h2>
           <p id="v-breve"></p>
@@ -148,10 +135,20 @@
         </div>
       </aside>
     </div>
-      <p class="piede"><span id="c-nota-quest">«Apri sul Meta Quest» manda la partita al visore acceso. La prima volta Meta chiede lo stesso account del visore.</span><br>Schede POS Rev. 03 del libro «Ogni gesto conta» · <span id="c-versione"></span></p>
-    <div class="nascosto"><input type="checkbox" id="c-facile"><input type="radio" name="c-schema" value="scuola"><input type="radio" name="c-schema" value="comportamenti" checked></div>
+      <p class="piede"><span id="c-nota-quest">«Apri sul Meta Quest» manda la partita al visore acceso. La prima volta Meta chiede lo stesso account del visore.</span><br>Schede POS Rev. 03 del libro «Ogni gesto conta» · <span id="c-versione"></span> · Powered by Mbro3D</p>
+    <div class="nascosto"><input type="checkbox" id="c-facile"></div>
   </main>
   <button id="b-esci" class="nascosto" type="button">Console</button>
+
+  <div id="velo-segui" class="velo nascosto" role="dialog" aria-labelledby="sg-titolo">
+    <div class="velo-scheda qr-scheda">
+      <p class="via-percorso" id="sg-percorso"></p>
+      <h2 id="sg-titolo"></h2>
+      <p id="sg-breve"></p>
+      <button id="sg-via" class="grande" type="button" disabled>Continua</button>
+      <div class="riga-pulsanti"><button id="sg-chiudi" type="button">Torna alla console</button></div>
+    </div>
+  </div>
 
   <div id="velo-qr" class="velo nascosto" role="dialog" aria-label="Codice QR per i telefoni">
     <div class="velo-scheda qr-scheda">
@@ -212,7 +209,7 @@
     </div>
   </div>
 
-  <a-scene renderer="antialias: true; colorManagement: true; highRefreshRate: false; foveationLevel: 1"
+  <template id="t-scena"><a-scene renderer="antialias: true; colorManagement: true; highRefreshRate: false; foveationLevel: 1"
            xr-mode-ui="enabled: false" loading-screen="enabled: false" device-orientation-permission-ui="enabled: false"
            webxr="referenceSpaceType: local-floor" fog="type: linear; color: #dbe4ea; near: 70; far: 480"
            background="color: #cfe0ee" cvr-motore>
@@ -221,9 +218,7 @@
       <a-entity id="mano-dom"></a-entity>
       <a-entity id="mano-non"></a-entity>
     </a-entity>
-  </a-scene>
+  </a-scene></template>
 
-  <script src="js/console.js"></script>
-  <script src="js/avvio.js"></script>
 </body>
 </html>

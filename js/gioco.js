@@ -151,7 +151,7 @@
       CVR.Guida.crea(); CVR.Guida.ferma(); CVR.Guida.riparti(); CVR.Mov.raggioFacile(true); CVR.Mov.traduciSegnali();
       CVR.giocatoreAgganciato = false; CVR.accessoAperto = true; CVR.Mov.nascondiSegnali = false; CVR.Suoni.rumore(false);
       if (!G.dpiObj) creaPostazioneDPI();
-      return CVR.Scuola.avvia();
+      CVR.Rischio.prepara(); return CVR.Scuola.avvia();
     }
     G.fase = 'intro';
     G.inizio = Date.now();
@@ -170,12 +170,12 @@
     scegliGiorno();
     CVR.Mov.traduciSegnali();
     CVR.giocatoreAgganciato = false; CVR.accessoAperto = false;
-    preparaScena();
+    preparaScena(); CVR.Rischio.prepara(); G.tentazione = null; G.tentata = 0;
     if (!G.C) creaCartellina(); else aggiornaCartellina();
     CVR.Mov.vai('terra', CVR.S.punti.partenza.clone(), CVR.S.punti.guarda || new THREE.Vector3(0, 1.6, 0), true);
     CVR.Mov.nascondiSegnali = true; CVR.Mov.aggiornaSegnali();
     CVR.Suoni.rumore(G.livello === 'Avanzato');
-    setTimeout(introduzione, 400);
+    setTimeout(() => CVR.Percorso.ripasso(introduzione), 400);
   };
   function scegliGiorno() {
     const giorni = D().testi('Giorno');
@@ -682,6 +682,13 @@
       azione: (id) => { chiudi(); if (id === 'chiudi') fineGiro(); }
     });
   };
+  /* la tentazione arriva a metà del giro, quando nessun pannello è aperto */
+  function tickTentazione() {
+    const d = (C.fase && C.fase.tentazione) || (CVR.TENTAZIONI || {})[C.k]; if (!d || G.fase !== 'giro' || G.tentazione || G.pannelloAperto || G.mano || CVR.facileOra || !opz('tentazione') || CVR.Rischio.inCorso) { G.tentata = 0; return; }
+    if (!G.tetto || G.trovate.length < 1 || G.trovate.length >= G.attive.length) return;
+    if (!G.tentata) { G.tentata = Date.now(); return; } if (Date.now() - G.tentata < 5000 / (CVR.velocita || 1)) return;
+    G.tentata = 0; CVR.Rischio.tentazione(d, () => { G.ultimaScoperta = Date.now(); verificaFineGiro(); });
+  }
   function fineGiro() {
     if (G.fase !== 'giro') return;
     annullaPezzo();
@@ -691,8 +698,9 @@
     G.trovate.forEach((id) => { if (!(G.esiti[id] && G.esiti[id].corretta)) correggi(id, false); });
     aggiornaCartellina();
     if (CVR.facileOra) { CVR.Anomalie.liberaPerOsservazione(); CVR.accessoAperto = false; CVR.Mov.nascondiSegnali = true; if (C.procedura) C.procedura().allaSquadra(); CVR.Mov.aggiornaSegnali(); return CVR.facileOra === 8 ? osservaFacile() : C.procedura ? finaleFacile() : feedbackFacile(); }
-    if (MOD() === 'conferma') return rivediGiro(() => sceltaPunto());
-    sceltaPunto();
+    const poi = () => CVR.Rischio.conto(sceltaPunto);
+    if (MOD() === 'conferma') return rivediGiro(poi);
+    poi();
   }
   function rivediGiro(poi) {
     const nomi = NOMI();
@@ -1328,7 +1336,7 @@
       'Passaggi segnati giusti': st.giusti, 'Passaggi totali': st.totali,
       'Passaggi osservati da vicino': b.vicini + d.vicini,
       'Feedback correttivo efficace': G.fbCorr ? 'SÌ' : 'NO', 'Feedback positivo efficace': G.fbPos ? 'SÌ' : 'NO',
-      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
+      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + (G.tentazione ? ' · scorciatoia ' + (G.tentazione.scelta === 'bene' ? 'rifiutata' : 'presa') : '') + (CVR.Rischio.trattenute ? ' · cadute trattenute ' + CVR.Rischio.trattenute : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
       'Prima partita': G.primaPartita === null || CVR.facileOra ? '' : (G.primaPartita ? 'SÌ' : 'NO'), 'Giorno': G.giornoNome || '',
       'Domande a memoria giuste': G.memoria ? G.memoria.giuste : '', 'Domande a memoria fatte': G.memoria ? G.memoria.fatte : 0,
       'Risposte sicure': st.risposteSicure, 'Errori sicuri': st.erroriSicuri,
@@ -1358,6 +1366,11 @@
     Object.keys(r).forEach((k) => { if (!tieni.includes(k)) r[k] = ''; });
     return salvaRisultati(Object.assign(r, x));
   };
+  /* una caduta chiude la partita: una riga a parte, senza nomi */
+  G.salvaCaduta = function (x) {
+    const come = { no: 'senza aggancio', male: 'agganciato al punto sbagliato', si: '' }[x.come] || '', giusti = { trovate: G.trovate.length, attive: G.attive.length, da: G.inizioGiro };
+    return G.salvaScuola({ 'Modalità': 'Caduta', 'Livello': G.livello, 'Esito': 'Partita finita: ' + x.tipo, 'Note': [x.che, C.fase && C.fase.quota ? come : ''].filter(Boolean).join(' | '), 'Anomalie trovate': giusti.trovate, 'Anomalie totali': giusti.attive, 'Durata giro (min)': giusti.da ? Math.round((Date.now() - giusti.da) / 6000) / 10 : '', 'Versione gioco': CVR.VERSIONE + ' · cantiere ' + C.k });
+  };
   async function salvaRisultati(pronto) {
     const r = pronto || risultati();
     if (CVR.facileOra && !pronto) {   // le partite facili non si confrontano con le altre: restano vuote le caselle che non si misurano
@@ -1372,7 +1385,7 @@
     const url = (CVR.impostazioni.scriptUrl || '').trim();
     const ok = url ? await CVR.inviaRisultato(r) : false;
     if (!ok) { const att = CVR.leggiLocale('cvr_attesa', []); att.push(r); CVR.scriviLocale('cvr_attesa', att); }
-    G.salvato = ok ? T_('Risultati inviati al foglio.') : (url ? T_('Rete non raggiungibile: i risultati restano sul visore e si inviano dal cruscotto.') : T_('Risultati salvati sul visore: collega il foglio dal cruscotto per inviarli.'));
+    G.salvato = ok ? T_('Risultati inviati al foglio.') : (url ? T_('Rete non raggiungibile: i risultati restano sul visore e si inviano dalla console.') : T_('Risultati salvati sul visore: collega il foglio dalla console per inviarli.'));
     if (G.fase === 'epilogo') epilogo();
   }
   CVR.inviaRisultato = async function (r) {
@@ -1399,12 +1412,13 @@
       dom.forEach((x) => blocchi.push({ tipo: 'testo', t: '· ' + t(x), dim: 0.86, dopo: 0.12 }));
     }
     if (G.salvato) blocchi.push({ tipo: 'esito', ok: /inviati/.test(G.salvato) ? true : null, t: t(G.salvato) });
-    blocchi.push({ tipo: 'bottoni', colonne: 2, voci: [{ id: 'nuova', t: t('Nuova partita') }, { id: 'esci', t: CVR.Mov.desktop ? t('Torna al cruscotto') : t('Esci dal visore'), stile: 'primario' }], dim: 0.9 });
+    if (CVR.Percorso.voce().length) blocchi.push({ tipo: 'bottoni', voci: CVR.Percorso.voce() });
+    blocchi.push({ tipo: 'bottoni', colonne: 2, voci: [{ id: 'nuova', t: t('Nuova partita') }, { id: 'esci', t: CVR.Mov.desktop ? t('Torna alla console') : t('Esci dal visore'), stile: 'primario' }], dim: 0.9 });
     apri({
       blocchi,
       voce: ripeti ? false : undefined,
       azione: (id) => {
-        chiudi();
+        chiudi(); if (id === 'seguente') return CVR.Percorso.avanti();
         if (id === 'nuova') { G.esito = null; G.note = new Set(); G.fbCorr = G.fbPos = null; G.avvia(); }
         else CVR.esci();
       }
@@ -1460,6 +1474,7 @@
 
   /* ---------- ciclo per fotogramma ---------- */
   G.tick = function (ora) {
+    CVR.Rischio.tick(ora); tickTentazione(ora);
     tickOsservazione(ora);
     aggiornaTasti(ora);
     tickCaduta();

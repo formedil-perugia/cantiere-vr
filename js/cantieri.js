@@ -152,10 +152,10 @@
 
   /* il cantiere arriva dal link («Apri sul Meta Quest») o dalle impostazioni: cambiarlo ricarica la pagina. Si sceglie dopo che le fasi (js/fasi) si sono presentate */
   CVR.scegliCantiere = function () {
-    const daLink = new URLSearchParams(location.search).get('c');
-    if (CVR.CANTIERI[daLink]) CVR.impostazioni.cantiere = daLink;
-    const scelto = CVR.CANTIERI[CVR.impostazioni.cantiere] ? CVR.impostazioni.cantiere : 'copertura'; if (CVR.fasiPronte) CVR.impostazioni.cantiere = scelto;
-    CVR.Cantiere = CVR.CANTIERI[scelto];
+    const daLink = new URLSearchParams(location.search).get('c'), A = CVR.Accesso || {}, mio = (k) => !!CVR.CANTIERI[k] && (!A.scene || A.scene.includes(k === 'scuola' ? 'ple' : k));
+    if (mio(daLink)) CVR.impostazioni.cantiere = daLink;
+    const scelto = mio(CVR.impostazioni.cantiere) ? CVR.impostazioni.cantiere : CVR.CANTIERI[A.prima] ? A.prima : 'copertura'; if (CVR.fasiPronte) CVR.impostazioni.cantiere = scelto;
+    CVR.Cantiere = CVR.CANTIERI[scelto]; if (CVR.fasiPronte) CVR.impostazioni.schema = CVR.Cantiere.scuola ? 'scuola' : 'comportamenti';
     Object.defineProperty(CVR.Cantiere, 'sito', { configurable: true, get() { return CVR.Siti[this.k]; } });
   };
   CVR.scegliCantiere();

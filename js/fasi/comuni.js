@@ -3,8 +3,8 @@
 (function () {
   'use strict';
   const CVR = window.CVR, T_ = (x) => x, K = CVR.Kit, U = CVR.SitoComune, niente = () => {}, A = (CVR.AN = {});
-  const C = (o, x) => Object.assign({ tipo: 'Cantiere', riga: o.riga, d: o.d, liv: o.liv, facile: o.facile }, x, o.extra || {});
-  const Gs = (o, x) => Object.assign({ tipo: 'Gesto', chi: o.chi, riga: o.riga, d: o.d, liv: o.liv, facile: o.facile, dentro: o.dentro }, x, o.extra || {});
+  const C = (o, x) => Object.assign({ tipo: 'Cantiere', riga: o.riga, d: o.d, liv: o.liv, facile: o.facile, cade: o.cade, sempre: o.sempre }, x, o.extra || {});
+  const Gs = (o, x) => Object.assign({ tipo: 'Gesto', chi: o.chi, riga: o.riga, d: o.d, liv: o.liv, facile: o.facile, dentro: o.dentro, cade: o.cade }, x, o.extra || {});
   const posa = (fn) => () => [{ tipo: 'posa', posa: 'sottogola', dur: 1.7, meta: fn }, { tipo: 'posa', posa: 'fermo', dur: 0.1 }];
   A.cavo = (o) => C(o, { nome: T_('Cavo rovinato riparato con il nastro'), sp: 'Il nastro non isola come la guaina: basta umidità o uno strappo per prendere la scossa. Il cavo si cambia.', corr: 'L\'elettricista porta un cavo integro.', sugg: T_('Segui i cavi dal quadro agli attrezzi: la guaina è integra?'),
     varianti: o.punti.map((p) => ({ si: K.cavo(p.linea), no: K.cavo(p.linea, p.nastro), zona: [1.0, 0.45, 0.55, p.nastro[0], p.nastro[1] + 0.1, p.nastro[2]], centro: [p.nastro[0], p.nastro[1] + 0.3, p.nastro[2]] })) });
@@ -26,4 +26,14 @@
   /* una persona nel posto o nel modo sbagliato */
   A.persona = (o) => Gs(o, { nome: o.nome, sp: o.sp, corr: o.corr, sugg: o.sugg, ind: o.ind, si: o.si, no: o.no, sempre: o.sempre, varianti: o.varianti, zonaOperaio: o.zonaOperaio, correggi: o.correggi || ((op, p, P) => [{ tipo: 'vai', a: P(p.x, p.y, p.z), vel: 2 }, { tipo: 'posa', posa: (o.si && o.si.posa) || 'fermo', dur: 0.3, verso: p.r }]) });
   A.posa = posa;
+  /* passaggio osservato in forma breve: gesto (posa g, secondi tg) nel punto di decisione, poi il lavoro (posa l) in lav */
+  A.oss = (o) => () => K.osserva({ inizio: o.inizio, decisione: o.dec, verso: o.verso, uscita: o.uscita, operaio: o.op,
+    gesto: (p, op, vai) => { if (o.via) vai(o.via); p.push({ tipo: 'posa', posa: o.g || 'lavoro', dur: o.tg || 1.8, verso: o.vg === undefined ? (o.verso === undefined ? Math.PI : o.verso) : o.vg, meta: (q) => { CVR.Suoni[o.s || 'aggancio'](o.ms); if (o.meta) o.meta(q); } }); },
+    lavoro: (p, op, vai, r) => { const l = r === 'R' && o.lavR ? o.lavR : o.lav; if (l) vai(l, o.vel); p.push({ tipo: 'posa', posa: r === 'R' && o.lR ? o.lR : o.l || 'lavoro', dur: o.tl || 2.2, verso: o.vl === undefined ? Math.PI : o.vl, meta: (q) => { if (o.metaL) o.metaL(q, r); } }); if (o.fine) p.push({ tipo: 'chiama', fn: (q) => o.fine(q, r) }); } });
+  /* correzioni frequenti: posa a terra quello che ha in mano */
+  A.giu = () => [{ tipo: 'posa', posa: 'ginocchio', dur: 1.1, meta: (o) => { if (o.attrezzo) o.attrezzo.visible = false; } }, { tipo: 'posa', posa: 'fermo', dur: 0.2 }];
+  A.lega = () => [{ tipo: 'posa', posa: 'aggancia', dur: 1.6, meta: (o) => { o.aggancia(true); CVR.Suoni.aggancio(); } }, { tipo: 'posa', posa: 'fermo', dur: 0.2 }];
+  A.gruppo = (g, h, ...f) => { const q = new window.THREE.Group(); h.root.add(q); f.forEach((x) => x && x(q, h)); CVR.fondi(q); return q; };
+  /* carico in mano */
+  A.box = (hex, w, a, d, y, z) => (g, h) => U.sc(g, h, hex, w, a, d, 0, y || 1.05, z || 0.4);
 })();

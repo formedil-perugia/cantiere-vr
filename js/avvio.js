@@ -19,10 +19,11 @@
     imp.scriptUrl = $('c-url').value.trim();
     imp.minutiFacile = Number(document.querySelector('input[name="c-minuti"]:checked').value) === 5 ? 5 : 8; imp.facile = $('c-facile').checked ? imp.minutiFacile : 0;
     imp.modulo = Number((document.querySelector('input[name="c-modulo"]:checked') || {}).value) || 1;
-    imp.schema = document.querySelector('input[name="c-schema"]:checked').value;
+    imp.vuoto = document.querySelector('input[name="c-vuoto"]:checked').value;
     leggiBoard();
     CVR.salvaImpostazioni();
   }
+  CVR.leggiCruscotto = leggiCruscotto;
   /* ---------- Partita facile ---------- */
   function scriviFacile() {
     const m = CVR.facile() || (Number(imp.minutiFacile) === 5 ? 5 : 8), ple = CVR.Cantiere.k === 'ple';
@@ -91,7 +92,8 @@
   /* le voci della lingua scelta si scaricano una volta sola: così funzionano anche senza rete */
   async function salvaVoci() {
     const l = imp.lingua || 'it', voce = (CVR.Voce.elenco || {})[l];
-    if (CVR.Cantiere.fase && CVR.opz('voce') && navigator.serviceWorker && navigator.serviceWorker.controller) [CVR.Cantiere.k, 'comuni'].forEach((k) => { if (CVR.Voce.fasi && CVR.Voce.fasi[l] && CVR.Voce.fasi[l][k]) fetch(`voci/${l}/${k}.mp3`).catch(() => {}); });
+    if (CVR.opz('voce') && navigator.serviceWorker && navigator.serviceWorker.controller) { const pc = imp.percorso ? CVR.Percorso.lista(imp.percorso.id) : []; for (const k of new Set([CVR.Cantiere.k, 'comuni'].concat(pc))) if (CVR.Voce.fasi && CVR.Voce.fasi[l] && CVR.Voce.fasi[l][k]) { try { await fetch(`voci/${l}/${k}.mp3`); } catch (e) { break; } } }
+    if (CVR.Accesso) CVR.Accesso.salva();
     const chiave = 'cvr_voci_' + l + '_' + CVR.VERSIONE;
     if (!CVR.opz('voce') || !voce || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller || CVR.leggiLocale(chiave, false)) return;
     try { const r = await fetch('voci/' + l + '.mp3'); if (r.ok) CVR.scriviLocale(chiave, true); } catch (e) { /* senza rete: riprova la prossima volta */ }
@@ -104,7 +106,7 @@
     set('c-modo', imp.modalita || 'subito'); set('c-mano', imp.mano || 'destra'); set('c-pos', imp.posizione || 'piedi');
     set('c-def', CVR.definizione()); notaFluidita();
     const pc = CONF.cantieri[CVR.Cantiere.k]; $('rg-chi').textContent = pc.chi; $('rg-si').textContent = pc.si; $('rg-no').textContent = pc.no;
-    set('c-schema', imp.schema === 'scuola' ? 'scuola' : 'comportamenti'); set('c-liv', imp.livello || 'Base'); set('c-modulo', String([1, 2, 3, 4].includes(Number(imp.modulo)) ? imp.modulo : 1));
+    set('c-liv', imp.livello || 'Base'); set('c-modulo', String([1, 2, 3, 4].includes(Number(imp.modulo)) ? imp.modulo : 1));
     $('c-nanom').value = String(imp.nAnomalie || 0);
     scriviBoard(); scriviFacile();
     $('c-url').value = imp.scriptUrl || '';
@@ -121,7 +123,7 @@
 
   /* sessione, squadra e modalità arrivate nell'indirizzo (pulsante «Apri sul Meta Quest» del computer):
      si applicano una volta, poi si tolgono dall'indirizzo, così un ricaricamento non annulla le modifiche fatte qui */
-  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o', 'def', 'c', 'f', 'm', 'sc'];
+  const PARAMETRI = ['s', 'q', 'modo', 'l', 'n', 'lg', 'o', 'def', 'c', 'f', 'm', 'sc', 'p', 'v'];
   function daIndirizzo() {
     const par = new URLSearchParams(location.search);
     if (!PARAMETRI.some((k) => par.has(k))) return;
@@ -137,6 +139,8 @@
     if (par.has('f')) { const f = Number(par.get('f')); imp.facile = f === 5 || f === 8 ? f : 0; if (imp.facile) imp.minutiFacile = f; }
     if (par.has('sc')) imp.schema = testo('sc') === '1' ? 'scuola' : 'comportamenti';
     if (['1', '2', '3', '4'].includes(testo('m'))) imp.modulo = Number(testo('m'));
+    if (CVR.Rischio.GRADI.includes(testo('v'))) imp.vuoto = testo('v');
+    if (par.has('c')) { const pc = CVR.PERCORSI.find((x) => x.id === testo('p')); imp.percorso = pc ? { id: pc.id } : null; imp.vista = pc ? pc.g : 'scena'; }
     CVR.salvaImpostazioni();
     PARAMETRI.forEach((k) => par.delete(k));
     try { history.replaceState(null, '', location.pathname + (par.toString() ? '?' + par.toString() : '') + location.hash); } catch (e) { /* indirizzo invariato */ }
@@ -149,6 +153,7 @@
     u.searchParams.set('s', imp.sessione); u.searchParams.set('q', imp.squadra); u.searchParams.set('modo', imp.modalita);
     u.searchParams.set('l', imp.livello || 'Base'); u.searchParams.set('n', String(imp.nAnomalie || 0));
     u.searchParams.set('lg', imp.lingua || 'it'); u.searchParams.set('o', CVR.codiceOpzioni()); u.searchParams.set('def', CVR.definizione()); u.searchParams.set('c', CVR.Cantiere.k); u.searchParams.set('f', String(CVR.facile()));
+    u.searchParams.set('v', CVR.Rischio.grado()); if (imp.percorso) u.searchParams.set('p', imp.percorso.id);
     if (CVR.Cantiere.fase) u.searchParams.set('sc', CVR.Cantiere.scuola ? '1' : '0'); else if (CVR.Cantiere.scuola) u.searchParams.set('m', String(imp.modulo || 1));
     return u.toString();
   }
@@ -272,9 +277,8 @@
     const su = (nome, fn) => document.querySelectorAll(`input[name="${nome}"]`).forEach((el) => el.addEventListener('change', () => fn(el)));
     const cambia = () => { leggiCruscotto(); CVR.Console.scrivi(); if (CVR.Gioco.fase) $('c-nuova').checked = true; };
     su('c-def', (el) => { leggiCruscotto(); imp.definizione = el.value; CVR.salvaImpostazioni(); CVR.Console.ricarica(); });
-    su('c-cantiere', (el) => { CVR.Console.scegliLavoro(el.value); leggiCruscotto(); CVR.Console.ricarica(); });
-    su('c-come', (el) => { const nuova = CVR.Console.scegliCome(el.value); cambiaFacile(); if (nuova) CVR.Console.ricarica(); });
-    ['c-modulo', 'c-liv', 'c-modo'].forEach((n) => su(n, cambia)); su('c-minuti', cambiaFacile);
+    su('c-come', (el) => { CVR.Console.scegliCome(el.value); cambiaFacile(); });
+    ['c-modulo', 'c-liv', 'c-modo'].forEach((n) => su(n, cambia)); su('c-vuoto', () => { leggiCruscotto(); CVR.Console.scrivi(); }); su('c-minuti', cambiaFacile);
     ['c-squadra', 'c-sessione'].forEach((id) => $(id).addEventListener('input', () => CVR.Console.scrivi()));
     $('l-scheda').addEventListener('click', () => { leggiCruscotto(); $('l-scheda').href = 'stampa.html?tipo=scuola&s=' + encodeURIComponent(imp.sessione); });
     if (CVR.Aula) CVR.Aula.init();

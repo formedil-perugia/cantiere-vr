@@ -31,14 +31,27 @@
     });
     h.root.add(new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(gs), mat));
   };
-  U.cartelloCantiere = (h, titolo, righe) => {
-    const tx = h.tela(512, 384, (c, w, hh) => {
-      c.fillStyle = '#fff'; c.fillRect(0, 0, w, hh); c.fillStyle = '#E8711A'; c.fillRect(0, 0, w, 64); c.fillStyle = '#fff'; c.font = '800 38px Montserrat, Arial'; c.fillText(righe && righe.sole ? 'AREA DI PROVA' : 'CANTIERE', 24, 46);
-      c.fillStyle = '#1F3864'; let fs = 34; c.font = `800 ${fs}px Montserrat, Arial`; while (c.measureText(titolo).width > 464 && fs > 18) { fs--; c.font = `800 ${fs}px Montserrat, Arial`; } c.fillText(titolo, 24, 122);
-      c.fillStyle = '#4a4f57'; c.font = '500 22px Montserrat, Arial'; (righe && righe.sole ? righe : ['Impresa esecutrice: Edilizia Esempio', 'Capocantiere: Rosa'].concat(righe || [])).forEach((t, i) => c.fillText(t, 24, 186 + i * 38));
-    });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), lam({ map: tx })); m.position.set(2.6, 1.6, 12.68); h.root.add(m);
-    [1.9, 3.3].forEach((x) => h.aggiungi('metallo', h.tubo([x, 0, 12.7], [x, 2.2, 12.7], 0.03, 6), '#8a9097'));
+  /* il marchio sui cartelli: logo di FORMEDIL Perugia e, sotto, chi ha realizzato il gioco (testi e file in js/config.js) */
+  const MARCHIO = Object.assign({ logo: 'img/logo-formedil.png', testo: 'FORMEDIL PERUGIA', firma: 'Powered by Mbro3D' }, (window.CVR_CONFIG || {}).marchio || {});
+  const logo = new Image(), attesaLogo = []; let logoOk = false;
+  logo.onload = () => { logoOk = true; attesaLogo.splice(0).forEach((f) => f()); }; if (MARCHIO.logo) logo.src = MARCHIO.logo;
+  U.marchio = (c, x, y, w, hh) => {
+    c.save(); c.fillStyle = '#ffffff'; c.fillRect(x, y, w, hh); const alto = hh * 0.7;
+    if (logoOk) { const k = Math.min(w * 0.96 / logo.width, alto / logo.height), lw = logo.width * k, lh = logo.height * k; c.drawImage(logo, x + (w - lw) / 2, y + (alto - lh) / 2, lw, lh); }
+    else { let f = alto * 0.62; c.textAlign = 'center'; c.fillStyle = '#E8711A'; do c.font = `800 ${f--}px Montserrat, Arial`; while (c.measureText(MARCHIO.testo).width > w * 0.94); c.fillText(MARCHIO.testo, x + w / 2, y + alto * 0.68); }
+    let f = hh * 0.2; c.textAlign = 'center'; c.fillStyle = '#4a4f57'; do c.font = `600 ${f--}px Montserrat, Arial`; while (c.measureText(MARCHIO.firma).width > w * 0.9); c.fillText(MARCHIO.firma, x + w / 2, y + hh * 0.93); c.restore();
+  };
+  U.conLogo = (tx, ridisegna) => { if (!logoOk) attesaLogo.push(() => { ridisegna(); tx.needsUpdate = true; }); };
+  U.cartelloCantiere = (h, titolo, righe, dove, giro) => {
+    const disegna = (c, w, hh) => {
+      c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillRect(0, 0, w, hh); c.fillStyle = '#E8711A'; c.fillRect(0, 0, w, 90); c.fillStyle = '#fff'; c.font = '800 54px Montserrat, Arial'; c.fillText(righe && righe.sole ? 'AREA DI PROVA' : 'CANTIERE', 34, 65);
+      c.fillStyle = '#1F3864'; let fs = 48; do c.font = `800 ${fs--}px Montserrat, Arial`; while (c.measureText(titolo).width > w - 68 && fs > 24); c.fillText(titolo, 34, 164);
+      c.fillStyle = '#4a4f57'; (righe && righe.sole ? righe : ['Impresa esecutrice: Edilizia Esempio', 'Capocantiere: Rosa'].concat(righe || [])).slice(0, 4).forEach((t, i) => { let f = 31; do c.font = `500 ${f--}px Montserrat, Arial`; while (c.measureText(t).width > w - 68); c.fillText(t, 34, 226 + i * 46); });
+      c.fillStyle = '#d5dbe2'; c.fillRect(34, 402, w - 68, 3); U.marchio(c, 34, 414, w - 68, 146);
+    };
+    let pen = null; const tx = h.tela(768, 576, (c, w, hh) => { pen = [c, w, hh]; disegna(c, w, hh); }); U.conLogo(tx, () => disegna(...pen));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), lam({ map: tx })); const [x0, z0] = dove || [2.6, 12.68], ry = giro || 0; m.position.set(x0, 1.6, z0); m.rotation.y = ry; h.root.add(m);
+    [-0.7, 0.7].forEach((d) => { const x = x0 + d * Math.cos(ry) - 0.05 * Math.sin(ry), z = z0 - d * Math.sin(ry) - 0.05 * Math.cos(ry); h.aggiungi('metallo', h.tubo([x, 0, z], [x, 2.2, z], 0.03, 6), '#8a9097'); });
   };
   /* tavolo dell'elmetto e supporto del secondo DPI, sempre nello stesso punto */
   U.postazione = (h, tavolo) => {
@@ -57,7 +70,7 @@
     U.rete(h, reteDavanti || [[-11, 12.6, -1.4, 12.6], [1.4, 12.6, 11, 12.6], [11, 12.6, 11, -8], [11, -8, -11, -8], [-11, -8, -11, 12.6]]);
     U.cartelloCantiere(h, titolo, righe);
     const seg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), lam({ map: h.TX.segnali })); seg.position.set(-3.0, 1.5, 12.68); h.root.add(seg);
-    [-3.85, -2.15].forEach((x) => h.aggiungi('metallo', h.tubo([x, 0, 12.7], [x, 1.85, 12.7], 0.025, 6), '#8a9097'));
+    [-3.85, -2.15].forEach((x) => h.aggiungi('metallo', h.tubo([x, 0, 12.63], [x, 1.85, 12.63], 0.025, 6), '#8a9097'));
     if (!h.leggera) {
       h.palazzo(0, 34, 16, 14, 10, 'facciata2'); h.palazzo(-29, 0, 11, 12.8, 13, 'facciata2'); h.palazzo(29, -2, 12, 9.6, 12, 'facciata1');
       [[-16, 26.5], [-6, 26.5], [6, 26.5], [16, 26.5]].forEach(([x, z]) => h.albero(x, z, 5.2, false));

@@ -57,15 +57,14 @@
       c.fillStyle = g; c.fillRect(0, 0, w, h);
       c.globalAlpha = 0.25; c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, 40); c.lineTo(w, 10); c.lineTo(w, 30); c.lineTo(0, 60); c.fill();
     });
-    TX.cartello = tela(512, 384, (c, w, h) => {
-      c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
-      c.fillStyle = '#E8711A'; c.fillRect(0, 0, w, 64);
-      c.fillStyle = '#ffffff'; c.font = '800 38px Montserrat, Arial'; c.fillText('CANTIERE', 24, 46);
-      c.fillStyle = '#1F3864'; c.font = '800 34px Montserrat, Arial'; c.fillText('Ristrutturazione palazzina', 24, 120);
-      c.font = '600 26px Montserrat, Arial'; c.fillText('Rifacimento della copertura', 24, 160);
-      c.fillStyle = '#4a4f57'; c.font = '500 22px Montserrat, Arial';
-      ['Impresa esecutrice: Edilizia Esempio', 'Capocantiere: Rosa', 'Coordinatore sicurezza: in fase di esecuzione', 'Orario: 7:30 - 12:30 · 13:30 - 16:30'].forEach((t, i) => c.fillText(t, 24, 214 + i * 36));
-    });
+    let penna = null; const cartello = (c, w, h) => {
+      c.textAlign = 'left'; c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#E8711A'; c.fillRect(0, 0, w, 90);
+      c.fillStyle = '#ffffff'; c.font = '800 54px Montserrat, Arial'; c.fillText('CANTIERE', 34, 65);
+      c.fillStyle = '#1F3864'; c.font = '800 44px Montserrat, Arial'; c.fillText('Ristrutturazione palazzina', 34, 154); c.font = '600 34px Montserrat, Arial'; c.fillText('Rifacimento della copertura', 34, 200);
+      c.fillStyle = '#4a4f57'; c.font = '500 29px Montserrat, Arial'; ['Impresa esecutrice: Edilizia Esempio', 'Capocantiere: Rosa', 'Coordinatore sicurezza: in fase di esecuzione', 'Orario: 7:30 - 12:30 · 13:30 - 16:30'].forEach((t, i) => c.fillText(t, 34, 250 + i * 42));
+      c.fillStyle = '#d5dbe2'; c.fillRect(34, 402, w - 68, 3); CVR.SitoComune.marchio(c, 34, 414, w - 68, 146);
+    };
+    TX.cartello = tela(768, 576, (c, w, h) => { penna = [c, w, h]; cartello(c, w, h); }); CVR.SitoComune.conLogo(TX.cartello, () => cartello(...penna));
     // cartelli di sicurezza all'ingresso: obbligo del casco, obbligo dell'imbracatura, divieto ai non addetti
     TX.segnali = tela(768, 256, (c, w, h) => {
       c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
@@ -602,12 +601,12 @@
     root.add(new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(geosRete), matRete));
     const cart = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshLambertMaterial({ map: TX.cartello }));
     cart.position.set(2.6, 1.6, 12.68); root.add(cart);
-    aggiungi('metallo', tubo([1.9, 0, 12.7], [1.9, 2.2, 12.7], 0.03, 6), '#8a9097');
-    aggiungi('metallo', tubo([3.3, 0, 12.7], [3.3, 2.2, 12.7], 0.03, 6), '#8a9097');
+    aggiungi('metallo', tubo([1.9, 0, 12.63], [1.9, 2.2, 12.63], 0.03, 6), '#8a9097');
+    aggiungi('metallo', tubo([3.3, 0, 12.63], [3.3, 2.2, 12.63], 0.03, 6), '#8a9097');
     const segn = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), new THREE.MeshLambertMaterial({ map: TX.segnali }));
     segn.position.set(-3.0, 1.5, 12.68); root.add(segn);
-    aggiungi('metallo', tubo([-3.85, 0, 12.7], [-3.85, 1.85, 12.7], 0.025, 6), '#8a9097');
-    aggiungi('metallo', tubo([-2.15, 0, 12.7], [-2.15, 1.85, 12.7], 0.025, 6), '#8a9097');
+    aggiungi('metallo', tubo([-3.85, 0, 12.63], [-3.85, 1.85, 12.63], 0.025, 6), '#8a9097');
+    aggiungi('metallo', tubo([-2.15, 0, 12.63], [-2.15, 1.85, 12.63], 0.025, 6), '#8a9097');
 
     /* quartiere: palazzi, tetti in coppi, alberi, lampioni, furgone */
     if (!leggera) {

@@ -129,6 +129,7 @@
     if (M.livello === 'cestello') { CVR.avviso(CVR.t('Sei nel cestello: si scende solo con il braccio a riposo.'), null, 2200); return; }
     if (livello !== M.livello) { CVR.avviso(CVR.t('Per cambiare livello usa le scale.'), null, 1800); return; }
     if (livello === CVR.Cantiere.livMeta && !CVR.giocatoreAgganciato) return;
+    if (CVR.Rischio.inCorso || CVR.Rischio.fermato(punto)) return;
     M.vai(livello, punto.clone());
   };
   M.gira = function (ang) {
@@ -161,12 +162,12 @@
   M.punto = new THREE.Vector3(); M.valido = false;
   M.tick = function () {
     // cordino del corsista
-    if (CVR.giocatoreAgganciato && CVR.Cantiere.cordino && M.livello === CVR.Cantiere.livMeta) {
+    if (CVR.Rischio.cordinoVisibile() || (CVR.giocatoreAgganciato && CVR.Cantiere.cordino && M.livello === CVR.Cantiere.livMeta)) {
       // parte dall'attacco sternale, davanti al petto: il corsista lo vede scendere e salire alla linea
       M.testa(v1); CVR.camera.object3D.getWorldQuaternion(q1); v2.set(0, 0, -1).applyQuaternion(q1); v2.y = 0; v2.normalize();
       v1.addScaledVector(v2, 0.12); v1.y -= 0.42;
       M.cordino.suolo = M.rig.object3D.position.y - M.offsetSeduto + 0.03;
-      M.cordino.disegna(v1, null, CVR.Cantiere.procedura ? CVR.PLE.A.ancora() : CVR.Operaio.prototype.puntoLinea(v1.clone()));
+      M.cordino.disegna(v1, null, CVR.Rischio.cordinoVisibile() ? CVR.Rischio.puntoCordino() : CVR.Cantiere.procedura ? CVR.PLE.A.ancora() : CVR.Operaio.prototype.puntoLinea(v1.clone()));
     } else M.cordino.visible = false;
     if (!mira || M.desktop) return;
     const mano = CVR.manoDominante.object3D;
@@ -235,5 +236,6 @@
     if (CVR.facileOra && !CVR.Cantiere.procedura) { M.segnali.forEach((s) => s.mostra(false)); return; }   // Partita facile: un livello solo, niente cartelli
     if (M.segnaleAggancio) M.segnaleAggancio.mostra(M.livello === CVR.Cantiere.livGate && !CVR.giocatoreAgganciato && !M.nascondiSegnali && !!CVR.accessoAperto);
     if (M.segnaleSali) M.segnaleSali.mostra(M.livello === CVR.Cantiere.livGate && !M.nascondiSegnali && !!CVR.accessoAperto);
+    CVR.Rischio.mostraSegnali(CVR.Cantiere.livMeta);
   };
 })();

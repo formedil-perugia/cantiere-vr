@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const CONF = window.CVR_CONFIG || {};
-  const URL_FOGLIO = (CONF.urlFoglio || '').trim();
+  const URL_FOGLIO = (CONF.foglioDaLink ? CONF.foglioDaLink() : CONF.urlFoglio || '').trim();
   const VERSIONE = 'Telefono · ' + (CONF.versione || '0.2');
   const $ = (id) => document.getElementById(id);
   const par = new URLSearchParams(location.search);

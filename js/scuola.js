@@ -68,15 +68,15 @@
     K.azzera(); CVR.Suoni.impostaVento(0); M().vai('terra', CVR.S.punti.partenza.clone(), Q.diretto ? P3(0, 1.4, 0) : P3(1, 1.4, 5), true); fase('intro');
     const n = turno; setTimeout(() => {
       if (n !== turno) return;
-      G().apri({ blocchi: [{ tipo: 'etichetta', t: (mod.unico ? t('Scuola') + ' · ' + t(mod.nome) : t('Scuola PLE · modulo {n} di 4', { n: mod.n })) }, { tipo: 'titolo', t: t(mod.nome) }, testo(V('Impari una procedura alla volta. Prima guardi Rosa, poi provi con la guida, alla fine fai da solo.')),
-        { tipo: 'dati', coppie: mod.procedure.map((p, i) => [`${i + 1}. ${t(p.nome)}`, '']) }, { tipo: 'esito', ok: null, t: t(mod.unico ? T_('È un allenamento: non sostituisce la prova pratica in laboratorio.') : T_('È un allenamento: non sostituisce la prova pratica sulla macchina vera.')) }, { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Comincio'), stile: 'primario' }] }], azione: () => { G().chiudi(); apriProcedura(0); } });
+      CVR.Percorso.ripasso(() => G().apri({ blocchi: [{ tipo: 'etichetta', t: (mod.unico ? t('Scuola') + ' · ' + t(mod.nome) : t('Scuola PLE · modulo {n} di 4', { n: mod.n })) }, { tipo: 'titolo', t: t(mod.nome) }, testo(V('Impari una procedura alla volta. Prima guardi Rosa, poi provi con la guida, alla fine fai da solo.')),
+        { tipo: 'dati', coppie: mod.procedure.map((p, i) => [`${i + 1}. ${t(p.nome)}`, '']) }, { tipo: 'esito', ok: null, t: t(mod.unico ? T_('È un allenamento: non sostituisce la prova pratica in laboratorio.') : T_('È un allenamento: non sostituisce la prova pratica sulla macchina vera.')) }, { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Comincio'), stile: 'primario' }] }], azione: () => { G().chiudi(); apriProcedura(0); } }));
     }, 500);
   };
   function fase(f) { X.fase = f; turno++; occupato = false; cur = null; ultimo = CVR.tempo; if (CVR.Guida) CVR.Guida.ferma(); }
   function apriProcedura(i) {
     ip = i; pr = mod.procedure[i]; X.procedura = pr; fase('intro'); togliSegni(); prepara();
     G().apri({ blocchi: [{ tipo: 'etichetta', t: mod.unico ? t('Procedura {n} di {d}', { n: i + 1, d: mod.procedure.length }) : t('Modulo {m} · procedura {n} di {d}', { m: mod.n, n: i + 1, d: mod.procedure.length }) }, { tipo: 'titolo', t: t(pr.nome) }, testo(V('Rosa ti fa vedere come si fa e ti spiega il perché di ogni passo.')),
-      { tipo: 'bottoni', voci: [{ id: 'vedo', t: t(T_('Guardo Rosa')), stile: 'primario' }, { id: 'provo', t: t(T_('L\'ho già vista: provo subito')) }] }], azione: (id) => { G().chiudi(); if (id === 'provo') faccio('provo'); else vedo(); } });
+      { tipo: 'bottoni', voci: [{ id: 'vedo', t: t(T_('Guardo Rosa')), stile: 'primario' }, { id: 'provo', t: t(T_('L\'ho già vista: provo con la guida')) }, { id: 'solo', t: t(T_('Sono esperto: provo subito da solo')) }] }], azione: (id) => { G().chiudi(); pr.subito = id === 'solo'; if (id === 'vedo') vedo(); else faccio(id); } });
   }
   /* rimette macchina e persone all'inizio della procedura */
   function prepara(chi) {
@@ -149,6 +149,8 @@
     l.forEach((s) => fatti.add(s.k)); ultimo = CVR.tempo; mostra();
     if (daFare().length) return; occupato = true; mostra(); CVR.Suoni.trovato(); dopo(900, () => (X.fase === 'provo' ? fineProvo() : pr.situazione !== undefined ? situazione() : fineSolo()));
   }
+  /* una caduta: la procedura riparte dall'inizio, nella stessa fase; quando si era da soli l'errore resta sulla scheda */
+  X.daCapo = function () { const f = X.fase === 'provo' ? 'provo' : 'solo', e = f === 'solo' && prova ? prova.err : {}; e.caduta = (e.caduta || 0) + 1; faccio(f); if (f === 'solo') Object.assign(prova.err, e); };
   const segna = (k) => { if (X.fase === 'solo' && prova) prova.err[k] = (prova.err[k] || 0) + 1; };
   /* la conseguenza: prima si vede sulla macchina, poi si legge il perché, infine si riparte da prima dell'errore */
   function errore(s, falso) {
@@ -181,15 +183,16 @@
     } });
   }
   /* nome italiano di un errore: va nella scheda per il docente */
-  function nome(p, k) { if (k === 'situazione') return T_('Decidere se fermarsi'); if (k === 'sguardi') return T_('Guardare prima di muovere'); const s = p.passi.concat(p.falsi || []).find((q) => (k.startsWith('falso-') ? k.slice(6) : k) === q.k); const x1 = pulito(s ? s.t : k); return k.startsWith('falso-') ? `Scelta sbagliata «${x1}»` : x1; }
+  function nome(p, k) { if (k === 'caduta') return T_('Caduta: procedura rifatta'); if (k === 'situazione') return T_('Decidere se fermarsi'); if (k === 'sguardi') return T_('Guardare prima di muovere'); const s = p.passi.concat(p.falsi || []).find((q) => (k.startsWith('falso-') ? k.slice(6) : k) === q.k); const x1 = pulito(s ? s.t : k); return k.startsWith('falso-') ? `Scelta sbagliata «${x1}»` : x1; }
   const giuste = (v) => v.tot - new Set(Object.keys(v.err).concat(Array.from(v.aiuti))).size;
   function fineSolo() {
     const e = X.esiti[pr.k] || (X.esiti[pr.k] = { p: pr, prove: [] }); e.prove.push(prova); const n = giuste(prova), pieno = n === prova.tot, ultima = ip === mod.procedure.length - 1; fase('scelta');
     const err = Object.keys(prova.err), aiuti = Array.from(prova.aiuti).filter((k) => !prova.err[k]), r = err.concat(aiuti).slice(0, 4);
     const b = [{ tipo: 'etichetta', t: t(pr.nome) }, { tipo: 'titolo', t: t(pieno ? T_('Fatto da solo, senza errori') : T_('Fatto, con qualche passo da rivedere')) }, { tipo: 'dati', coppie: [[t(T_('Giuste al primo colpo')), `${n} ${t('su')} ${prova.tot}`, pieno ? CVR.COL.verde : CVR.COL.arancio]].concat(r.map((k) => [k.startsWith('falso-') ? '«' + pulito(t(nomeGioco(pr, k))) + '»' : t(nomeGioco(pr, k)), prova.err[k] ? '✗' : '?', CVR.COL.arancio])) }];
     if (!pieno) b.push(testo(V('Rifai la prova: la seconda volta resta in mente di più.')));
-    b.push({ tipo: 'bottoni', voci: (pieno ? ['avanti', 'rifai'] : ['rifai', 'avanti']).map((id, i) => ({ id, t: t(id === 'rifai' ? T_('Rifaccio da solo') : ultima ? T_('Chiudo il modulo') : T_('Procedura seguente')), stile: i ? undefined : 'primario' })) });
-    G().apri({ blocchi: b, azione: (id) => { G().chiudi(); if (id === 'rifai') return faccio('solo'); if (!ultima) return apriProcedura(ip + 1); if (mod.salto) CVR.Kit.salto(mod.salto, fineModulo); else fineModulo(); } });
+    const conRosa = pr.subito && !pieno; if (conRosa) b.push(testo(V('Hai provato prima di vedere: adesso guarda Rosa e cerca il punto in cui hai fatto diverso.')));
+    b.push({ tipo: 'bottoni', voci: (pieno ? ['avanti', 'rifai'] : conRosa ? ['vedo', 'rifai', 'avanti'] : ['rifai', 'avanti']).map((id, i) => ({ id, t: t(id === 'vedo' ? T_('Guardo Rosa') : id === 'rifai' ? T_('Rifaccio da solo') : ultima ? T_('Chiudo il modulo') : T_('Procedura seguente')), stile: i ? undefined : 'primario' })) });
+    G().apri({ blocchi: b, azione: (id) => { G().chiudi(); if (id === 'vedo') { pr.subito = false; return vedo(); } if (id === 'rifai') return faccio('solo'); if (!ultima) return apriProcedura(ip + 1); if (mod.salto) CVR.Kit.salto(mod.salto, fineModulo); else fineModulo(); } });
   }
   const nomeGioco = (p, k) => { const s = p.passi.concat(p.falsi || []).find((q) => (k.startsWith('falso-') ? k.slice(6) : k) === q.k); return s ? s.t : nome(p, k); };
 
@@ -210,8 +213,9 @@
   function pannelloFine(s) {
     const c = mod.procedure.filter((p) => X.esiti[p.k]).map((p) => { const e = X.esiti[p.k].prove, a = e[0], z = e[e.length - 1]; return [t(p.nome), `${giuste(a)}/${a.tot}` + (e.length > 1 ? ` → ${giuste(z)}/${z.tot}` : ''), giuste(z) === z.tot ? CVR.COL.verde : CVR.COL.arancio]; });
     const b = [{ tipo: 'etichetta', t: (mod.unico ? t('Scuola') + ' · ' + t(mod.nome) : t('Scuola PLE · modulo {n} di 4', { n: mod.n })) }, { tipo: 'titolo', t: t(T_('Modulo completato')) }, { tipo: 'dati', coppie: c }, testo(V('Togli il visore per qualche minuto e racconta al docente il passo più difficile.')), { tipo: 'testo', t: X.salvato ? t(G().salvato || '') : '…', dim: 0.8, colore: CVR.COL.grigio }];
+    if (CVR.Percorso.voce().length) b.push({ tipo: 'bottoni', voci: CVR.Percorso.voce() });
     b.push({ tipo: 'bottoni', voci: (!mod.unico && mod.n < 4 ? [{ id: 'dopo', t: t(T_('Modulo seguente')), stile: 'primario' }] : []).concat([{ id: 'rifai', t: t(T_('Rifaccio questo modulo')) }, { id: 'fine', t: t(T_('Ho finito')) }]) });
-    G().apri({ blocchi: b, azione: (id) => { G().chiudi(); if (id === 'fine') { G().fase = 'epilogo'; if (CVR.Mov.desktop) CVR.esci(); else CVR.avviso(t(T_('Puoi togliere il visore.')), true, 60000); return; } if (id === 'dopo') { CVR.impostazioni.modulo = mod.n + 1; CVR.salvaImpostazioni(); } X.avvia(); } });
+    G().apri({ blocchi: b, azione: (id) => { G().chiudi(); if (id === 'seguente') return CVR.Percorso.avanti(); if (id === 'fine') { G().fase = 'epilogo'; if (CVR.Mov.desktop) CVR.esci(); else CVR.avviso(t(T_('Puoi togliere il visore.')), true, 60000); return; } if (id === 'dopo') { CVR.impostazioni.modulo = mod.n + 1; CVR.salvaImpostazioni(); } X.avvia(); } });
   }
 
   /* ---------- le leve ---------- */

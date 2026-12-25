@@ -18,7 +18,7 @@
   function indirizzo(pagina, param) {
     const u = new URL(pagina, location.href.split('#')[0]);
     u.search = '';
-    u.searchParams.set('k', CVR.Cantiere.k);
+    u.searchParams.set('k', CVR.Cantiere.k); const foglio = String(imp.scriptUrl || '').trim(), CONF = window.CVR_CONFIG; if (foglio !== CONF.urlFoglio) u.searchParams.set('u', CONF.codiceFoglio(foglio));
     Object.entries(param || {}).forEach(([k, v]) => u.searchParams.set(k, v));
     return u.toString();
   }
@@ -91,7 +91,7 @@
     $('db-sessione').textContent = s;
     const dati = ultimo && ultimo.s === s && squadraScelta ? ultimo.dati : await caricaSessione(s);
     ultimo = { s, dati };
-    const partite = dati.partite.filter((x) => !/^Scuola/.test(String(x['Modalità'])));   // la scuola guida ha la sua scheda (stampa.html?tipo=scuola)
+    const partite = dati.partite.filter((x) => !/^(Scuola|Caduta)/.test(String(x['Modalità'])));   // la scuola guida ha la sua scheda (stampa.html?tipo=scuola)
     const squadre = Array.from(new Set(partite.map((g) => String(g['Squadra']).trim()).filter(Boolean)));
     const squadra = squadraScelta || (squadre.includes(q) ? q : squadre[squadre.length - 1]) || q;
     $('db-squadra').innerHTML = (squadre.length ? squadre : [squadra]).map((x) => `<option${x === squadra ? ' selected' : ''}>${esc(x)}</option>`).join('');

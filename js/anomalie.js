@@ -174,7 +174,7 @@
       const zona = h.zona('R6', 1.6, 0.25, 0.85, xm, y + 0.08, zc);
       return { parti, zona, centro: new THREE.Vector3(xm, y - 0.02, zc), y };
     });
-    obj.A5lotto.rifai();
+    obj.A5lotto.rifai(); CVR.S.zoneVuoto = obj.A5.map((b) => b.zona);
     // A4: pila di materiale (anomalia) e poco materiale che serve al lavoro (in regola)
     const pila = (grande) => {
       const gm = [];

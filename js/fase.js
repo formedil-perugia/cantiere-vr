@@ -47,6 +47,7 @@
   Kit.mensola = (x, z) => (g, h) => { U.legno(g, h, 1.0, 0.05, 0.5, x, 0.9, z); [[-0.42, -0.2], [0.42, -0.2], [-0.42, 0.2], [0.42, 0.2]].forEach(([a, b]) => tb(g, h, '#8a9097', [x + a, 0, z + b], [x + a, 0.88, z + b], 0.016)); visoDpi(g, h, x, 0.925, z); };
   let tSfumo = null; const sfumo = () => { if (!tSfumo) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); tSfumo = new THREE.CanvasTexture(c); } return tSfumo; };
   /* nuvola di polvere: punti chiari che salgono, si accende e si spegne */
+  Kit.sfumo = () => sfumo();
   Kit.nuvola = function (x, y, z, hex, raggio) {
     const n = 90, a = new Float32Array(n * 3), f = Array.from({ length: n }, () => [Math.random(), Math.random() * 6.28, Math.random()]), gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.BufferAttribute(a, 3));
     const m = new THREE.Points(gm, new THREE.PointsMaterial({ map: sfumo(), color: hex || '#d9cfc0', size: 0.42, transparent: true, opacity: 0, depthWrite: false })); m.position.set(x, y, z); m.frustumCulled = false; m.visible = false; CVR.S.h.root.add(m);
@@ -71,6 +72,7 @@
   const mattoni = (h) => TX.matt || (TX.matt = h.tela(512, 512, (c) => { c.fillStyle = '#b9ada0'; c.fillRect(0, 0, 512, 512); for (let r = 0; r < 16; r++) for (let k = -1; k < 5; k++) { const q = (r * 13 + k * 29) % 7; c.fillStyle = ['#b5643f', '#a95a38', '#bd6e48', '#ad6040', '#b86a47', '#a25334', '#c07450'][(q + 7) % 7]; c.fillRect(k * 128 + (r % 2) * 64 + 3, r * 32 + 3, 122, 26); } }));
   const cemento = (h) => TX.cem || (TX.cem = h.tela(256, 256, (c) => { c.fillStyle = '#b4b2ac'; c.fillRect(0, 0, 256, 256); const q = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); }; for (let k = 0; k < 700; k++) { const s = k % 2; c.fillStyle = `rgba(${s ? 80 : 240},${s ? 78 : 238},${s ? 74 : 232},.05)`; c.beginPath(); c.ellipse(q(k) * 256, q(k + 7000) * 256, 2 + q(k + 3000) * 16, 1 + q(k + 5000) * 9, q(k + 100) * 3, 0, 7); c.fill(); } }));
   /* stanza al piano terra in ristrutturazione, aperta davanti: x −7…7, z −5…3.4 */
+  Kit.cemento = cemento;
   Kit.interno = function (h, S, titolo, righe) { CVR.Cantiere.sito.chiuso = true;
     S.livelli = { terra: 0, lavoro: 0 }; U.sole(h, 0, 1, 2, 17, 13); U.terreno(h, [['erba', -220, 220, -220, 220, -0.012], ['ghiaia', -11, 11, -8, 12.6, 0]]); U.citta(h, S, titolo, righe); U.postazione(h, true);
     h.lotto('muro', h.lambert({ map: mattoni(h) }), 1.05, 1.05); h.lotto('pavimento', h.lambert({ map: cemento(h) }), 2, 2, false, true);
@@ -90,7 +92,7 @@
     const v = Kit.velo; v.visible = true; setTimeout(() => { if (G.P && G.P.el) G.P.el.object3D.traverse((m) => { if (m.isMesh) { m.renderOrder = 9; m.material.transparent = true; } }); }, 60); const sfuma = (a, ms, poi) => { const da = v.material.opacity; let u = 0; CVR.anima((dt) => { u = Math.min(1, u + dt / ms); v.material.opacity = da + (a - da) * u; if (u < 1) return true; if (poi) poi(); return false; }); };
     const fiato = (k) => { if (s.tipo === 'udito') CVR.Suoni.tono(3900, 2.4, 'sine', 0.012 + k * 0.006); else [0, 0.55].forEach((d) => CVR.Suoni.tono(d ? 105 : 150, 0.4, 'sawtooth', 0.012 + k * 0.008, d)); };
     const passo = (k) => {
-      if (k >= s.passi.length) { sfuma(0, 700); return G.apri({ blocchi: [{ tipo: 'etichetta', t: t(T_('Di nuovo oggi')) }, { tipo: 'titolo', t: t(T_('Il lavoro è ancora da fare')) }, Object.assign(G.testoV(s.oggi), { t: t(s.oggi) }), { tipo: 'bottoni', voci: [{ id: 'ok', t: t(s.gesto), stile: 'primario' }] }], azione: () => { CVR.Suoni.ok(); G.chiudi(); v.visible = false; fine(); } }); }
+      if (k >= s.passi.length) { sfuma(0, 700); return G.apri({ blocchi: [{ tipo: 'etichetta', t: t(T_('Di nuovo oggi')) }, { tipo: 'titolo', t: t(T_('Il lavoro è ancora da fare')) }, Object.assign(G.testoV(s.oggi), { t: t(s.oggi) }), { tipo: 'bottoni', voci: [{ id: 'ok', t: t(s.gesto), stile: 'primario' }] }], azione: () => { CVR.Suoni.ok(); G.chiudi(); if (!s.bene) { v.visible = false; return fine(); } sfuma(0.35, 500, () => G.apri({ blocchi: [{ tipo: 'etichetta', t: t(T_('Vent\'anni dopo, con il gesto giusto')) }, Object.assign(G.testoV(s.bene), { t: t(s.bene), peso: 700, colore: CVR.COL.blu }), { tipo: 'bottoni', voci: [{ id: 'ok', t: t(T_('Scelgo questo finale')), stile: 'primario' }] }], azione: () => { CVR.Suoni.trovato(); G.chiudi(); sfuma(0, 400, () => { v.visible = false; fine(); }); } })); } }); }
       fiato(k); sfuma(0.5 + k * 0.12, 600); const [x, b] = s.passi[k];
       G.apri({ blocchi: [{ tipo: 'etichetta', t: t(T_('Vent\'anni dopo')) }, Object.assign(G.testoV(x), { t: t(x) }), { tipo: 'bottoni', voci: [{ id: 'ok', t: t(b), stile: 'primario' }] }], azione: () => { G.chiudi(); setTimeout(() => passo(k + 1), (350 + k * 500) / (CVR.velocita || 1)); } });
     };
@@ -133,11 +135,12 @@
     const ids = d.anomalie.map((a, i) => A0(i + 1)), liv = (l) => ids.filter((q, i) => l.includes(d.anomalie[i].liv || 'Base'));
     CVR.Siti[k] = {
       fisse: { Base: liv(['Base']), Intermedio: liv(['Base', 'Intermedio']), Avanzato: ids }, fissi: d.fissi || [],
-      scena(h, S) { d.scena(h, S, Kit); if (d.indicatori) Kit.ind = Kit.pannelloIndicatori(h, d.indicatori.voci, ...d.indicatori.dove); if (SCUOLA) scuola(d); else S.oss = Object.assign({ direzione: Math.PI, verso: Math.PI, vel: 1.3, operaio: {} }, d.osserva(S, Kit)); },
+      scena(h, S) { d.scena(h, S, Kit); if (!SCUOLA && d.anomalie.some((x) => x.sempre)) { const g = new THREE.Group(); h.root.add(g); d.anomalie.forEach((x) => x.sempre && x.sempre(g, h)); CVR.fondi(g); } if (d.indicatori) Kit.ind = Kit.pannelloIndicatori(h, d.indicatori.voci, ...d.indicatori.dove); if (SCUOLA) scuola(d); else S.oss = Object.assign({ direzione: Math.PI, verso: Math.PI, vel: 1.3, operaio: {} }, d.osserva(S, Kit)); },
       segnali(add, M, S) {
         if (SCUOLA) return; const g = d.gate.dove;
         M.segnaleAggancio = add('terra', d.gate.t, P3(g[0], g[1], g[2]), () => CVR.Gioco.agganciaGiocatore(), '#E8711A');
         M.segnaleSali = add('terra', T_('▶ Entra nella zona di lavoro'), P3(g[0], g[1] - 0.26, g[2]), () => { if (!CVR.giocatoreAgganciato) { CVR.Suoni.no(); CVR.avviso(t(d.gate.prima), false, 2600); return; } M.vai('lavoro', P3(...d.gate.entra), P3(...d.gate.mira)); });
+        CVR.Rischio.segnali(add, 'lavoro');
         add('lavoro', T_('◀ Esci dalla zona di lavoro'), P3(g[0], g[1], g[2]), () => M.vai('terra', S.punti.accesso.clone(), P3(...d.gate.mira)));
       },
       dopoPrepara(sc) { if (d.dopoPrepara) d.dopoPrepara(sc, Kit); this.livelli(); },
@@ -190,9 +193,9 @@
     const vuoto = {}; Object.keys(Kit.oggetti).forEach((q) => { vuoto[q] = false; });
     const effetto = (e) => { if (!e || !e.startsWith('mostra:') || CVR.ScuolaPLE.effetti[e]) return; const q = e.slice(7); CVR.ScuolaPLE.effetti[e] = (fine) => { const prima = !!stato[q]; Kit.mostra({ [q]: true }); CVR.Suoni.tono(62, 0.5, 'sawtooth', 0.12); CVR.Suoni.tono(95, 0.25, 'square', 0.08, 0.08); anima(2200, niente, () => { Kit.mostra({ [q]: prima }); fine(); }); }; };
     s.procedure.forEach((p) => {
-      p.inizio = () => { Kit.mostra(Object.assign({}, vuoto, p.stato || {})); if (Kit.polvere) Kit.polvere.accendi(0); if (Kit.ind) Kit.ind.metti(p.ind || []); };
+      p.inizio = () => { CVR.Rischio.azzera(); if (p.agganciato) CVR.Rischio.aggancio = 'si'; Kit.mostra(Object.assign({}, vuoto, p.stato || {})); if (Kit.polvere) Kit.polvere.accendi(0); if (Kit.ind) Kit.ind.metti(p.ind || []); };
       p.passi.concat(p.falsi || []).forEach((q) => { effetto(q.eff); if (q.scelta) { const c = q.scelta; q.chiedi = () => ({ domanda: c[0], voci: c[1].map((v, i) => ({ id: 'v' + i, t: v })), giusta: 'v' + (c[4] || 0), bene: c[2], male: c[3] }); }
-        q.fa = (x, fine) => { if (q.suono === 'motore') CVR.Suoni.motore(q.ms || 1600); else CVR.Suoni[q.suono || 'aggancio'](); if (q.ind && Kit.ind) Kit.ind.metti(q.ind); if (q.polvere && Kit.polvere) Kit.polvere.accendi(q.polvere); const r = q.tiene && x.chi === 'rosa' && x.rosa && x.rosa(); let gt = null; if (r) { gt = new THREE.Group(); q.tiene(gt, h); r.g.add(gt); } anima(r ? Math.max(1800, q.ms || 0) : q.ms || 700, niente, () => { if (gt) r.g.remove(gt); if (q.polvere && Kit.polvere) Kit.polvere.accendi(0); if (q.m) Kit.mostra(q.m); if (q.poi && Kit.ind) Kit.ind.metti(q.poi); fine(); }); }; }); });
+        q.fa = (x, fine) => { if (q.suono === 'motore') CVR.Suoni.motore(q.ms || 1600); else CVR.Suoni[q.suono || 'aggancio'](); if (q.ind && Kit.ind) Kit.ind.metti(q.ind); if (q.polvere && Kit.polvere) Kit.polvere.accendi(q.polvere); const r = q.tiene && x.chi === 'rosa' && x.rosa && x.rosa(); let gt = null; if (r) { gt = new THREE.Group(); q.tiene(gt, h); r.g.add(gt); } anima(r ? Math.max(1800, q.ms || 0) : q.ms || 700, niente, () => { if (gt) r.g.remove(gt); if (q.polvere && Kit.polvere) Kit.polvere.accendi(0); if (q.m) Kit.mostra(q.m); if (q.poi && Kit.ind) Kit.ind.metti(q.poi); if (d.quota && x.chi !== 'rosa' && (q.agg !== undefined || q.k === 'aggancia')) CVR.Rischio.aggancio = q.agg === false ? 'no' : 'si'; fine(); }); }; }); });
     const M = { n: 1, unico: true, nome: d.nome, salto: d.salto, procedure: s.procedure }; CVR.ScuolaModuli.lista.splice(0, 9, M);
     Object.keys(CVR.ScuolaModuli.LUOGHI).forEach((q) => delete CVR.ScuolaModuli.LUOGHI[q]); Object.assign(CVR.ScuolaModuli.LUOGHI, s.luoghi); CVR.ScuolaModuli.diretto = true; CVR.ScuolaModuli.paolo = s.paolo || [2.6, 0, 6.8]; CVR.ScuolaModuli.imbracatura = !!s.imbracatura;
     Object.values(s.luoghi).forEach((l) => { if (!l.fisso) l.st = accanto(l, !!CVR.Siti[d.k].chiuso); });

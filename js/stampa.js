@@ -17,7 +17,7 @@
   document.querySelectorAll('.barra a').forEach((a) => {
     const u = new URL(a.getAttribute('href'), location.href);
     u.searchParams.set('k', K); if (s) u.searchParams.set('s', s);
-    if (q) u.searchParams.set('q', q);
+    if (q) u.searchParams.set('q', q); if (par.has('u')) u.searchParams.set('u', par.get('u'));
     a.href = u.toString();
     if (a.dataset.tipo === tipo) a.classList.add('att');
   });
@@ -52,7 +52,7 @@
   function cantiere(testo) {
     let corpo = '';
     for (let i = 1; i <= 20; i++) corpo += `<tr><td class="n">${i}</td><td></td><td></td><td></td></tr>`;
-    const u = new URL('osserva.html', location.href); u.search = ''; u.searchParams.set('m', 'cantiere'); u.searchParams.set('k', K); if (s) u.searchParams.set('s', s);
+    const u = new URL('osserva.html', location.href); u.search = ''; u.searchParams.set('m', 'cantiere'); u.searchParams.set('k', K); if (par.has('u')) u.searchParams.set('u', par.get('u')); if (s) u.searchParams.set('s', s);
     let qr = '';
     try { const c = qrcode(0, 'M'); c.addData(u.toString()); c.make(); qr = c.createSvgTag({ cellSize: 4, margin: 1, scalable: true, alt: 'Codice QR della pagina per il telefono' }); } catch (e) { qr = ''; }
     return `<div class="foglio"><section class="cantiere">${testata('Osservazione in cantiere')}
@@ -73,7 +73,7 @@
 
   /* richiami a 7 e 30 giorni: quattro biglietti per foglio con il QR della pagina per il telefono */
   function richiamo() {
-    const u = new URL('richiamo.html', location.href); u.search = '';
+    const u = new URL('richiamo.html', location.href); u.search = ''; if (par.has('u')) u.searchParams.set('u', par.get('u'));
     u.searchParams.set('k', K); if (s) u.searchParams.set('s', s); u.searchParams.set('d', giorno); u.searchParams.set('lg', 'it');
     let qr = '';
     try { const c = qrcode(0, 'M'); c.addData(u.toString()); c.make(); qr = c.createSvgTag({ cellSize: 4, margin: 1, scalable: true, alt: 'Codice QR della pagina dei richiami' }); } catch (e) { qr = ''; }

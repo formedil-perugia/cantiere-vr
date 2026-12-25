@@ -1,7 +1,9 @@
 /* La console del docente: tre passi a sinistra, la partita pronta a destra. Una sola cosa piena di colore: il pulsante per partire. */
 #cruscotto { --linea: #dbe2ea; --testo: #222b38; --soft: #566173; padding: 0; background: #eef2f6; color: var(--testo); }
 #cruscotto .testata { border: 0; margin: 0; padding: 0; background: var(--blu); color: #fff; }
-.testata-in { max-width: 1160px; margin: 0 auto; padding: 18px 24px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.testata-in { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 22px; } .testata .logo { height: 62px; width: auto; background: #fff; border-radius: 10px; padding: 7px 10px; flex: none; }
+.testata .titolo { flex: 1 1 auto; min-width: 0; } .chi-entra { text-align: right; font-size: 14px; } .chi-entra b { display: block; font-size: 16px; font-weight: 700; margin-bottom: 4px; } #cruscotto .chi-entra button { background: none; border: 1px solid #8fa3c4; color: #dfe7f3; font-size: 13px; font-weight: 600; padding: 6px 12px; } #cruscotto .chi-entra button:hover { background: rgba(255, 255, 255, .12); }
+.avviso { max-width: 1112px; margin: 16px auto 0; padding: 12px 16px; background: #fff4e8; border: 1px solid #f0c39a; border-radius: 12px; font-size: 15px; font-weight: 600; color: #7c3606; }
 #cruscotto .marchio { color: #ffb27a; font-size: 12px; } #cruscotto h1 { color: #fff; font-size: 28px; margin: 2px 0 0; line-height: 1.15; } #cruscotto .sotto { color: #cfdaea; font-size: 16px; font-weight: 500; }
 .banco { max-width: 1160px; margin: 0 auto; padding: 20px 24px 8px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
 .passi { display: grid; gap: 14px; min-width: 0; }
@@ -12,27 +14,38 @@
 .aiuto { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--soft); } .aiuto a, .elenco a { color: var(--blu2); font-weight: 600; } .aiuto:empty { display: none; }
 .etichetta, .campi label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--testo); }
 
-/* passo 1: gruppi e lavori */
-.schede-gruppi { display: flex; gap: 4px; border-bottom: 1px solid var(--linea); margin-bottom: 14px; }
+/* passo 1: Scuola o Comportamenti */
+.carte.grandi { grid-template-columns: 1fr 1fr; } .carte.grandi span { display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; align-items: center; } .carte.grandi em { grid-row: 1 / 3; width: 52px; height: 52px; border-radius: 14px; background: #eef2f6; color: var(--blu2); display: grid; place-items: center; } .carte.grandi em svg { width: 32px; height: 32px; } .carte.grandi b { font-size: 20px; margin: 0 0 2px; align-self: end; } .carte.grandi small { align-self: start; }
+.carte.grandi input:checked + span em { background: var(--blu2); color: #fff; }
+
+/* passo 2: gruppi, lavori, percorsi */
+.cerca { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; justify-content: space-between; gap: 0 20px; margin: 16px 0 14px; border-bottom: 1px solid var(--linea); } #cruscotto #c-cerca { flex: 0 1 270px; width: 270px; height: 40px; margin: 0 0 8px; font-size: 15px; font-weight: 500; } [hidden] { display: none !important; }
+.schede-gruppi { display: flex; gap: 4px; }
 .schede-gruppi button { border: 0; border-radius: 0; background: none; color: var(--soft); font-weight: 600; font-size: 16px; padding: 10px 14px 12px; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .schede-gruppi button[aria-selected=true] { color: var(--blu); border-color: var(--arancio); font-weight: 700; } .schede-gruppi small { font-weight: 500; font-size: 13px; opacity: .85; }
-.lavori { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; } .lavori[hidden] { display: none; }
+.lavori { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; }
+.percorsi { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; margin-top: 16px; } .percorsi b { display: block; font-size: 16px; font-weight: 700; color: var(--blu); line-height: 1.25; } .percorsi small { font-size: 13px; color: var(--soft); font-weight: 500; }
+.tappe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } .percorsi label, .tappe label { position: relative; margin: 0; cursor: pointer; display: block; height: 100%; } .percorsi input, .tappe input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.percorsi label > span { display: block; height: 100%; padding: 12px 14px; border: 2px solid var(--linea); border-radius: 12px; } .tappe label > span { display: flex; align-items: center; gap: 10px; min-height: 56px; height: 100%; padding: 8px 12px; border: 2px solid var(--linea); border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--testo); } .tappe i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #e7ecf2; color: var(--blu); font: 700 13px/24px Montserrat, Arial, sans-serif; text-align: center; } .tappe svg { flex: none; width: 26px; height: 26px; color: var(--blu2); }
+.percorsi label:hover > span, .tappe label:hover > span { border-color: #9db4cc; } .percorsi input:checked + span, .tappe input:checked + span { border-color: var(--blu2); background: #eaf3fb; box-shadow: inset 0 0 0 1px var(--blu2); } .tappe input:checked + span i { background: var(--blu2); color: #fff; }
 .lavori label, .carte label, .seg label { position: relative; margin: 0; cursor: pointer; } .lavori input, .carte input, .seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.lavori label > span { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; height: 100%; min-height: 92px; padding: 12px; border: 2px solid var(--linea); border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--testo); }
+.lavori label > span { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; height: 100%; min-height: 92px; padding: 12px 10px; border: 2px solid var(--linea); border-radius: 12px; font-size: 14.5px; font-weight: 600; line-height: 1.25; color: var(--testo); }
 .lavori svg { width: 32px; height: 32px; color: var(--blu2); flex: none; }
 .icona { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lavori label:hover > span, .carte label:hover > span { border-color: #9db4cc; }
 .lavori input:checked + span, .carte input:checked + span { border-color: var(--blu2); background: #eaf3fb; box-shadow: inset 0 0 0 1px var(--blu2); color: var(--blu); }
 #cruscotto input:focus-visible + span, #cruscotto button:focus-visible, #cruscotto summary:focus-visible { outline: 3px solid var(--arancio); outline-offset: 2px; }
 
-/* passo 2: come si gioca */
+/* passo 3: come si gioca */
 .carte { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; } .carte [hidden] { display: none; }
 .carte label > span { display: block; height: 100%; padding: 14px; border: 2px solid var(--linea); border-radius: 12px; } .carte b { display: block; font-size: 17px; font-weight: 700; color: var(--blu); margin-bottom: 4px; } .carte small { font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--soft); }
 .seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 3px; gap: 3px; background: #e7ecf2; border-radius: 11px; } .seg span { display: block; padding: 10px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; color: #3d4858; text-align: center; white-space: nowrap; }
 .seg input:checked + span { background: #fff; color: var(--blu); font-weight: 700; box-shadow: 0 1px 3px rgba(31, 56, 100, .28); }
-.dettaglio { display: none; margin-top: 16px; } .come-facile .per-facile, .come-completa .per-completa, .come-modulo .per-modulo { display: block; } .per-scuola { display: none; } .come-scuola .per-scuola { display: block; }
+.dettaglio { display: none; margin-top: 16px; } .come-facile .per-facile, .come-completa .per-completa, .come-modulo .per-modulo { display: block; } .per-scuola, .per-comportamenti { display: none; } .come-scuola .per-scuola { display: block; } .come-comportamenti .per-comportamenti { display: grid; }
+.come-scuola .tre-volte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; counter-reset: v; } .tre-volte li { counter-increment: v; padding: 12px 14px; border-radius: 12px; background: #f3f6f9; } .tre-volte b { display: block; font-size: 16px; color: var(--blu); } .tre-volte b::before { content: counter(v) '. '; } .tre-volte small { font-size: 14px; color: var(--soft); font-weight: 500; line-height: 1.4; }
+.errore-mortale { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--linea); }
 
-/* passo 3 e cassetti */
+/* passo 4 e cassetti */
 .campi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .campi.due { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 16px; }
 #cruscotto input[autocomplete], #cruscotto select { margin: 6px 0 0; width: 100%; height: 46px; padding: 0 12px; border: 1px solid #b9c5d3; border-radius: 10px; background: #fff; font: 600 16px Montserrat, Arial, sans-serif; color: var(--testo); }
 #cruscotto input[autocomplete]:focus, #cruscotto select:focus { outline: 3px solid var(--arancio); outline-offset: 1px; border-color: transparent; }
@@ -48,7 +61,7 @@
 
 /* a destra: la partita pronta */
 .via { position: sticky; top: 20px; background: #fff; border: 1px solid var(--linea); border-radius: 16px; overflow: hidden; }
-.via-scheda { padding: 20px; } .via-icona { width: 60px; height: 60px; border-radius: 14px; background: #eaf3fb; color: var(--blu2); display: grid; place-items: center; } .via-icona svg { width: 38px; height: 38px; }
+.via-scheda { padding: 20px; } .via-percorso { margin: 0 0 14px; font-size: 14px; font-weight: 700; color: #a8480c; } .via-icona { width: 60px; height: 60px; border-radius: 14px; background: #eaf3fb; color: var(--blu2); display: grid; place-items: center; } .via-icona svg { width: 38px; height: 38px; }
 .via h2 { margin: 14px 0 4px; font-size: 21px; line-height: 1.25; font-weight: 700; color: var(--blu); } .via h2::first-letter { text-transform: uppercase; } #v-breve { margin: 0; font-size: 14px; line-height: 1.45; color: var(--soft); }
 #v-dati { margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 15px; } #v-dati dt { color: var(--soft); } #v-dati dd { margin: 0; font-weight: 600; text-align: right; } #v-dati .si { color: #1e7a3c; } #v-dati .no { color: #a8480c; }
 .via-pulsanti { padding: 0 20px 20px; display: grid; gap: 10px; } #cruscotto button.grande { flex: none; width: 100%; padding: 16px; font-size: 18px; border-radius: 12px; background: #c9560a; box-shadow: none; } #cruscotto button.grande:hover:not(:disabled) { background: #ad4806; }
@@ -63,6 +76,14 @@
   .campi { grid-template-columns: 1fr 1fr; } .campi label:last-child { grid-column: 1 / -1; } .campi.due { flex-direction: column; } .passo { padding: 16px; } .cassetto { padding: 0 16px; } .lavori { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .carte { grid-template-columns: 1fr; } .seg { display: flex; } .seg label { flex: 1 1 auto; } .seg span { padding: 10px 8px; } .cassetto summary { flex-wrap: wrap; position: relative; padding-right: 26px; } .cassetto summary::after { position: absolute; right: 4px; top: 24px; } .cassetto summary small { flex-basis: 100%; }
   .schede-gruppi { overflow-x: auto; } .schede-gruppi button { white-space: nowrap; padding: 10px; }
 }
+@media (max-width: 900px) { .testata .logo { height: 46px; padding: 5px 7px; } #cruscotto h1 { font-size: 21px; } .chi-entra b { font-size: 13px; } .carte.grandi { grid-template-columns: 1fr; } .come-scuola .tre-volte { grid-template-columns: 1fr; } .avviso { margin: 12px 14px 0; } .cerca { flex-direction: column-reverse; align-items: stretch; } #cruscotto #c-cerca { width: 100%; flex: none; } .via-percorso { margin: 0; font-size: 13px; } }
+
+/* accesso: una cosa sola da fare */
+#accesso { position: fixed; inset: 0; z-index: 25; overflow-y: auto; display: grid; place-items: center; padding: 24px 16px; background: var(--blu); }
+.acc-scheda { width: min(440px, 100%); background: #fff; border-radius: 20px; padding: 30px 32px 24px; } .acc-scheda img { display: block; width: 230px; height: auto; margin: 0 0 22px; } .acc-scheda h1 { font-size: 28px; margin: 0 0 6px; } .acc-scheda p { margin: 0 0 18px; font-size: 16px; line-height: 1.45; color: #444e5e; } .acc-scheda label { font-size: 15px; margin: 0 0 6px; }
+.acc-scheda input { width: 100%; height: 58px; margin: 0; padding: 0 14px; border: 2px solid #b9c5d3; border-radius: 12px; font: 700 24px/1 Montserrat, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--blu); } .acc-scheda input::placeholder { color: #a9b4c2; font-weight: 600; } .acc-scheda input:focus { outline: 3px solid var(--arancio); outline-offset: 1px; border-color: transparent; }
+.acc-scheda button.grande { width: 100%; margin: 14px 0 0; padding: 16px; font-size: 19px; background: #c9560a; box-shadow: none; } .acc-scheda button.grande:hover:not(:disabled) { background: #ad4806; } #acc-esito { min-height: 24px; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: #a3260e; } .acc-scheda .acc-nota { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid #dbe2ea; font-size: 13px; color: #566173; }
+#velo-segui .via-percorso { font-size: 16px; margin: 0 0 6px; } #velo-segui button.grande { width: 100%; margin: 8px 0 14px; background: #c9560a; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { #cruscotto * { transition: none !important; } }
 .affiancati { display: flex; flex-wrap: wrap; gap: 0 32px; } .affiancati .dettaglio { flex: 1 1 290px; min-width: 0; }
 #cruscotto .scelta input { accent-color: var(--blu2); } #cruscotto .scelta small { padding-left: 34px; }

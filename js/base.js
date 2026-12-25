@@ -10,7 +10,7 @@
   const CHIAVE = 'cvr_impostazioni';
   CVR.impostazioni = {
     sessione: '', squadra: '', livello: 'Base', modalita: 'subito',
-    mano: 'destra', posizione: 'piedi', scriptUrl: '', definizione: '', traguardo: CONF.traguardoClasse || 85,
+    mano: 'destra', posizione: 'piedi', scriptUrl: '', definizione: '', vuoto: 'completa', percorso: null, traguardo: CONF.traguardoClasse || 85,
     lingua: 'it', nAnomalie: 0, cantiere: 'copertura', facile: 0, minutiFacile: 8, opzioni: {}
   };
   /* ---------- definizione: quattro gradi, dal più leggero al più dettagliato ---------- */
@@ -43,7 +43,9 @@
     { k: 'domandeAula', g: 'Fine partita', t: 'Domande per l\'aula nell\'epilogo', v: true },
     { k: 'voce', g: 'Voce e lingua', t: 'Voce', d: 'italiano, inglese, francese e spagnolo', v: true },
     { k: 'chiave', g: 'Voce e lingua', t: 'Con la voce, poche parole nei pannelli', d: 'la voce legge il resto', v: true },
-    { k: 'salto', g: 'Fine partita', t: 'Salto nel tempo', d: 'solo nelle fasi sulla salute: trenta secondi, vent\'anni dopo; il corsista può saltarlo', v: true }
+    { k: 'salto', g: 'Fine partita', t: 'Salto nel tempo e doppio finale', d: 'solo nelle fasi sulla salute: trenta secondi, vent\'anni dopo; il corsista può saltarlo', v: true },
+    { k: 'tentazione', g: 'Partita', t: 'La scorciatoia', d: 'a metà giro un collega ha fretta: alla fine si vede quanti secondi si risparmiano', v: true },
+    { k: 'ripasso', g: 'Partita', t: 'Ripasso tra una scena e l\'altra', d: 'nei percorsi, una domanda sulla scena di prima', v: true }
   ];
   CVR.LINGUE = [
     { c: 'it', n: 'Italiano', voce: true }, { c: 'en', n: 'English', voce: true }, { c: 'fr', n: 'Français', voce: true },
@@ -68,7 +70,7 @@
   /* una funzione è accesa? */
   CVR.opz = (k) => (CVR.facileOra && k in SPENTE ? SPENTE[k] : CVR.impostazioni.opzioni[k] !== false);
   /* ---------- Partita facile: 5 o 8 minuti. Non tocca il board: finché si gioca, queste voci valgono così ---------- */
-  const SPENTE = { memoria: false, sicurezza: false, calano: false, mani: false, vento: false, caduta: false, previsione: false, hawthorne: false, imprevisti: false, squadra: false, piano: false, distintivi: false, domandeAula: false, regista: false, rosa: true, giorno: true, caso: true, chiave: true };
+  const SPENTE = { memoria: false, sicurezza: false, calano: false, mani: false, vento: false, caduta: false, previsione: false, hawthorne: false, imprevisti: false, squadra: false, tentazione: false, piano: false, distintivi: false, domandeAula: false, regista: false, rosa: true, giorno: true, caso: true, chiave: true };
   CVR.facile = () => (CVR.Cantiere && CVR.Cantiere.scuola ? 0 : [5, 8].includes(Number(CVR.impostazioni.facile)) ? Number(CVR.impostazioni.facile) : 0);
   CVR.facileOra = 0;   // si fissa all'inizio di ogni partita
   /* opzioni del board in poche lettere, per il link che manda il gioco al visore */
@@ -212,12 +214,14 @@
     async carica() {
       try { const r = await fetch('data/voci.json', { cache: 'no-cache' }); this.elenco = await r.json(); } catch (e) { this.elenco = {}; }
       // le fasi di lavoro hanno la loro voce, un file per fase: si scarica solo quella scelta
-      if (CVR.Cantiere && CVR.Cantiere.fase) { try { const r = await fetch('data/voci-fasi.json', { cache: 'no-cache' }); this.fasi = await r.json(); } catch (e) { this.fasi = null; } }
+      try { const r = await fetch('data/voci-fasi.json', { cache: 'no-cache' }); this.fasi = await r.json(); } catch (e) { this.fasi = null; }
     },
     pezzo(it) {
       const l = CVR.Lingua.codice, e = this.elenco && this.elenco[l], h = CVR.impronta(it), f = this.fasi && this.fasi[l];
       if (f) for (const k of [CVR.Cantiere.k, 'comuni']) if (f[k] && f[k][h]) return [f[k][h][0], f[k][h][1], 'voci/' + l + '/' + k + '.mp3'];
-      return e && e.frasi && e.frasi[h] ? [e.frasi[h][0], e.frasi[h][1], 'voci/' + l + '.mp3'] : null;
+      if (e && e.frasi && e.frasi[h]) return [e.frasi[h][0], e.frasi[h][1], 'voci/' + l + '.mp3'];
+      if (f) for (const k in f) if (f[k][h]) return [f[k][h][0], f[k][h][1], 'voci/' + l + '/' + k + '.mp3'];   // domanda sulla scena di prima
+      return null;
     },
     disponibile(it) { return !!(CVR.opz('voce') && this.pezzo(it)); },
     lettore(file) {

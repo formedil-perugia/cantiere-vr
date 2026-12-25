@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const CONF = window.CVR_CONFIG || {};
-  const URL_FOGLIO = (CONF.urlFoglio || '').trim();
+  const URL_FOGLIO = (CONF.foglioDaLink ? CONF.foglioDaLink() : CONF.urlFoglio || '').trim();
   const VERSIONE = CONF.versione || 'Versione 0.3';
   const $ = (id) => document.getElementById(id);
   const par = new URLSearchParams(location.search);
@@ -110,7 +110,7 @@
   function linkRichiamo(giorni, cod) {
     const u = new URL(location.href); u.search = ''; u.hash = '';
     u.searchParams.set('k', K); u.searchParams.set('r', String(giorni)); if (sessione) u.searchParams.set('s', sessione);
-    u.searchParams.set('c', cod); u.searchParams.set('d', giornoCorso); u.searchParams.set('lg', lingua);
+    if (par.has('u')) u.searchParams.set('u', par.get('u')); u.searchParams.set('c', cod); u.searchParams.set('d', giornoCorso); u.searchParams.set('lg', lingua);
     return u.toString();
   }
   function eventi(cod, hhmm) {

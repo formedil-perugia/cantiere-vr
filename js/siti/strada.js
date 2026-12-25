@@ -55,6 +55,7 @@
       const semaf = [[-20.9, 9.9], [23.1, 1.5]].map(([x, z]) => ({ r: luce(x, 2.62, z, 0xff2a1a), v: luce(x, 2.08, z, 0x18c050) }));
       const accendi = (k, verde) => { semaf[k].r.material.color.set(verde ? 0x3a0d0a : 0xff2a1a); semaf[k].v.material.color.set(verde ? 0x30ff70 : 0x0a3315); };
       U.postazione(h, false);
+      U.cartelloCantiere(h, 'Asfaltatura stradale', ['Traffico alternato a una corsia', 'Alta visibilità obbligatoria'], [6.6, 13.4], -0.5);
       if (!h.leggera) { [[-34, -8, 6], [-22, -14, 5.2], [-8, -9, 5.8], [6, -16, 6.4], [17, -7, 5.2], [30, -12, 6], [-30, 24, 5.4], [-9, 27, 6], [12, 24, 5.4], [28, 21, 6]].forEach(([x, z, a]) => h.albero(x, z, a, false)); [[-2, -20], [1.5, -21], [22, 27]].forEach(([x, z]) => h.albero(x, z, 8, true)); h.palazzo(-14, -32, 13, 6.4, 9, 'facciata1'); }
       for (let x = -56; x < 60; x += 8) { h.aggiungi('vari', h.scatola(0.1, 0.85, 0.1, x, 0.42, 0.45), '#8d949a'); } h.aggiungi('vari', h.scatola(116, 0.28, 0.05, 2, 0.66, 0.52), '#a9b0b5');   // guardrail dall'altra parte
       h.ostacolo(6.4, 3, 3.2, 2.2, 1.5, 7.6); h.ostacolo(7.8, 2.8, 2.5, -6, 1.4, 7.6); h.ostacolo(3.6, 2.8, 1.7, 8.3, 1.4, 7.7); h.ostacolo(5.6, 2.4, 2.1, -41, 1.2, 11.4); h.ostacolo(1.6, 1, 0.9, 12.5, 0.5, 11.4); h.ostacolo(400, 0.02, 400, 0, -0.02, 0);
