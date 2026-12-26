@@ -135,7 +135,7 @@
     const ids = d.anomalie.map((a, i) => A0(i + 1)), liv = (l) => ids.filter((q, i) => l.includes(d.anomalie[i].liv || 'Base'));
     CVR.Siti[k] = {
       fisse: { Base: liv(['Base']), Intermedio: liv(['Base', 'Intermedio']), Avanzato: ids }, fissi: d.fissi || [],
-      scena(h, S) { d.scena(h, S, Kit); if (!SCUOLA && d.anomalie.some((x) => x.sempre)) { const g = new THREE.Group(); h.root.add(g); d.anomalie.forEach((x) => x.sempre && x.sempre(g, h)); CVR.fondi(g); } if (d.indicatori) Kit.ind = Kit.pannelloIndicatori(h, d.indicatori.voci, ...d.indicatori.dove); if (SCUOLA) scuola(d); else S.oss = Object.assign({ direzione: Math.PI, verso: Math.PI, vel: 1.3, operaio: {} }, d.osserva(S, Kit)); },
+      scena(h, S) { d.scena(h, S, Kit); if (!SCUOLA && d.anomalie.some((x) => typeof x.sempre === 'function')) { const g = new THREE.Group(); h.root.add(g); d.anomalie.forEach((x) => typeof x.sempre === 'function' && x.sempre(g, h)); CVR.fondi(g); } if (d.indicatori) Kit.ind = Kit.pannelloIndicatori(h, d.indicatori.voci, ...d.indicatori.dove); if (SCUOLA) scuola(d); else S.oss = Object.assign({ direzione: Math.PI, verso: Math.PI, vel: 1.3, operaio: {} }, d.osserva(S, Kit)); },
       segnali(add, M, S) {
         if (SCUOLA) return; const g = d.gate.dove;
         M.segnaleAggancio = add('terra', d.gate.t, P3(g[0], g[1], g[2]), () => CVR.Gioco.agganciaGiocatore(), '#E8711A');

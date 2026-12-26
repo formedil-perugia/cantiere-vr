@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#E8711A">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icona-192.png">
-  <link rel="stylesheet" href="css/stile.css?v=1.0">
-  <link rel="stylesheet" href="css/console.css?v=1.0">
-  <script src="js/config.js?v=1.0"></script>
-  <script src="js/accesso.js?v=1.0" defer></script>
+  <link rel="stylesheet" href="css/stile.css?v=1.1">
+  <link rel="stylesheet" href="css/console.css?v=1.1">
+  <script src="js/config.js?v=1.1"></script>
+  <script src="js/accesso.js?v=1.1" defer></script>
 </head>
 <body>
   <div id="caricamento">Cantiere VR</div>
@@ -25,7 +25,7 @@
       <input id="acc-codice" name="codice" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-describedby="acc-esito">
       <button id="acc-entra" class="grande" type="submit">Entra</button>
       <p id="acc-esito" role="alert"></p>
-      <p class="acc-nota">Il codice lo dà Formedil Perugia.<br>Powered by Mbro3D</p>
+      <p class="acc-nota">Il codice lo dà Formedil Perugia. Non ce l'hai? <a href="guida.html">Guarda che cos'è il Cantiere VR</a><br>Powered by Mbro3D</p>
     </form>
   </section>
 
@@ -34,7 +34,7 @@
       <div class="testata-in">
         <img class="logo" src="img/logo-formedil.png" width="1024" height="347" alt="Formedil Perugia, scuola edile">
         <div class="titolo"><h1>Cantiere VR</h1><p class="sotto">Scegli che cosa fare, scegli il lavoro, comincia.</p></div>
-        <div class="chi-entra"><b id="t-scuola"></b><button id="b-cambia-scuola" type="button">Cambia codice</button></div>
+        <div class="chi-entra"><b id="t-scuola"></b><a class="b-guida" href="guida.html">Guida</a><button id="b-cambia-scuola" type="button">Cambia codice</button></div>
       </div>
     </header>
     <p id="avviso-scadenza" class="avviso nascosto"></p>
@@ -107,7 +107,7 @@
           </div>
           <label class="in-riga">Traguardo della classe: passaggi sicuri dopo il feedback <input id="c-traguardo" type="number" min="50" max="100" step="5" autocomplete="off"> %</label>
           <h3>Da stampare o aprire</h3>
-          <ul class="elenco"><li><a href="img/ple-schema.pdf" target="_blank" rel="noopener">schema A4 della PLE</a></li><li><a href="#" id="l-checklist">check list per l'aula</a></li><li><a href="#" id="l-ruoli">carte dei ruoli</a></li><li><a href="#" id="l-cantiere-carta">osservazione in cantiere (carta)</a></li><li><a href="#" id="l-cantiere-tel">osservazione in cantiere (telefono)</a></li><li><a href="#" id="l-richiamo-carta">richiami a 7 e 30 giorni (carta)</a></li></ul>
+          <ul class="elenco"><li><a href="guida.html">guida per chi insegna</a></li><li><a href="guida.html#scaletta-pronta">scaletta della lezione, già con gli orari</a></li><li><a href="img/ple-schema.pdf" target="_blank" rel="noopener">schema A4 della PLE</a></li><li><a href="#" id="l-checklist">check list per l'aula</a></li><li><a href="#" id="l-ruoli">carte dei ruoli</a></li><li><a href="#" id="l-cantiere-carta">osservazione in cantiere (carta)</a></li><li><a href="#" id="l-cantiere-tel">osservazione in cantiere (telefono)</a></li><li><a href="#" id="l-richiamo-carta">richiami a 7 e 30 giorni (carta)</a></li></ul>
         </details>
 
         <details class="passo cassetto" id="foglio">

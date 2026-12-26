@@ -2,7 +2,7 @@
    Impostazioni comuni a tutte le pagine: gioco, telefono, stampa.
    Se l'app web del Foglio Google cambia indirizzo, basta cambiarlo qui. */
 window.CVR_CONFIG = {
-  v: '1.0',   // in coda ai nomi dei file: dopo un aggiornamento il browser non usa quelli vecchi
+  v: '1.1',   // in coda ai nomi dei file: dopo un aggiornamento il browser non usa quelli vecchi
   // app web del Foglio «VR Ogni gesto conta - collegamenti e risultati» (Apps Script, termina con /exec)
   urlFoglio: 'https://script.google.com/macros/s/AKfycbzEE_gMBIo6Xgh0KBEvcD9CE-cjqEhMj3B55Bsuy-jMZQBuLmBPZC3AodruAVhmkDGxjA/exec',
   // telefoni e stampe delle altre scuole: nel link viaggia solo il codice del loro Foglio (u), mai un indirizzo intero
@@ -12,7 +12,7 @@ window.CVR_CONFIG = {
   urlGioco: 'https://formedil-perugia.github.io/cantiere-vr/',
   // traguardo comune della classe: media della % di passaggi sicuri dopo il feedback
   traguardoClasse: 85,
-  versione: 'Versione 1.0 · 25/12/2026',
+  versione: 'Versione 1.1 · 25/12/2026',
   // cantieri del gioco: riga osservata e parole per telefoni, stampe e regia
   cantieri: {
     copertura: { nome: 'Copertura', riga: 'OP-024-4.4', testo: 'Aggancia il cordino alla linea vita prima di salire sulla copertura.', S: 'se si aggancia prima di salire', R: 'se sale senza agganciarsi', NA: 'se nessuno sale', si: 'Si aggancia', no: 'Non si aggancia', chi: 'Chi si aggancia?', arriva: 'sta arrivando all\'accesso',

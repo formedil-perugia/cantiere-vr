@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cantiere VR · Guida per chi insegna</title>
+  <meta name="description" content="Che cos'è il Cantiere VR di Formedil Perugia, come si gioca e come si porta in un corso sulla sicurezza. Con la scaletta della lezione già pronta.">
+  <meta name="theme-color" content="#1F3864">
+  <link rel="icon" href="img/icona-192.png">
+  <link rel="preload" href="font/Aleo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/guida.css?v=1.1">
+  <script>window.CVR_SOLO_ACCESSO = true;</script>
+  <script src="js/config.js?v=1.1" defer></script>
+  <script src="js/accesso.js?v=1.1" defer></script>
+  <script src="js/guida-scaletta.js?v=1.1" defer></script>
+  <script src="js/guida-pagina.js?v=1.1" defer></script>
+</head>
+<body>
+<a class="salta" href="#introduzione">Vai al testo</a>
+<header class="cima">
+  <div class="cima-in">
+    <a class="logo" href="index.html" aria-label="Formedil Perugia, apri il Cantiere VR"><img src="img/logo-formedil.png" width="1024" height="347" alt="Formedil Perugia, scuola edile"></a>
+    <p><b>Cantiere VR</b>Guida per chi insegna. <span>Ideazione e progetto: Marco Ambrogi</span></p>
+    <nav aria-label="Azioni"><a class="pdf" href="guida/presentazione-cantiere-vr.pdf" download="Presentazione Cantiere VR.pdf">Scarica il PDF</a><a class="gioco" href="index.html">Apri il gioco</a></nav>
+  </div>
+</header>
+
+<section class="apertura" id="apertura" aria-labelledby="ap-titolo">
+  <div class="ap-testo">
+    <h1 id="ap-titolo">«Mi raccomando, <span class="x">stai attento.</span>»</h1>
+    <p class="ap-che">Franco è sul tetto con il cordino alla cintura. Che cosa gli dici?</p>
+    <div class="ap-frasi" role="group" aria-label="Scegli una frase">
+      <button type="button" data-si="0" data-esito="Franco annuisce. Il cordino resta alla cintura.">«Franco, stai attento.»</button>
+      <button type="button" data-si="0" data-esito="«Certo», dice Franco. Il cordino resta alla cintura.">«Mi raccomando, lavora in sicurezza.»</button>
+      <button type="button" data-si="1" data-esito="Franco si ferma. Poi si aggancia.">«Prima del prossimo passo, aggancia il cordino alla linea vita.»</button>
+    </div>
+  </div>
+  <div class="ap-foto">
+    <img id="ap-no" src="guida/intro_no.webp" width="1200" height="750" alt="Franco sul tetto: il cordino è arrotolato alla cintura" fetchpriority="high">
+    <img id="ap-si" class="via" src="guida/intro_si.webp" width="1200" height="750" alt="" aria-hidden="true">
+    <p id="ap-esito" role="status"></p>
+  </div>
+</section>
+
+<div class="corpo">
+  <nav class="indice" aria-label="Indice della guida">
+    <button type="button" id="ind-apri" aria-expanded="false" aria-controls="ind-lista"><span>Indice</span><b id="ind-qui">Introduzione</b></button>
+    <div id="ind-lista"><p class="ind-prima"><a href="#introduzione">Introduzione</a></p><ol class="ind"><li class="ind-parte" data-parte="1"><a href="#parte-1"><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#c9560b" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 1"><path d="M12 8 L9 82"/></svg><b>Capire</b></a><ul><li><a href="#che-cose">Che cos'è</a></li><li><a href="#partita">Una partita</a></li><li><a href="#perche">Perché funziona</a></li><li><a href="#cominciare">Che cosa serve</a></li></ul></li><li class="ind-parte chiusa" data-parte="2"><a href="#parte-2"><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#c9560b" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 2"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/></svg><b>Preparare</b></a><ul><li><a href="#aula">L'aula</a></li><li><a href="#prima-volta">Prima volta</a></li><li><a href="#console">La console</a></li><li><a href="#prova-console">Prova la console</a></li><li><a href="#scegliere">Quale partita</a></li><li><a href="#chi-no">Chi può giocare</a></li><li><a href="#prova-generale">Prova generale</a></li></ul></li><li class="ind-parte chiusa" data-parte="3"><a href="#parte-3"><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#c9560b" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 3"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/><path d="M54 8 L51 82"/></svg><b>Fare lezione</b></a><ul><li><a href="#nel-corso">Nel corso: le regole</a></li><li><a href="#cinque-mosse">Cinque mosse</a></li><li><a href="#turni">I turni</a></li><li><a href="#scaletta-pronta">La tua scaletta</a></li><li><a href="#parole">Le parole</a></li><li><a href="#prova-frase">Prova una frase</a></li><li><a href="#debriefing">Il debriefing</a></li><li><a href="#dopo">Dopo il corso</a></li><li><a href="#lingue">Più lingue</a></li><li><a href="#problemi">Se va storto</a></li></ul></li><li class="ind-parte chiusa" data-parte="4"><a href="#parte-4"><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#c9560b" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 4"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/><path d="M54 8 L51 82"/><path d="M75 8 L72 82"/></svg><b>Le 54 scene</b></a><ul><li><a href="#scene">Cerca una scena</a></li></ul></li><li class="ind-parte chiusa" data-parte="5"><a href="#parte-5"><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#c9560b" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 5"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/><path d="M54 8 L51 82"/><path d="M75 8 L72 82"/><path d="M2 70 L84 20"/></svg><b>Da stampare</b></a><ul><li><a href="#check">Check list</a></li><li><a href="#regole">Regole del visore</a></li><li><a href="#fonti">Fonti</a></li></ul></li></ol></div>
+  </nav>
+  <main id="testo">
+    <div class="parte" id="p1"><section class="cap intro" id="introduzione" data-parte="1" data-titolo="«Stai attento»" data-breve="Introduzione">
+  <h2 class="solo-voce">Introduzione</h2>
+  <div class="voce">
+    <p>Quante volte l'hai detta, questa frase?<br>E quanti cordini ha agganciato, fino a oggi?</p>
+    <p>Te lo dico io: zero.</p>
+    <p>Succede perché chi ti ascolta, quando sente «stai attento», si fa una domanda sola: attento a cosa? La risposta non c'è. E allora torna a fare quello che stava facendo, con in più la soddisfazione di averti dato retta.</p>
+    <p>Adesso leggi questa.</p>
+    <p class="giusta">«Prima di mettere il piede sul tetto, aggancia il cordino alla linea vita.»</p>
+    <p>L'hai visto? Per un attimo hai avuto in testa un piede e un gancio. Anche se sei in ufficio, con il caffè in mano. Le parole precise fanno questo: accendono un'immagine, e l'immagine ha già dentro il gesto.</p>
+    <p>Le parole muovono le mani. A patto di scegliere quelle giuste.</p>
+    
+    <p class="stacco">C'è un guaio, però. In aula annuiscono tutti. Annuiscono benissimo. Poi arriva lunedì, con qualcuno che dice «tanto ci metto un attimo», e l'aula è lontana.</p>
+    <p>Per questo ti serve un posto dove quell'attimo si possa vivere. Un posto dove puoi sbagliare, cadere di sotto, e poi toglierti il visore e raccontarlo.</p>
+    <p>Quel posto adesso ce l'hai. Si chiama Cantiere VR.</p>
+    <p>Dentro trovi cinquantaquattro lavori, una squadra che a volte si aggancia e a volte no, e una domanda che torna sempre: che cosa dici, adesso, a quella persona lì? Funziona come in cantiere. Se dici «ragazzi, mi raccomando», al giro dopo non cambia niente. Se dici il gesto e il momento, al giro dopo si agganciano.</p>
+    <p>Questa guida ti accompagna in due passi. Prima capisci come funziona, e ti basta mezz'ora. Poi lo porti nel tuo corso, con le parole che servono.</p>
+    <p>Una richiesta, prima di girare pagina. La prossima volta che ti scappa «stai attento», fermati. Fatti la domanda che si farebbe chi ti ascolta: attento a cosa?</p>
+    <p class="fine">E poi di' quello.</p>
+  </div>
+</section>
+
+<div class="fascia" id="parte-1"><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#ff9d57" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 1"><path d="M12 8 L9 82"/></svg><div><h2>Capire</h2><p>Che cos'è, come si gioca, perché funziona</p></div></div><section class="cap" id="che-cose" data-parte="1" data-titolo="Che cos'è il Cantiere VR" data-breve="Che cos'è">
+  <h2>Che cos'è il Cantiere VR</h2>
+  <p class="guida">Un cantiere virtuale per il visore Meta Quest 3. Si apre dal browser del visore, senza installare niente.</p>
+  <p>Chi lo indossa si trova su un tetto, oppure in una stanza piena di polvere. Attorno c'è una squadra che lavora. A volte lavora bene, a volte no.</p>
+  <p>L'idea è di <b>Marco Ambrogi</b>, tecnico della sicurezza e docente di Formedil Perugia. Nasce dal suo libro «Ogni gesto conta»: ogni pericolo e ogni gesto del gioco viene da una riga delle nostre 727 schede per il POS. Quello che si vede nel visore si ritrova poi nel documento che sta in cantiere.</p>
+  <h3>Due modi di usarlo</h3>
+  <div class="due modi">
+    <div>
+      <figure class="foto"><img loading="lazy" src="guida/scuola.webp" alt="Rosa, la capocantiere, mostra quando aprire il varco per ricevere un carico in quota" width="1120" height="700"></figure>
+      <h4>Scuola: si impara il lavoro</h4>
+      <p>Rosa, la capocantiere, mostra ogni passo e spiega il perché. Poi si prova con la guida. Alla fine si prova in autonomia, senza indizi: chi sbaglia vede che cosa succede e riparte da lì.</p>
+      <p class="dato">50 scene, 7-9 minuti</p>
+    </div>
+    <div>
+      <figure class="foto conpan"><img loading="lazy" src="guida/comportamenti.webp" alt="Franco sul tetto, con il cordino agganciato alla linea vita" width="1120" height="700"><img loading="lazy" class="pan" src="guida/cartellina.webp" alt="La cartellina nella mano di chi gioca, con le tacche sicura, a rischio e non applicabile" width="640" height="560"></figure>
+      <h4>Comportamenti: si osserva chi lavora</h4>
+      <p>Chi gioca fa il preposto per un turno. Trova i pericoli, guarda la squadra ripetere lo stesso gesto, conta quante volte è sicuro e dice due frasi. Poi torna a contare: così vede se le frasi hanno funzionato.</p>
+      <p class="dato">54 scene, 10-15 minuti. Nella versione facile, 5 o 8</p>
+    </div>
+  </div>
+  <h3>Chi sbaglia dove si muore, ricomincia</h3>
+  <p>Chi cammina nel vuoto senza essersi agganciato cade, e la partita finisce. Può rivedere i dieci secondi prima, fino alla decisione sbagliata. Chi è agganciato nel punto giusto resta appeso, chiama i soccorsi e continua. Se la caduta dà fastidio si può rendere leggera, oppure spegnere.</p>
+  <h3>L'aula lavora quanto chi gioca</h3>
+  <p>Mentre una persona è nel visore, le altre guardano la TV e contano gli stessi gesti dal telefono. Alla fine si confrontano tre numeri: quello di chi ha giocato, quello dell'aula, quello vero. La discussione parte da lì.</p>
+  <p>Nessun nome: si contano i passaggi, non le persone. Il risultato è della squadra.</p>
+</section>
+
+<section class="cap" id="partita" data-parte="1" data-titolo="Una partita, minuto per minuto" data-breve="Una partita">
+  <h2>Una partita, minuto per minuto</h2>
+  <p class="guida">Questa è la partita completa di Comportamenti, livello Base. Dura circa tredici minuti.</p>
+  <ol class="minuti">
+    <li><b class="min">0</b><div><h4>Rosa affida il giro</h4><p>Si indossano l'elmetto, con il sottogola allacciato, e i DPI di quel lavoro. È già il primo gesto sicuro.</p></div></li>
+    <li><b class="min">2</b><div><h4>Il giro</h4><p>Si cercano i pericoli in mezzo a tante cose in regola. Per ognuno si decide: è un gesto di chi lavora o una mancanza del cantiere?</p></div><img loading="lazy" src="guida/segnalazione.webp" alt="Pannello del gioco: Che cosa hai visto? Un gesto a rischio di chi lavora oppure una carenza del cantiere" width="1100" height="640"></li>
+    <li><b class="min">6</b><div><h4>L'osservazione</h4><p>La squadra ripete il lavoro per sei volte. Si guarda un gesto solo e si segna una tacca a ogni passaggio: sicura, a rischio, non applicabile.</p></div></li>
+    <li><b class="min">9</b><div><h4>Le due frasi</h4><p>Una per chi ha sbagliato, una per chi ha fatto bene. Se sono precise, la squadra cambia.</p></div><img loading="lazy" src="guida/feedback.webp" alt="Pannello del gioco: comportamenti sicuri al 40 per cento e tre frasi tra cui scegliere" width="1100" height="820"></li>
+    <li><b class="min">10</b><div><h4>Il giorno dopo</h4><p>Altri quattro passaggi, stesso gesto, stesse tacche. Qui si vede se le parole hanno funzionato.</p></div></li>
+    <li><b class="min">12</b><div><h4>L'impegno</h4><p>«Quando… allora…»: un momento del proprio cantiere e il gesto da fare in quel momento.</p></div><img loading="lazy" src="guida/impegno.webp" alt="Pannello del gioco: Quando sull'ultimo impalcato sento il vento e vedo il bordo del tetto, allora aggancio il cordino alla linea vita prima di mettere il piede sul tetto" width="1100" height="640"></li>
+    <li><b class="min">13</b><div><h4>I risultati</h4><p>Precisione delle tacche, miglioramento, distintivi. Tutto della squadra, e tutto finisce nel Foglio Google della scuola senza nomi.</p></div></li>
+  </ol>
+  <p>Nella Scuola il ritmo è diverso: tre procedure, ognuna in tre tempi. <b>Guardo</b>, <b>provo</b> con la guida, <b>provo in autonomia</b>. Chi ha già esperienza può saltare subito alla prova.</p>
+</section>
+
+<section class="cap" id="perche" data-parte="1" data-titolo="Perché funziona, e dove si ferma" data-breve="Perché funziona">
+  <h2>Perché funziona, e dove si ferma</h2>
+  <p class="guida">Ogni scelta del gioco ha un motivo. Qui trovi i principali, con la ricerca da cui vengono.</p>
+  <table class="t perche">
+    <thead><tr><th>Nel gioco</th><th>Perché aiuta</th><th>Da dove viene</th></tr></thead>
+    <tbody>
+      <tr><td><b>Si prova in realtà virtuale</b></td><td>Una revisione di 52 studi sulla formazione alla sicurezza ha trovato risultati migliori della lezione tradizionale, sia subito sia a distanza di tempo. Solo il 36% degli studi, però, ha misurato che cosa resta a lungo.</td><td>Scorgie e altri, 2024</td></tr>
+      <tr><td><b>Si prova un lavoro edile</b></td><td>Una metanalisi sulla formazione in edilizia ha trovato un vantaggio della realtà virtuale anche sulle abilità e sui comportamenti.</td><td>Man e altri, 2024</td></tr>
+      <tr><td><b>I pericoli sono dentro la scena</b></td><td>Il pericolo va riconosciuto in mezzo al lavoro. Anche chi dirige i cantieri da molti anni non vede tutti i pericoli.</td><td>Perlman e altri, 2014</td></tr>
+      <tr><td><b>Si conta, poi si parla subito</b></td><td>In uno stabilimento alimentare il ritorno frequente sui gesti ha migliorato i comportamenti sicuri. Quando è stato tolto, sono tornati al livello di partenza.</td><td>Komaki e altri, 1978</td></tr>
+      <tr><td><b>Domande a 7 e 30 giorni</b></td><td>Ripescare un'informazione dalla memoria la fissa meglio che rileggerla.</td><td>Roediger e Karpicke, 2006</td></tr>
+      <tr><td><b>«Quando… allora…»</b></td><td>Legare il gesto a un momento preciso aiuta a passare dall'intenzione all'azione: effetto medio-alto in 94 prove.</td><td>Gollwitzer e Sheeran, 2006</td></tr>
+    </tbody>
+  </table>
+  <h3>Dove si ferma</h3>
+  <ul class="ferma">
+    <li>Il peso, le vibrazioni e la fatica nel visore non si sentono. Serve anche il laboratorio.</li>
+    <li>La prova pratica sulle macchine e negli ambienti confinati resta obbligatoria: il visore la prepara e non la sostituisce.</li>
+    <li>Il gioco non dice se una persona è idonea. Conta passaggi, non giudica chi lavora.</li>
+    <li>Questi studi riguardano il metodo, non il nostro gioco. Se funziona nella tua aula lo diranno i tuoi numeri: per questo si raccolgono.</li>
+  </ul>
+</section>
+
+<section class="cap" id="cominciare" data-parte="1" data-titolo="Che cosa serve per cominciare" data-breve="Che cosa serve">
+  <h2>Che cosa serve per cominciare</h2>
+  <div class="due serve">
+    <ul class="lista">
+      <li><b>Un visore Meta Quest 3.</b> Ne basta uno: chi non gioca osserva.</li>
+      <li><b>Un computer con la TV,</b> per far vedere all'aula quello che vede chi gioca.</li>
+      <li><b>Una rete Wi-Fi,</b> anche quella di un telefono.</li>
+      <li><b>Due metri per due</b> di pavimento libero, e una sedia vicina.</li>
+      <li><b>I telefoni di chi partecipa.</b> Chi non lo usa ha la check list di carta.</li>
+      <li><b>Il codice della scuola.</b> Lo dà Formedil Perugia e apre le scene scelte per i tuoi corsi.</li>
+    </ul>
+    <figure class="foto"><img loading="lazy" src="guida/ponteggio.webp" alt="Una scena del gioco: lavorare sul ponteggio" width="1120" height="700"></figure>
+  </div>
+  <div class="contatti">
+    <h3>Vuoi portarlo nella tua scuola?</h3>
+    <p>Scrivici o chiamaci: ti facciamo vedere come funziona e, se si parte insieme, ricevi un codice con le scene adatte ai tuoi corsi.</p>
+    <p class="rec"><a href="mailto:info@formedil.perugia.it">info@formedil.perugia.it</a><br><a href="tel:+390759374980">075 9374980</a><br><a href="https://www.formedil.perugia.it/">www.formedil.perugia.it</a></p>
+  </div>
+</section>
+</div>
+
+    <section class="cancello" id="cancello" aria-labelledby="can-titolo">
+      <div class="can-dentro">
+        <h2 id="can-titolo">Da qui in poi serve il codice della scuola</h2>
+        <p>È lo stesso del gioco. Se su questo dispositivo l'hai già scritto, la guida si apre da sola.</p>
+        <ul><li><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#ff9d57" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 2"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/></svg><div><b>Preparare</b>L'aula, la prima volta sul visore, chi può giocare. E la console da provare cliccando.</div></li><li><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#ff9d57" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 3"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/><path d="M54 8 L51 82"/></svg><div><b>Fare lezione</b>Le regole per il progetto formativo, i turni, la scaletta che si compila da sola, le parole, il debriefing.</div></li><li><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#ff9d57" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 4"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/><path d="M54 8 L51 82"/><path d="M75 8 L72 82"/></svg><div><b>Le 54 scene</b>Una scheda per ogni lavoro: il gesto, i pericoli, la domanda per l'aula.</div></li><li><svg class="tacche" viewBox="0 0 88 90" fill="none" stroke="#ff9d57" stroke-width="9" stroke-linecap="round" role="img" aria-label="Parte 5"><path d="M12 8 L9 82"/><path d="M33 8 L30 82"/><path d="M54 8 L51 82"/><path d="M75 8 L72 82"/><path d="M2 70 L84 20"/></svg><div><b>Da stampare</b>Check list, regole del visore, fonti.</div></li></ul>
+      </div>
+      <div class="can-modulo">
+        <p id="caricamento" class="nascosto">Controllo il codice…</p>
+        <section id="accesso" class="nascosto">
+          <form id="acc-modulo" autocomplete="off">
+            <label for="acc-codice">Codice di accesso</label>
+            <input id="acc-codice" name="codice" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" aria-describedby="acc-esito">
+            <button id="acc-entra" type="submit">Entra</button>
+            <p id="acc-esito" role="alert"></p>
+            <p class="acc-nota">Il codice lo dà Formedil Perugia: info@formedil.perugia.it, 075 9374980.</p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <div id="docente"></div>
+  </main>
+</div>
+
+<footer class="fondo">
+  <div class="fondo-in">
+    <img src="img/logo-formedil.png" width="1024" height="347" alt="Formedil Perugia, scuola edile" loading="lazy">
+    <p><b>Formedil Perugia</b><br><a href="mailto:info@formedil.perugia.it">info@formedil.perugia.it</a><br><a href="tel:+390759374980">075 9374980</a><br><a href="https://www.formedil.perugia.it/" rel="noopener">www.formedil.perugia.it</a></p>
+    <p>Schede POS Rev. 03 del libro «Ogni gesto conta».<br>I personaggi sono inventati. Le immagini vengono dal gioco.<br>Ideazione e progetto: Marco Ambrogi. Powered by Mbro3D</p>
+  </div>
+</footer>
+
+<dialog id="velo-scena" class="velo-scena" aria-label="Scheda della scena"><div id="vs-corpo" tabindex="-1" autofocus></div><div class="vs-tasti"><button type="button" class="tasto" data-vai="-1">Precedente</button><button type="button" class="tasto" data-vai="1">Seguente</button><a class="tasto pieno" id="vs-gioca" href="index.html">Apri nel gioco</a><button type="button" class="tasto" data-chiudi>Chiudi</button></div></dialog>
+<dialog id="velo-prova" class="velo-prova" aria-labelledby="pr-titolo">
+  <div class="pr-testa"><div class="pr-testo"><p id="pr-dove"></p><h2 id="pr-titolo"></h2><p id="pr-che" aria-live="polite"></p><ul id="pr-esito" class="verdetti"></ul></div><div class="pr-tasti"><button type="button" class="tasto pieno" id="pr-fai"></button><button type="button" class="tasto" id="pr-chiudi">Torna alla guida</button></div></div>
+  <div class="pr-quadro" id="pr-quadro"></div>
+</dialog>
+<div id="foglio-stampa" aria-hidden="true"></div>
+</body>
+</html>

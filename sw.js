@@ -2,7 +2,7 @@
    Con la rete prende la versione pubblicata (così gli aggiornamenti arrivano da soli);
    senza rete, o con una rete che non risponde entro 4 secondi, usa la copia salvata sul visore.
    Le scene assegnate alla scuola (contenuti/*.bin) le salva js/accesso.js dopo l'ingresso con il codice. */
-const CACHE = 'cantiere-vr-1.0';
+const CACHE = 'cantiere-vr-1.1';
 const TEX = ['intonaco.jpg', 'zoccolo.jpg', 'coppi.jpg', 'impalcato.jpg', 'legno.jpg', 'ghiaia.jpg', 'asfalto.jpg', 'marciapiede.jpg', 'erba.jpg',
   'persiana.jpg', 'facciata1.jpg', 'facciata2.jpg', 'lamiera.jpg', 'cielo.jpg', 'colline.webp', 'terra.jpg', 'calcestruzzo.jpg'].map((f) => 'img/tex/' + f);
 const FILE = ['./', 'index.html', 'osserva.html', 'stampa.html', 'richiamo.html', 'css/stile.css', 'css/telefono.css', 'css/stampa.css',
@@ -11,10 +11,20 @@ const FILE = ['./', 'index.html', 'osserva.html', 'stampa.html', 'richiamo.html'
   'js/qrcode.js', 'js/aula.js', 'js/avvio.js', 'js/telefono.js', 'js/stampa.js', 'js/richiamo.js', 'data/dati.json', 'data/cantieri.json', 'modelli/dpi.glb', 'modelli/movimenti.json', 'modelli/cantiere.bin', 'data/voci.json',
   'data/lingue/en.json', 'data/lingue/fr.json', 'data/lingue/es.json', 'data/lingue/ro.json', 'data/lingue/sq.json',
   'img/ple-fronte.webp', 'img/ple-retro.webp', 'img/ple-schema.pdf', 'img/icona-192.png', 'img/icona-512.png', 'manifest.webmanifest'].concat(TEX, ['rosa', 'franco', 'giorgio', 'sandro', 'luca', 'paolo', 'ardit', 'mihai', 'ionut'].map((n) => `modelli/media/${n}.glb`),
+  ['guida.html', 'css/guida.css', 'js/guida-pagina.js', 'js/guida-scaletta.js', 'js/guida-prova.js', 'font/Aleo.woff2', 'contenuti/manuale.json', 'contenuti/manuale.bin'], ['caduta_buio', 'caduta_prima', 'cartellina', 'comportamenti', 'console_ritaglio', 'debriefing', 'feedback', 'impegno', 'intro_no', 'intro_si', 'ponteggio', 'scuola', 'segnalazione'].map((n) => `guida/${n}.webp`),
   ['mezziterra', 'autogru', 'getto', 'solaio', 'trincea', 'strada', 'ple', 'auto-a', 'auto-b', 'auto-c'].flatMap((n) => [`modelli/${n}.bin`, `modelli/${n}-bassa.bin`]));
 const ATTESA = 4000;
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
+/* dopo un aggiornamento voci e scene già scaricate passano nella copia nuova: il visore non le deve riprendere dalla rete */
+async function eredita() {
+  const nuova = await caches.open(CACHE);
+  for (const n of await caches.keys()) {
+    if (n === CACHE) continue; const vecchia = await caches.open(n);
+    for (const r of await vecchia.keys()) if (/\/voci\/|\/contenuti\/\w+\.bin$/.test(new URL(r.url).pathname) && !(await nuova.match(r, { ignoreSearch: true }))) { const x = await vecchia.match(r); if (x) await nuova.put(r, x); }
+    await caches.delete(n);
+  }
+}
+self.addEventListener('activate', (e) => { e.waitUntil(eredita().catch(() => {}).then(() => self.clients.claim())); });
 /* voci: il lettore audio chiede il file a pezzi (Range) per saltare alla frase giusta. Dalla copia salvata si risponde con il pezzo chiesto (206):
    con il file intero il lettore non può spostarsi e legge sempre l'inizio. Se la copia non c'è ancora, risponde la rete. */
 async function pezzo(req) {
@@ -30,7 +40,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request.mode === 'navigate' ? e.request : new Request(e.request.url, { cache: 'no-cache' });
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const rete = fetch(req).then((r) => { if (r.ok) cache.put(e.request, r.clone()); return r; });
+    const rete = fetch(req).then((r) => { if (r.ok && !/\.pdf$|manuale-pdf/.test(u.pathname)) cache.put(e.request, r.clone()); return r; });   // i PDF si scaricano una volta: non occupano la copia
     const salvata = await cache.match(e.request, { ignoreSearch: true });
     if (!salvata) return rete;
     const tempo = new Promise((ok) => setTimeout(() => ok(salvata), ATTESA));

@@ -7,6 +7,9 @@ qrcode-generator 1.4.4 (js/qrcode.js)
   Licenza MIT · Copyright (c) 2009 Kazuhiko Arase · http://www.d-project.com/
   Il marchio «QR Code» è registrato da DENSO WAVE INCORPORATED.
 
+Aleo (font/Aleo.woff2), usato nella guida per chi insegna
+  SIL Open Font License 1.1 · testo completo in font/OFL-Aleo.txt
+
 Montserrat (font/Montserrat.woff2, font/Montserrat-ext.woff2 con le lettere del rumeno)
   SIL Open Font License 1.1 · testo completo in font/OFL-Montserrat.txt
 

@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   const CVR = (window.CVR = window.CVR || {}), CONF = window.CVR_CONFIG || {}, $ = (id) => document.getElementById(id), A = (CVR.Accesso = { scuola: null, scene: null, avviso: '' });
+  const SOLO = !!window.CVR_SOLO_ACCESSO;   // la guida riconosce la scuola senza far partire il gioco
   const PRIMA = ['aframe-1.8.0.min', 'base', 'ui', 'scena', 'operai', 'persone', 'anomalie', 'cantieri', 'siti/comune', 'siti/solaio', 'siti/trincea', 'siti/strada', 'fase', 'kit-attrezzi', 'kit-cantieri', 'fasi/comuni'];
   const POI = ['ple', 'guida', 'siti/ple', 'siti/scuola', 'scuola-moduli', 'scuola', 'rischio', 'tentazioni', 'percorsi', 'movimento', 'gioco', 'qrcode', 'aula'], FINE = ['console', 'avvio'];
   const leggi = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* si richiederà il codice */ } }, togli = (k) => { try { localStorage.removeItem(k); } catch (e) { /* niente */ } };
@@ -42,7 +43,7 @@
   const pulito = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   function chiedi(messaggio) {
     return new Promise((ok) => {
-      const campo = $('acc-codice'), esito = $('acc-esito'), bott = $('acc-entra'); esito.textContent = messaggio || ''; $('caricamento').classList.add('nascosto'); $('accesso').classList.remove('nascosto'); if (matchMedia('(hover: hover)').matches) campo.focus();
+      const campo = $('acc-codice'), esito = $('acc-esito'), bott = $('acc-entra'); esito.textContent = messaggio || ''; $('caricamento').classList.add('nascosto'); $('accesso').classList.remove('nascosto'); if (!SOLO && matchMedia('(hover: hover)').matches) campo.focus();
       campo.addEventListener('input', () => { const c = pulito(campo.value).slice(0, 12), fine = campo.selectionStart === campo.value.length; if (fine) campo.value = c.replace(/(.{4})(?=.)/g, '$1-'); esito.textContent = ''; });
       $('acc-modulo').addEventListener('submit', async (e) => {
         e.preventDefault(); const c = pulito(campo.value); if (bott.disabled) return;
@@ -83,6 +84,8 @@
     const k = A.scene.includes(base(voluta)) ? voluta : A.scene.includes(base(i.cantiere)) ? i.cantiere : A.prima; if (k !== link) i.cantiere = k; return base(k);
   }
 
+  Object.assign(A, { accedi, decifra, da64, testo });
+  if (SOLO) return;
   async function avvia() {
     const prima = carica(PRIMA); prima.catch(() => {});
     if (CONF.aperto) { await prima; await carica((await (await fetch('js/fasi/elenco.json')).json()).map((k) => 'fasi/' + k)); }
