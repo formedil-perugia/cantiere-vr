@@ -118,6 +118,8 @@
       h += `<section class="db-blocco db-largo"><h3>Tre numeri a confronto · ${esc(squadra)}</h3><div class="db-due">${tabella('Base', 'Linea di base')}${tabella('Dopo', 'Dopo il feedback')}</div></section>`;
       const vicini = num(g['Passaggi osservati da vicino']) || 0;
       const chip = (k, v, cl) => `<div class="db-chip ${cl || ''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+      const fm = /· ferma (\d+) su (\d+)(?: in ([\d,]+) s)?/.exec(String(g['Versione gioco'] || ''));   // «Ferma!»: quanti in tempo, su quanti, in quanti secondi
+      const cv = /· così va bene (\d+) su (\d+)/.exec(String(g['Versione gioco'] || ''));   // a quanti, fermati, è stato detto subito che il gesto era giusto
       const fbOk = ['Feedback correttivo efficace', 'Feedback positivo efficace'].filter((k) => /^S[ÌI]$/i.test(String(g[k]).trim())).length;
       h += `<section class="db-blocco db-largo"><h3>La partita</h3><div class="db-chips">
         ${chip('Anomalie trovate', `${g['Anomalie trovate'] || 0} su ${g['Anomalie totali'] || 4}`)}
@@ -133,6 +135,8 @@
         ${g['Corrette a mano'] ? chip('Corrette con le mani', g['Corrette a mano']) : ''}
         ${g['Scelta imprevisto'] ? chip('Imprevisto', g['Scelta imprevisto'], g['Scelta imprevisto'] === 'Vado subito' ? 'db-att' : '') : ''}
         ${num(g['Passaggi non visti']) ? chip('Passaggi persi', g['Passaggi non visti'], 'db-att') : ''}
+        ${fm ? chip('Persone fermate in tempo', `${fm[1]} su ${fm[2]}${fm[3] ? ` · ${fm[3]} s` : ''}`, fm[1] === fm[2] ? 'db-forte' : 'db-att') : ''}
+        ${cv ? chip('Detto subito «così va bene»', `${cv[1]} su ${cv[2]}`, cv[1] === cv[2] ? 'db-forte' : 'db-att') : ''}
         ${num(g['Correzioni della squadra']) ? chip('La squadra si è corretta', g['Correzioni della squadra']) : ''}
         ${g['Pronto per il livello'] ? chip('Pronto per il livello', g['Pronto per il livello'], 'db-forte') : ''}
       </div>

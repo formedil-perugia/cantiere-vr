@@ -45,7 +45,9 @@
     { k: 'chiave', g: 'Voce e lingua', t: 'Con la voce, poche parole nei pannelli', d: 'la voce legge il resto', v: true },
     { k: 'salto', g: 'Fine partita', t: 'Salto nel tempo e doppio finale', d: 'solo nelle fasi sulla salute: trenta secondi, vent\'anni dopo; il corsista può saltarlo', v: true },
     { k: 'tentazione', g: 'Partita', t: 'La scorciatoia', d: 'a metà giro un collega ha fretta: alla fine si vede quanti secondi si risparmiano', v: true },
-    { k: 'ripasso', g: 'Partita', t: 'Ripasso tra una scena e l\'altra', d: 'nei percorsi, una domanda sulla scena di prima', v: true }
+    { k: 'ripasso', g: 'Partita', t: 'Ripasso tra una scena e l\'altra', d: 'nei percorsi, una domanda sulla scena di prima', v: true },
+    // al contrario: nel link vale 1 quando è spenta, così i collegamenti e i QR già stampati la trovano accesa
+    { k: 'ferma', g: 'Osservazione', t: 'Tasto «Ferma!»', d: 'nelle 26 scene in cui un gesto saltato può costare la vita', v: true, contrario: true }
   ];
   CVR.LINGUE = [
     { c: 'it', n: 'Italiano', voce: true }, { c: 'en', n: 'English', voce: true }, { c: 'fr', n: 'Français', voce: true },
@@ -76,13 +78,13 @@
   /* opzioni del board in poche lettere, per il link che manda il gioco al visore */
   CVR.codiceOpzioni = function () {
     let n = 0;
-    CVR.OPZIONI.forEach((o, i) => { if (CVR.impostazioni.opzioni[o.k]) n += 2 ** i; });
+    CVR.OPZIONI.forEach((o, i) => { if (!!CVR.impostazioni.opzioni[o.k] !== !!o.contrario) n += 2 ** i; });
     return n.toString(36);
   };
   CVR.applicaCodiceOpzioni = function (cod) {
     const n = parseInt(String(cod || ''), 36);
     if (!isFinite(n)) return false;
-    CVR.OPZIONI.forEach((o, i) => { CVR.impostazioni.opzioni[o.k] = Math.floor(n / 2 ** i) % 2 === 1; });
+    CVR.OPZIONI.forEach((o, i) => { CVR.impostazioni.opzioni[o.k] = (Math.floor(n / 2 ** i) % 2 === 1) !== !!o.contrario; });
     return true;
   };
   CVR.anomaliePerPartita = () => CVR.facileOra ? 3 : Math.max(3, Math.min(6, Number(CVR.impostazioni.nAnomalie) || CVR.LIVELLI[CVR.impostazioni.livello].anomalie));
@@ -215,6 +217,23 @@
       try { const r = await fetch('data/voci.json', { cache: 'no-cache' }); this.elenco = await r.json(); } catch (e) { this.elenco = {}; }
       // le fasi di lavoro hanno la loro voce, un file per fase: si scarica solo quella scelta
       try { const r = await fetch('data/voci-fasi.json', { cache: 'no-cache' }); this.fasi = await r.json(); } catch (e) { this.fasi = null; }
+      await this.togliVecchie();
+    },
+    /* prima apertura dopo un aggiornamento: il visore può avere ancora la copia vecchia di una voce, e con l'elenco nuovo leggerebbe la frase sbagliata.
+       L'elenco pubblicato porta l'impronta di ogni voce (costruisci.py): la copia che non corrisponde si toglie e la voce arriva dalla rete. */
+    async togliVecchie() {
+      const imp = this.fasi && this.fasi.impronte; if (!imp || !window.caches || !(window.crypto && crypto.subtle) || CVR.leggiLocale('cvr_voci_viste', '') === CVR.VERSIONE) return;
+      try {
+        for (const n of await caches.keys()) {
+          if (!n.startsWith('cantiere-vr-')) continue; const c = await caches.open(n);
+          for (const r of await c.keys()) {
+            const m = /\/voci\/(\w+(?:\/\w+)?)\.mp3$/.exec(new URL(r.url).pathname), x = m && imp[m[1]] && (await c.match(r)); if (!x) continue;
+            const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await x.arrayBuffer()))).map((v) => v.toString(16).padStart(2, '0')).join('');
+            if (!h.startsWith(imp[m[1]])) await c.delete(r);
+          }
+        }
+        CVR.scriviLocale('cvr_voci_viste', CVR.VERSIONE);
+      } catch (e) { /* senza copie salvate non c'è niente da togliere */ }
     },
     pezzo(it) {
       const l = CVR.Lingua.codice, e = this.elenco && this.elenco[l], h = CVR.impronta(it), f = this.fasi && this.fasi[l];
@@ -296,6 +315,8 @@
     ok() { this.tono(660, 0.12, 'sine', 0.16); this.tono(990, 0.22, 'sine', 0.14, 0.1); },
     no() { this.tono(220, 0.25, 'sawtooth', 0.07); },
     trovato() { [523, 659, 784, 1047].forEach((f, i) => this.tono(f, 0.22, 'sine', 0.12, i * 0.07)); },
+    /* «Ferma!»: due colpi secchi, si sentono anche senza la voce */
+    alt() { this.tono(560, 0.12, 'square', 0.09); this.tono(560, 0.22, 'square', 0.1, 0.15); },
     aggancio() { this.tono(2400, 0.03, 'square', 0.08); this.tono(1800, 0.05, 'square', 0.06, 0.04); },
     /* raffica di vento sull'ultimo impalcato: il segnale del momento in cui ci si aggancia */
     raffica() {
@@ -381,6 +402,9 @@
   const animazioni = new Set();
   CVR.tempo = 0; CVR.velocita = 1;
   CVR.anima = (fn) => animazioni.add(fn);
+  /* ogni attesa vale per la partita in cui nasce: se si ricomincia a metà, quello che stava per succedere cade */
+  CVR.partita = 0;
+  CVR.attesa = (fn, ms) => { const n = CVR.partita; return window.setTimeout(() => { if (n === CVR.partita) fn(); }, ms); };
   AFRAME.registerComponent('cvr-motore', {
     tick(t, dt) {
       if (!CVR.pronto) return;

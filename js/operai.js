@@ -309,6 +309,12 @@
     mostra(v) { this.g.visible = v; if (!v) this.cordino.visible = false; }
     distruggi() { CVR.scena.object3D.remove(this.g); this.cordino.togli(); }
     sequenza(passi) { this.passi = passi.slice(); this.attuale = null; }
+    /* fa questi passi e poi riprende da dov'era: il gesto già fatto non si ripete */
+    interrompi(passi) {
+      const p = this.attuale; let r = null;
+      if (p) { r = Object.assign({}, p, { inizio: null }); if (p.tipo === 'posa' && p.fatto) { r.dur = Math.max(0.2, p.dur - p.t); r.meta = null; } }
+      this.passi = passi.concat(r ? [r] : [], this.passi); this.attuale = null;
+    }
     get libero() { return !this.attuale && !this.passi.length; }
 
     /* punto della linea vita più vicino al dorso dell'operaio */

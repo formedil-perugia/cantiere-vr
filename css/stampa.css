@@ -50,7 +50,7 @@ table.tacche tfoot td { font-weight: 800; color: var(--blu); background: #f7f9fb
 .due { display: grid; grid-template-columns: 1fr 44mm; gap: 6mm; align-items: start; }
 .qr svg { width: 44mm; height: 44mm; display: block; }
 .qr p { font-size: 7.5pt; color: var(--grigio); margin: 1mm 0 0; text-align: center; }
-.cantiere table.tacche td, .cantiere table.tacche th { height: 6.4mm; padding: 0.8mm 1.5mm; }
+.cantiere table.tacche td, .cantiere table.tacche th { height: 6mm; padding: 0.6mm 1.5mm; }
 .consigli { font-size: 9pt; margin: 2mm 0; padding-left: 5mm; line-height: 1.4; }
 /* richiami: quattro biglietti per foglio */
 .carta.richiamo h2 { font-size: 14pt; margin-bottom: 3mm; }
@@ -67,3 +67,5 @@ table.tacche tfoot td { font-weight: 800; color: var(--blu); background: #f7f9fb
 }
 
 .tacche.scuola td, .tacche.scuola th { text-align: left; padding: 1.6mm 2.5mm; } .tacche.scuola { width: 100%; margin: 3mm 0; } .tacche.scuola td:not(:first-child) { min-width: 24mm; }
+/* se qualcuno rischia la vita: quattro mosse */
+.vita { border-left: 1.4mm solid #b3261e; background: #fce8e6; color: #5f1410; padding: 1.6mm 3mm; margin: 1mm 0 3mm; font-size: 9pt; } .vita ol { margin: 0.8mm 0 0; padding-left: 4.5mm; display: grid; grid-template-columns: 1fr 1.15fr; column-gap: 8mm; line-height: 1.35; }

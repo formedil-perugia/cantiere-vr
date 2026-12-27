@@ -232,6 +232,8 @@
               if (stile === 'primario') { fondo = COL.arancio; bordo = COL.arancio; col = '#fff'; }
               if (stile === 'sicura') { fondo = '#e6f4ea'; bordo = COL.verde; col = COL.verde; }
               if (stile === 'rischio') { fondo = '#fce8e6'; bordo = COL.rosso; col = COL.rosso; }
+              if (stile === 'ferma') { fondo = COL.rosso; bordo = '#7d1712'; col = '#fff'; }
+              if (stile === 'bene') { fondo = COL.verde; bordo = '#14532d'; col = '#fff'; }
               if (stile === 'na') { fondo = '#f1f3f4'; bordo = '#9aa0a6'; col = '#3c4043'; }
               if (v.sel) { fondo = COL.blu; bordo = COL.blu; col = '#fff'; }
               if (v.esito === true) { fondo = '#e6f4ea'; bordo = COL.verde; col = COL.verde; }
@@ -344,6 +346,20 @@
     tmpT.copy(tmpV).addScaledVector(tmpD, 1.0 * s); tmpT.y = tmpV.y - alz * s;
     if (o.position.distanceTo(tmpT) > 1.5) o.position.copy(tmpT); else o.position.lerp(tmpT, 0.06);
     o.lookAt(tmpV.x, o.position.y, tmpV.z);
+  };
+  /* chi sta accanto a un oggetto può averne la zona da puntare, invisibile, fra la mano e la cartellina: il clic andava all'oggetto
+     (un falso allarme) invece che al pulsante acceso. Se il raggio tocca un pulsante di un pannello aperto, il clic è del pannello. */
+  CVR.pulsanteAcceso = function () {
+    const rc = CVR.raggioAttivo && CVR.raggioAttivo(), G = CVR.Gioco; if (!rc || !G) return null;
+    return [G.C, G.tasti, G.P].filter((p) => p && p.visibile && p.hover).map((p) => ({ p, it: rc.getIntersection(p.el) })).filter((x) => x.it).sort((a, b) => a.it.distance - b.it.distance)[0] || null;
+  };
+  CVR.clicAiPannelli = function () {
+    CVR.scena.addEventListener('click', (e) => {
+      // il raggio manda ogni clic due volte, a sé stesso e all'oggetto toccato: conta solo il secondo
+      if (!e.detail || !e.detail.cursorEl || !e.detail.intersection) return;
+      const x = CVR.pulsanteAcceso(); if (!x || x.p.el === e.target) return;
+      e.stopPropagation(); x.p.clic({ detail: { intersection: x.it } });
+    }, true);
   };
   CVR.aggiornaHover = function () {
     const rc = CVR.raggioAttivo && CVR.raggioAttivo();

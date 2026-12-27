@@ -448,7 +448,8 @@
   /* animazione della recinzione che si rialza */
   A.rialza = function (f, fine) {
     let t = 0; const r0 = f.perno.rotation.x;
-    CVR.anima((dt) => { t += dt / 900; f.perno.rotation.x = r0 * (1 - Math.min(1, t)); if (t >= 1) { if (fine) fine(); return false; } return true; });
+    const n = CVR.partita;
+    CVR.anima((dt) => { if (n !== CVR.partita) return false; t += dt / 900; f.perno.rotation.x = r0 * (1 - Math.min(1, t)); if (t >= 1) { if (fine) fine(); return false; } return true; });
   };
 
   /* ---------- per il Tempo 2: gli operai del giro escono di scena ---------- */

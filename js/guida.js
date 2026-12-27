@@ -83,6 +83,7 @@
     if (f === 'base') {
       const e = (g.eventi || []).find((x) => x.iniziato && !x.tacca && CVR.tempo <= x.chiusura), n = e ? e.n : Math.max(1, (g.eventi || []).filter((x) => x.iniziato).length);
       const sotto = t('Passaggio {n} di {m}', { n, m: (g.eventi || []).length });
+      if (e && e.tDecisione && g.conFerma() && !e.stop && !e.tPericolo && !e.finito && (e.reale === 'R' || CVR.tempo - e.tDecisione < 3000)) return { k: 'occhio-' + e.n, frase: V('Se salta il gesto, premi «Ferma!».'), sotto };
       if (e && e.tDecisione) return { k: 'segna-' + e.n, frase: V('Che cosa ha fatto? Scegli.'), sotto };
       const u = (g.eventi || []).filter((x) => x.iniziato).pop(); if (u && u.tacca) return null;   // tra un passaggio e l'altro resta il commento
       return { k: 'guarda-' + n, frase: V('Guarda bene chi arriva.'), sotto };
@@ -104,8 +105,8 @@
       }
     }
     spegni(); U.spostato = false;
-    cur = Object.assign({ t0: CVR.tempo, acceso: false, senzaMisura: /^(guarda|segna|palla|vai)/.test(c.k) }, c);
-    daDire = c.muto || /^(guarda|segna)-[2-9]/.test(c.k) ? null : c.frase;
+    cur = Object.assign({ t0: CVR.tempo, acceso: false, senzaMisura: /^(guarda|occhio|segna|palla|vai)/.test(c.k) }, c);
+    daDire = c.muto || /^(guarda|occhio|segna)-[2-9]/.test(c.k) ? null : c.frase;
   }
   const testaP = P3(), dirP = P3();
   function tick(dt) {

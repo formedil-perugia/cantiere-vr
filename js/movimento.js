@@ -33,6 +33,8 @@
       mn.setAttribute('meta-touch-controls', { hand: non });
       md.addEventListener('thumbstickmoved', M.levetta);
       mn.addEventListener('thumbstickmoved', M.levettaGiro);
+      // un tasto qualsiasi con la lettera, su tutte e due le mani: «Ferma!»
+      [md, mn].forEach((m) => ['a', 'b', 'x', 'y'].forEach((k) => m.addEventListener(k + 'buttondown', () => CVR.Gioco.ferma())));
       CVR.raggioAttivo = () => md.components.raycaster;
     } else {
       const sc = CVR.scena;
@@ -42,8 +44,10 @@
       window.addEventListener('keydown', (e) => {
         if (e.key === 'q' || e.key === 'Q') M.gira(Math.PI / 6);
         if (e.key === 'e' || e.key === 'E') M.gira(-Math.PI / 6);
+        if ((e.key === 'f' || e.key === 'F') && !e.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) CVR.Gioco.ferma();
       });
     }
+    CVR.clicAiPannelli();
     // arco e bersaglio del teletrasporto
     const N = 40;
     M.arcoG = new THREE.BufferGeometry(); M.arcoG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
@@ -85,8 +89,11 @@
   };
 
   /* porta i piedi in "pos", sul livello indicato; facoltativo: guarda verso un punto */
+  let giro = 0;   // uno spostamento immediato (partita nuova, ritorno dopo una caduta) annulla quello che stava ancora sfumando
   M.vai = function (livello, pos, guarda, subito) {
+    if (subito) giro++; const n = giro;
     const fai = () => {
+      if (n !== giro) return;
       const rig = M.rig.object3D;
       if (guarda) {
         CVR.camera.object3D.getWorldQuaternion(q1);

@@ -33,7 +33,7 @@
     const copia = `<section class="copia">${testata('Osservatore in aula')}
       <div class="campi"><span>Sessione: ${linea(s)}</span><span>Squadra che gioca: ${linea(q)}</span></div>
       <div class="riga">«${esc(testo)}»<small>${NOMERIGA} · check list del preposto</small></div>
-      <p class="istr">Guarda la partita in TV. Una tacca per ogni passaggio: <b>sicura</b> ${SITO.S}, <b>a rischio</b> ${SITO.R}, <b>N/A</b> ${SITO.NA}. % passaggi sicuri = sicure ÷ (sicure + a rischio) × 100. Alla fine si confrontano tre numeri: visore, aula, valori veri.</p>
+      <p class="istr">Guarda la partita in TV. Una tacca per ogni passaggio: <b>sicura</b> ${SITO.S}, <b>a rischio</b> ${SITO.R}, <b>N/A</b> ${SITO.NA}.${(window.CVR_CONFIG.ferma || {})[K] !== undefined ? ' Chi viene fermato mentre salta il gesto si segna <b>a rischio</b>.' : ''} % passaggi sicuri = sicure ÷ (sicure + a rischio) × 100. Alla fine si confrontano tre numeri: visore, aula, valori veri.</p>
       <div class="tabelle">${tabella('Linea di base', 6)}${tabella('Dopo il feedback', 4)}</div>
       <p class="piede">Nessun nome: si contano i passaggi, non le persone.</p></section>`;
     return `<div class="foglio">${copia}<div class="taglio"><span>✂ taglia qui</span></div>${copia}</div>`;
@@ -51,7 +51,7 @@
   }
   function cantiere(testo) {
     let corpo = '';
-    for (let i = 1; i <= 20; i++) corpo += `<tr><td class="n">${i}</td><td></td><td></td><td></td></tr>`;
+    for (let i = 1; i <= 19; i++) corpo += `<tr><td class="n">${i}</td><td></td><td></td><td></td></tr>`;
     const u = new URL('osserva.html', location.href); u.search = ''; u.searchParams.set('m', 'cantiere'); u.searchParams.set('k', K); if (par.has('u')) u.searchParams.set('u', par.get('u')); if (s) u.searchParams.set('s', s);
     let qr = '';
     try { const c = qrcode(0, 'M'); c.addData(u.toString()); c.make(); qr = c.createSvgTag({ cellSize: 4, margin: 1, scalable: true, alt: 'Codice QR della pagina per il telefono' }); } catch (e) { qr = ''; }
@@ -65,6 +65,7 @@
           <li>Nessun nome: conti i passaggi, non le persone. La presenza del preposto diventa normale e vedi il gesto vero.</li>
           <li>Dopo l'osservazione, un feedback subito sul gesto, a chi lo fa giusto e a chi no.</li></ul>
       </div><div class="qr">${qr}<p>Oppure segna sul telefono</p></div></div>
+      <div class="vita"><b>Se qualcuno rischia la vita</b><ol><li>Fermalo a voce, senza entrare nel pericolo.</li><li>Digli il gesto giusto. Quando lo fa, diglielo subito.</li><li>Segna «a rischio»: conta quello che ha fatto da solo.</li><li>Se insiste, il preposto ferma il suo lavoro e avvisa i superiori. Chi non è preposto lo chiama.</li></ol></div>
       <table class="tacche"><thead><tr><th>Passaggio</th><th>Sicura</th><th>A rischio</th><th>N/A</th></tr></thead><tbody>${corpo}</tbody>
         <tfoot><tr><td>Totale</td><td></td><td></td><td></td></tr></tfoot></table>
       <p class="formula">% passaggi sicuri = sicure ÷ (sicure + a rischio) × 100 = <span></span> %</p>

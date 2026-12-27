@@ -8,6 +8,7 @@
   const PIEDI = [[1, 0.72], [1, -2.72], [-1, 0.72], [-1, -2.72]];
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const P = (CVR.PLE = {});
+  const setTimeout = CVR.attesa;   // qui le attese cadono se la partita ricomincia
 
   /* ---------- la macchina: gruppi e cinematica ---------- */
   let modelli = null;
@@ -250,7 +251,7 @@
     if (segni.modo && P.manovra) segni.modo.livelloSegnale = 'cestello';
     M().aggiornaSegnali();
   }
-  const anima = (ms, fn, fine) => { let u = 0; CVR.anima((dt) => { u = Math.min(1, u + dt / ms); fn(u * u * (3 - 2 * u)); if (u >= 1) { if (fine) fine(); return false; } return true; }); };
+  const anima = (ms, fn, fine) => { let u = 0; const n = CVR.partita; CVR.anima((dt) => { if (n !== CVR.partita) return false; u = Math.min(1, u + dt / ms); fn(u * u * (3 - 2 * u)); if (u >= 1) { if (fine) fine(); return false; } return true; }); };
   function tocca(i, d) {
     if (!P.attiva || P.passo !== i || fatto(i, d) || G().pannelloAperto || G().fase !== 'giro') return;
     const s = A.s, g = M();
@@ -402,19 +403,21 @@
     if (!P.manovra || G().pannelloAperto) return false;
     const mano = CVR.manoDominante.object3D; mano.getWorldPosition(q); let k = -1, dm = 0.17;
     leve.forEach((o, i) => { const d = o.g.getWorldPosition(P3()).add(P3(0, 0.12, 0)).distanceTo(q); if (d < dm) { dm = d; k = i; } });
-    if (k < 0) { const rc = CVR.raggioAttivo && CVR.raggioAttivo(), e = rc && rc.intersectedEls && rc.intersectedEls[0]; if (e && e.dataset && e.dataset.leva !== undefined) k = +e.dataset.leva; }
+    if (k < 0 && !CVR.pulsanteAcceso()) { const rc = CVR.raggioAttivo && CVR.raggioAttivo(), e = rc && rc.intersectedEls && rc.intersectedEls[0]; if (e && e.dataset && e.dataset.leva !== undefined) k = +e.dataset.leva; }
     if (k < 0) return false;
     leve[k].mano = q.clone().sub(A.cesto.position); CVR.vibra(CVR.manoDominante, 0.6, 40); return true;
   };
   P.rilascio = function () { if (leve) leve.forEach((o) => { if (o.mano) { o.mano = null; o.val = 0; } }); };
   P.leva = function (k, v) { leve[k].val = v; };   // per le prove
+  P.inMoto = () => !!leve && leve.some((o) => Math.abs(o.val) > 0.05);
 
   /* ---------- la squadra usa la macchina: il cestello segue chi c'è dentro ---------- */
   P.chiudiDietro = () => anima(700, (u) => { if (!P.attiva) { A.s.cancello = 1 - u; A.applica(); } });
   P.solleva = function (op) { P.squadra = { op, u: 0, su: true }; };
   function seguiSquadra(dt) {
-    const k = P.squadra, op = k.op, vivo2 = CVR.operai.has(op) && k.su; k.u = clamp(k.u + (vivo2 ? dt / 2600 : -dt / 1800), 0, 1);
+    const k = P.squadra, op = k.op, dentro = CVR.operai.has(op), sale = dentro && k.su; k.u = clamp(k.u + (sale ? dt / 2600 : -dt / 1800), 0, 1);
     const u = k.u * k.u * (3 - 2 * k.u), y0 = A.cesto.position.y; A.s.a = u * 15 * RAD; A.applica();
-    if (vivo2) { op.g.position.y += A.cesto.position.y - y0; op.g.position.z = A.cesto.position.z - 0.62; if (op.ancoraFissa) op.ancoraFissa.copy(A.ancora()); } else if (k.u <= 0) { P.squadra = null; anima(500, (v) => { if (!P.attiva) { A.s.cancello = v; A.applica(); } }); }
+    if (dentro) { op.g.position.y += A.cesto.position.y - y0; op.g.position.z = A.cesto.position.z - 0.62; if (op.ancoraFissa) op.ancoraFissa.copy(A.ancora()); }
+    if (!sale && k.u <= 0) { P.squadra = null; anima(500, (v) => { if (!P.attiva) { A.s.cancello = v; A.applica(); } }); }
   }
 })();

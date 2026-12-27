@@ -107,6 +107,15 @@
     'Radio': ['Qui Rosa: il furgone dei materiali arriva tra mezz\'ora.', 'Pausa alle dieci, come sempre.', 'Chi ha finito passa dal magazzino.'],
     'Note e azioni correttive': ['Feedback subito sul gesto, a chi lo fa e a chi no', 'Nuova osservazione nei prossimi giorni, con la stessa riga', 'Ripasso in squadra del gesto prima di iniziare', 'Controllo delle attrezzature e delle protezioni']
   };
+  /* che cosa si dice a chi, fermato, fa il gesto giusto: subito e con il nome del gesto (solo le fasi con «Ferma!») */
+  const COSI = {
+    sottomurazione: V('Così: hai guardato le pareti prima di scendere.'), abitata: V('Così: hai chiesto il verbale prima di iniziare.'), acciaio: V('Così: il secondo agganciato prima di staccare il primo.'),
+    xlam: V('Così: il parapetto prima del pannello.'), galleria: V('Così: la cabina resta sotto le centine.'), roccia: V('Così: anticaduta collegato prima di calarti.'), fiume: V('Così: giubbotto allacciato prima di scendere.'),
+    fotovoltaico: V('Così: agganciato prima di salire sul tetto.'), demolizione: V('Così: si parte dall\'alto.'), prefabbricati: V('Così: prima i puntelli, poi si sgancia.'), escavatore: V('Così: fuori dalla traiettoria della benna.'),
+    elettrico: V('Così: lucchetto e cartello prima di toccare.'), pozzetto: V('Così: la fune agganciata prima di scendere.'), gronde: V('Così: agganciato prima di chinarti.'), ascensore: V('Così: la barriera prima di andare via.'),
+    ponteggio: V('Così: la botola chiusa dietro di te.'), castello: V('Così: agganciato prima di aprire il varco.'), disarmo: V('Così: hai guardato l\'ordine prima di togliere.'), scarico: V('Così: si sgancia a carico appoggiato.'),
+    telescopico: V('Così: braccio ritratto prima di muoverti.'), miniescavatore: V('Così: cintura allacciata prima di avviare.'), serbatoio: V('Così: hai letto la misura prima di iniziare.')
+  };
   CVR.fase = function (d) {
     d.gate = Object.assign({ dove: [0, 1.7, 3.5], entra: [0.6, 0, 1.4], mira: [0, 1.2, -4], prima: T_('Prima di entrare: fai il controllo qui accanto.') }, d.gate); if (d.indicatori && !d.indicatori.dove) d.indicatori.dove = [-6.2, 1.75, -4.86, 0];
     CVR.FASI[d.k] = d; const n = d.n, A0 = (i) => 'A' + (n * 10 + i), R0 = (i) => 'R' + (n * 10 + i), k = d.k, ID = d.riga;
@@ -115,7 +124,7 @@
       dpi2: d.dpi2, dpiClic: V('Sul tavolo e sul supporto ci sono i tuoi DPI. Puntali e clicca per indossarli.'), dpiVR: V('Sul tavolo e sul supporto ci sono i tuoi DPI. Puntali e premi il grilletto per indossarli.'), sottoOk: V('Elmetto indossato e allacciato: il gesto si fa prima di iniziare.'), dpi2Ok: d.dpi2Ok,
       giro: V('Ci sono {n} anomalie, insieme a molte cose in regola. Quando ne vedi una, puntala e {p}. Entra anche nella zona di lavoro.'), gateLontano: T_('Avvicinati all\'ingresso della zona di lavoro.'), gateOk: 'Ora puoi entrare nella zona di lavoro.', vento: '',
       oss1: V('Per ogni passaggio segna una tacca: sicura se fa il gesto della riga, a rischio se lo salta, N/A se in quel momento non serve.'), oss2: V('Prima di ogni passaggio prevedi sulla cartellina se farà il gesto.'), puntoA: T_('Da lontano, fuori dalla zona di lavoro'), puntoB: T_('Vicino alla zona di lavoro'),
-      ferma: d.ferma, proprioOra: T_('Proprio ora qualcuno sta per iniziare il lavoro. Che cosa fai?'), perso: T_('Passaggio {n}: {chi} ha lavorato mentre eri via'), persoOk: T_('Aveva fatto il gesto della riga.'), persoNo: T_('Non aveva fatto il gesto: nessuno l\'ha visto.'), vicino: T_('In {n} passaggi eri a meno di 5 metri da chi lavora.'),
+      ferma: d.ferma, cosi: COSI[k], proprioOra: T_('Proprio ora qualcuno sta per iniziare il lavoro. Che cosa fai?'), perso: T_('Passaggio {n}: {chi} ha lavorato mentre eri via'), persoOk: T_('Aveva fatto il gesto della riga.'), persoNo: T_('Non aveva fatto il gesto: nessuno l\'ha visto.'), vicino: T_('In {n} passaggi eri a meno di 5 metri da chi lavora.'),
       fbNo: T_('A chi ha saltato il gesto dici:'), fbSi: T_('E a chi ha fatto il gesto?'), tuttiOk: T_('Nella seconda osservazione tutti hanno fatto il gesto: il lavoro poteva continuare.'), alzaClic: '', alzaVR: '' };
     CVR.CANTIERI[k] = { k, fase: d, modello: d.modello, scuola: SCUOLA, gruppo: d.gruppo, siFacile: T_('Lo fa'), noFacile: T_('Non lo fa'), nome: d.nome, titolo: d.titolo, abito: null, dpiKit: d.dpiKit, riga: ID, idTut: 'TUT' + n, rigaDpi: d.rigaDpi, idGate: 'AGG' + n, livGate: 'terra', livMeta: 'lavoro', livB: 'lavoro', casco: true, cordino: false, x,
       imprevisti: [{ k: 'fornitore', chi: 'Mihai', voce: V('Preposto, è arrivato il furgone: ti aspetta al cancello con la bolla.'), dove: P3(1.4, 0, 13.6), cosa: V('Firmi la bolla al cancello.') }, { k: 'collega', chi: 'Giorgio', voce: V('Mi tieni il metro un attimo? Faccio subito.'), dove: P3(6.4, 0, 8.6), cosa: V('Tieni il metro a Giorgio.') }] };
@@ -154,12 +163,12 @@
   Kit.aggancia = function () { const A = CVR.Anomalie, s = CVR.Cantiere.sito, p = A.prepara, c = A.correggi; A.prepara = (x) => { Kit.corrette.clear(); p(x); }; A.correggi = (id) => { const r = c(id); if (r) { Kit.corrette.add(id); s.livelli(); } return r; }; };
 
   /* ================= la squadra che si osserva: stesso percorso, gesto fatto o saltato ================= */
-  Kit.osserva = (o) => ({ inizio: P3(...(o.inizio || [6.0, 0, 6.4])), decisione: P3(...(o.decisione || [1.2, 0, 2.2])), direzione: -2.2, verso: o.verso || Math.PI, vel: 1.3, operaio: o.operaio || {},
+  Kit.osserva = (o) => ({ inizio: P3(...(o.inizio || [6.0, 0, 6.4])), via: o.via ? P3(...o.via) : null, decisione: P3(...(o.decisione || [1.2, 0, 2.2])), direzione: -2.2, verso: o.verso || Math.PI, vel: 1.3, operaio: o.operaio || {},
     passi(ev, op, passi, secchio) {
       const vai = (p, vel) => passi.push({ tipo: 'vai', a: P3(...p), vel: vel || 1.2 }), via = o.uscita || [-6.0, 0, 6.4];
       if (ev.reale === 'NA') { passi.push({ tipo: 'posa', posa: 'appoggia', dur: 1.2, verso: Math.PI, meta: (q) => { if (q.secchio) q.secchio.visible = false; secchio(); } }); vai(via, 1.4); return; }
       if (ev.reale === 'S') o.gesto(passi, op, vai); else passi.push({ tipo: 'posa', posa: 'fermo', dur: 0.6, verso: o.verso || Math.PI });
-      o.lavoro(passi, op, vai, ev.reale); vai(via, 1.4);
+      o.lavoro(passi, op, vai, ev.reale); if (o.via) vai(o.via); vai(via, 1.4);   // chi è salito su una macchina scende di fianco
     } });
   /* ================= DPI e attrezzi addosso agli operai: dpi: ['maschera', …], attrezzo: fn(g, h) ================= */
   const nuovo = CVR.nuovoOperaio;
@@ -194,7 +203,7 @@
     const effetto = (e) => { if (!e || !e.startsWith('mostra:') || CVR.ScuolaPLE.effetti[e]) return; const q = e.slice(7); CVR.ScuolaPLE.effetti[e] = (fine) => { const prima = !!stato[q]; Kit.mostra({ [q]: true }); CVR.Suoni.tono(62, 0.5, 'sawtooth', 0.12); CVR.Suoni.tono(95, 0.25, 'square', 0.08, 0.08); anima(2200, niente, () => { Kit.mostra({ [q]: prima }); fine(); }); }; };
     s.procedure.forEach((p) => {
       p.inizio = () => { CVR.Rischio.azzera(); if (p.agganciato) CVR.Rischio.aggancio = 'si'; Kit.mostra(Object.assign({}, vuoto, p.stato || {})); if (Kit.polvere) Kit.polvere.accendi(0); if (Kit.ind) Kit.ind.metti(p.ind || []); };
-      p.passi.concat(p.falsi || []).forEach((q) => { effetto(q.eff); if (q.scelta) { const c = q.scelta; q.chiedi = () => ({ domanda: c[0], voci: c[1].map((v, i) => ({ id: 'v' + i, t: v })), giusta: 'v' + (c[4] || 0), bene: c[2], male: c[3] }); }
+      p.passi.concat(p.falsi || []).forEach((q) => { effetto(q.eff); if (q.scelta) { const c = q.scelta; q.chiedi = () => ({ domanda: c[0], voci: CVR.mescola(c[1].map((v, i) => ({ id: 'v' + i, t: v }))), giusta: 'v' + (c[4] || 0), bene: c[2], male: c[3] }); }
         q.fa = (x, fine) => { if (q.suono === 'motore') CVR.Suoni.motore(q.ms || 1600); else CVR.Suoni[q.suono || 'aggancio'](); if (q.ind && Kit.ind) Kit.ind.metti(q.ind); if (q.polvere && Kit.polvere) Kit.polvere.accendi(q.polvere); const r = q.tiene && x.chi === 'rosa' && x.rosa && x.rosa(); let gt = null; if (r) { gt = new THREE.Group(); q.tiene(gt, h); r.g.add(gt); } anima(r ? Math.max(1800, q.ms || 0) : q.ms || 700, niente, () => { if (gt) r.g.remove(gt); if (q.polvere && Kit.polvere) Kit.polvere.accendi(0); if (q.m) Kit.mostra(q.m); if (q.poi && Kit.ind) Kit.ind.metti(q.poi); if (d.quota && x.chi !== 'rosa' && (q.agg !== undefined || q.k === 'aggancia')) CVR.Rischio.aggancio = q.agg === false ? 'no' : 'si'; fine(); }); }; }); });
     const M = { n: 1, unico: true, nome: d.nome, salto: d.salto, procedure: s.procedure }; CVR.ScuolaModuli.lista.splice(0, 9, M);
     Object.keys(CVR.ScuolaModuli.LUOGHI).forEach((q) => delete CVR.ScuolaModuli.LUOGHI[q]); Object.assign(CVR.ScuolaModuli.LUOGHI, s.luoghi); CVR.ScuolaModuli.diretto = true; CVR.ScuolaModuli.paolo = s.paolo || [2.6, 0, 6.8]; CVR.ScuolaModuli.imbracatura = !!s.imbracatura;

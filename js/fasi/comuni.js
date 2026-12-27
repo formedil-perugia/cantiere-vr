@@ -27,8 +27,8 @@
   A.persona = (o) => Gs(o, { nome: o.nome, sp: o.sp, corr: o.corr, sugg: o.sugg, ind: o.ind, si: o.si, no: o.no, sempre: o.sempre, varianti: o.varianti, zonaOperaio: o.zonaOperaio, correggi: o.correggi || ((op, p, P) => [{ tipo: 'vai', a: P(p.x, p.y, p.z), vel: 2 }, { tipo: 'posa', posa: (o.si && o.si.posa) || 'fermo', dur: 0.3, verso: p.r }]) });
   A.posa = posa;
   /* passaggio osservato in forma breve: gesto (posa g, secondi tg) nel punto di decisione, poi il lavoro (posa l) in lav */
-  A.oss = (o) => () => K.osserva({ inizio: o.inizio, decisione: o.dec, verso: o.verso, uscita: o.uscita, operaio: o.op,
-    gesto: (p, op, vai) => { if (o.via) vai(o.via); p.push({ tipo: 'posa', posa: o.g || 'lavoro', dur: o.tg || 1.8, verso: o.vg === undefined ? (o.verso === undefined ? Math.PI : o.verso) : o.vg, meta: (q) => { CVR.Suoni[o.s || 'aggancio'](o.ms); if (o.meta) o.meta(q); } }); },
+  A.oss = (o) => () => K.osserva({ inizio: o.inizio, via: o.via, decisione: o.dec, verso: o.verso, uscita: o.uscita, operaio: o.op,
+    gesto: (p, op, vai) => { p.push({ tipo: 'posa', posa: o.g || 'lavoro', dur: o.tg || 1.8, verso: o.vg === undefined ? (o.verso === undefined ? Math.PI : o.verso) : o.vg, meta: (q) => { CVR.Suoni[o.s || 'aggancio'](o.ms); if (o.meta) o.meta(q); } }); },
     lavoro: (p, op, vai, r) => { const l = r === 'R' && o.lavR ? o.lavR : o.lav; if (l) vai(l, o.vel); p.push({ tipo: 'posa', posa: r === 'R' && o.lR ? o.lR : o.l || 'lavoro', dur: o.tl || 2.2, verso: o.vl === undefined ? Math.PI : o.vl, meta: (q) => { if (o.metaL) o.metaL(q, r); } }); if (o.fine) p.push({ tipo: 'chiama', fn: (q) => o.fine(q, r) }); } });
   /* correzioni frequenti: posa a terra quello che ha in mano */
   A.giu = () => [{ tipo: 'posa', posa: 'ginocchio', dur: 1.1, meta: (o) => { if (o.attrezzo) o.attrezzo.visible = false; } }, { tipo: 'posa', posa: 'fermo', dur: 0.2 }];

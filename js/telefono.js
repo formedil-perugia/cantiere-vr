@@ -115,7 +115,7 @@
     $('t-corpo').innerHTML = `
       <section class="tel-scheda"><span class="tel-chip">Sessione ${esc(s)}</span><span class="tel-chip">${esc(q)}</span>
         <div class="tel-riga">«${esc(testoRiga(SITO.riga, SITO.testo))}»<small>Scheda ${SITO.riga.slice(0, 6)} · riga ${SITO.riga.slice(7)}</small></div>
-        <p class="tel-nota">Sicura ${SITO.S}, a rischio ${SITO.R}, N/A ${SITO.NA}.</p></section>
+        <p class="tel-nota">Sicura ${SITO.S}, a rischio ${SITO.R}, N/A ${SITO.NA}.${(CONF.ferma || {})[K] !== undefined ? ' Chi viene fermato mentre salta il gesto si segna «a rischio».' : ''}</p></section>
       <section class="tel-scheda">
         <div class="tel-schede"><button id="f-base" type="button">Linea di base</button><button id="f-dopo" type="button">Dopo il feedback</button></div>
         <div id="t-tacche"></div>
@@ -159,6 +159,7 @@
         <label>Codice della sessione del corso<input id="i-s" value="${esc(st.sessione)}" placeholder="es. ${esc(oggi())}" autocomplete="off"></label>
         <label>Riga della scheda da osservare<select id="i-riga">${opzioni}</select></label>
         <div class="tel-riga" id="t-riga"></div>
+        <details class="tel-vita"><summary>Se qualcuno rischia la vita, prima fermalo: a voce, senza entrare nel pericolo.</summary><ol><li>Digli il gesto giusto. Quando lo fa, diglielo subito.</li><li>Segna «a rischio»: conta quello che ha fatto da solo.</li><li>Se insiste, il preposto ferma il suo lavoro e avvisa i superiori. Chi non è preposto lo chiama.</li></ol></details>
       </section>
       <section class="tel-scheda">${htmlTacche()}
         <button id="b-invia" class="tel-azione" type="button">Invia l'osservazione</button>

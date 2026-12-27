@@ -10,6 +10,7 @@
   const THREE = window.THREE;
   const G = (CVR.Gioco = {});
   const v1 = new THREE.Vector3();
+  const setTimeout = CVR.attesa;   // qui le attese cadono se la partita ricomincia
 
   /* il cantiere scelto sul cruscotto: riga da osservare, percorso della squadra e testi (cantieri.js) */
   const C = CVR.Cantiere, X = C.x, RIGA_OSS = C.riga;
@@ -29,7 +30,7 @@
   const premi = () => t(premiIt());
   const NOMI = () => Object.fromEntries(CVR.Anomalie.ID.map((id) => [id, t(CVR.Anomalie.TIPI[id].nome)]));
   /* con la voce accesa il pannello mostra solo la prima frase: il resto lo legge la voce */
-  const primaFrase = (s) => { const m = String(s).match(/^(.+?[.!?»])(\s+\S)/); return m ? m[1] : s; };
+  const primaFrase = (s) => { const m = String(s).match(/^(.+?[.!?»])(\s+[^\s»])/); return m ? m[1] : s; };
   const tv = (tpl, val) => {
     const vt = {}; Object.keys(val || {}).forEach((k) => { vt[k] = typeof val[k] === 'string' ? t(val[k]) : val[k]; });
     return { tipo: 'testo', t: t(tpl, vt), v: CVR.Lingua.riempi(tpl, val) };
@@ -58,6 +59,8 @@
     return G.P;
   }
   function apri(spec, distanza, angolo, verso) {
+    // mentre si cade nessun altro pannello deve coprire quello della caduta: aspetta; se la partita ricomincia, non serve più
+    if (CVR.Rischio.inCorso && !CVR.Rischio.parla) { G.inAttesa = [spec, distanza, angolo, verso]; return; }
     const p = pannello();
     if (CVR.facileOra && !spec.corpo) spec.corpo = 58;   // Partita facile: caratteri più grandi (il pannello li riduce solo se non ci stanno)
     p.mostra(spec);
@@ -73,6 +76,7 @@
       CVR.Mov.vai(CVR.Mov.livello, piedi, p.el.object3D.position.clone().add(verso).multiplyScalar(0.5), true);
     } else if (CVR.Mov.desktop) CVR.Mov.livellaSguardo();
   }
+  G.riprendi = function (butta) { const a = G.inAttesa; G.inAttesa = null; if (a && !butta) apri(...a); };
   function chiudi() { if (G.P) G.P.nascondi(); G.pannelloAperto = false; CVR.Voce.ferma(); }
   G.ripiazza = function () { if (G.pannelloAperto && G.P && G.P.visibile) CVR.davanti(G.P, 1.15, -0.05, G.angoloPannello || 0, G.versoPannello); };
   const battuta = (i, riserva) => { const x = frase('Rosa', i, riserva); return { tipo: 'testo', t: '«' + t(x) + '»', peso: 600, colore: CVR.COL.blu2, dim: 0.98, v: x }; };
@@ -110,11 +114,14 @@
       if (G.suggerimentoPronto()) voci.push({ id: 'sugg', t: t('Suggerimento') });
       voci.push({ id: 'fine', t: t('Ho finito il giro'), stile: 'primario' });
       b.push({ tipo: 'bottoni', voci, dim: 0.9 });
+    } else if (f === 'provaferma' || f === 'pronti') {
+      b.push({ tipo: 'etichetta', t: t('Tempo 2 · Linea di base') }, { tipo: 'riga', t: t(D().testo(RIGA_OSS)), codice: SCHEDA_OSS + ' · ' + NUM_OSS, dim: 0.8 }, tastoFerma());
     } else if (f === 'base' || f === 'dopo') {
       const ev = G.eventi, fatti = ev.filter((e) => e.iniziato).length, cur = eventoCorrente();
       b.push({ tipo: 'etichetta', t: f === 'base' ? t('Tempo 2 · Linea di base') : t('Tempo 2 · Dopo il feedback') });
       b.push({ tipo: 'riga', t: t(D().testo(RIGA_OSS)), codice: SCHEDA_OSS + ' · ' + NUM_OSS, dim: 0.8 });
-      b.push({ tipo: 'testo', t: t('Passaggio {n} di {m}', { n: Math.max(1, fatti), m: ev.length }) + (cur && !cur.finito ? ' · ' + nomeDi(cur.chi) : ''), peso: 700, colore: CVR.COL.blu2, dim: 0.84, dopo: 0.3 });
+      if (conFerma()) { const s = daSegnare(), e = s && ESITO_FERMA[s.stop.esito]; b.push(daRiconoscere() ? tastoCosi() : s ? { tipo: 'esito', ok: e[0], t: t(e[1]) + ' ' + t(e[2]) } : tastoFerma()); }
+      b.push({ tipo: 'testo', t: t('Passaggio {n} di {m}', { n: Math.max(1, fatti), m: ev.length }), peso: 700, colore: CVR.COL.blu2, dim: 0.84, dopo: 0.3 });
       const ep = G.esitoPrev;
       if (opz('previsione') && cur && !cur.tDecisione && !G.assente) {
         b.push({ tipo: 'testo', t: t(X.prevedi), peso: 800, colore: CVR.COL.arancio, dim: 0.86, dopo: 0.25 });
@@ -123,7 +130,7 @@
       } else if (opz('previsione') && ep && !ep.pulito) {
         const x = ep.ok === true ? t('Previsione giusta.') : ep.ok === false ? t('Non come previsto: l\'hai visto succedere.') : (ep.na ? t(X.naPrev) : t('Nessuna previsione.'));
         b.push({ tipo: 'esito', ok: ep.ok, t: x });
-      }
+      } else if (conFerma() && G.livello === 'Base' && cur && cur.tDecisione && !cur.svelato && !cur.finito) b.push({ tipo: 'testo', t: t('Se salta il gesto, premi «Ferma!».'), peso: 800, colore: CVR.COL.rosso, dim: 0.86, dopo: 0.25 });
       const tc = G.tacche;
       b.push({ tipo: 'bottoni', colonne: 3, alto: 1.6, dim: 0.84, voci: [
         { id: 'S', t: `I ${t('sicura')}\n${tc.S}`, stile: 'sicura' }, { id: 'R', t: `I ${t('a rischio')}\n${tc.R}`, stile: 'rischio' }, { id: 'NA', t: `N/A\n${tc.NA}`, stile: 'na' }] });
@@ -134,7 +141,10 @@
     }
     G.C.mostra({ corpo: 28, blocchi: b, azione: cartellinaAzione, piede: SCHEDA_OSS + ' · Rev. 03' });
   }
+  const tastoFerma = () => ({ tipo: 'bottoni', dim: 1.5, alto: 1.9, voci: [{ id: 'ferma', t: t('Ferma!').toUpperCase(), stile: 'ferma', disattivo: !!G.assente }] });
+  const tastoCosi = () => ({ tipo: 'bottoni', dim: 1.5, alto: 1.9, voci: [{ id: 'ferma', t: t(T_('Così va bene')).toUpperCase(), stile: 'bene' }] });
   function cartellinaAzione(id) {
+    if (id === 'ferma') return G.ferma();
     if (id === 'sugg') return G.suggerimento();
     if (id === 'fine') return G.chiediFineGiro();
     if (id === 'S' || id === 'R' || id === 'NA') return G.tacca(id);
@@ -145,7 +155,8 @@
 
   /* ---------- avvio ---------- */
   G.avvia = function () {
-    const imp = CVR.impostazioni;
+    const imp = CVR.impostazioni; CVR.partita++; G.assente = false; G.attesaSottogola = false; CVR.togliAvviso();
+    if (G.fumetto) G.fumetto.nascondi(); if (G.velo) vignetta(false); if (G.secchioMesh) G.secchioMesh.visible = false;
     if (C.scuola) {   // scuola guida della PLE: niente anomalie né osservazione, la partita la conduce js/scuola.js
       G.fase = 'scuola'; G.inizio = Date.now(); CVR.facileOra = 0; G.livello = imp.livello; G.trovate = []; G.attive = [];
       CVR.Guida.crea(); CVR.Guida.ferma(); CVR.Guida.riparti(); CVR.Mov.raggioFacile(true); CVR.Mov.traduciSegnali();
@@ -153,7 +164,8 @@
       if (!G.dpiObj) creaPostazioneDPI();
       CVR.Rischio.prepara(); return CVR.Scuola.avvia();
     }
-    G.fase = 'intro';
+    annullaPezzo();   // chi cade o ricomincia con un pezzo in mano non se lo porta nella partita dopo
+    G.fase = 'intro'; G.inAttesa = null;
     G.inizio = Date.now();
     CVR.facileOra = CVR.facile(); G.livello = CVR.facileOra ? 'Base' : imp.livello;
     CVR.Guida.crea(); CVR.Guida.ferma(); CVR.Guida.riparti(); CVR.Mov.raggioFacile(!!CVR.facileOra); if (G.tasti) G.tasti.nascondi();
@@ -166,10 +178,12 @@
     G.primaPartita = null; G.memoria = null; G.serie = 0; G.segnaleVisto = false;
     G.esitoPrev = null; G.piano = ''; G.distintivi = []; G.punteggio = null; G.benessere = '';
     G.base = G.dopo = null; G.salvato = ''; G.mano = null;
+    G.esito = null; G.note = new Set(); G.fbCorr = G.fbPos = null; G.riconosciuti = 0; G.prontoPer = ''; G.fineGiroT = 0;   // chi entra dopo non trova le risposte di chi c'era prima
     G.imprevisto = null; G.correzioniSquadra = 0; G.caduta = ''; G.regia = {}; G.regiaSeq = 0; G.regiaUsata = false;
     scegliGiorno();
     CVR.Mov.traduciSegnali();
     CVR.giocatoreAgganciato = false; CVR.accessoAperto = false;
+    CVR.S.attivaZone(true);   // a fine giro le zone si spengono: senza questa riga, con «Nuova partita», elmetto e imbracatura non si potevano più prendere
     preparaScena(); CVR.Rischio.prepara(); G.tentazione = null; G.tentata = 0;
     if (!G.C) creaCartellina(); else aggiornaCartellina();
     CVR.Mov.vai('terra', CVR.S.punti.partenza.clone(), CVR.S.punti.guarda || new THREE.Vector3(0, 1.6, 0), true);
@@ -271,26 +285,29 @@
       azione: () => { chiudi(); correggi(id, true); verificaFineGiro(); } });
   }
   function osservaFacile() {
-    const S = CVR.S, guarda = S.punti.accesso.clone().add(new THREE.Vector3(0, 1.2, 0));
+    const S = CVR.S, guarda = dovePassano();
     CVR.Mov.vai(C.livB, S.punti.puntoB.clone(), guarda); G.puntoScelto = 'B'; G.puntoOss = { livello: C.livB, pos: S.punti.puntoB.clone() };
-    const x = V('Guarda chi passa e premi il pulsante giusto. Ora conta un solo gesto.');
+    const x = conFerma() ? V('Guarda chi passa. Se salta il gesto, premi subito «Ferma!». Poi scegli che cosa ha fatto.') : V('Guarda chi passa e premi il pulsante giusto. Ora conta un solo gesto.');
     setTimeout(() => apri({ blocchi: [{ tipo: 'titolo', t: t('Osserva la squadra') }, testoV(x), { tipo: 'riga', t: t(D().testo(RIGA_OSS)), codice: t('Il gesto da guardare'), v: D().testo(RIGA_OSS) }, { tipo: 'bottoni', alto: 1.3, voci: [{ id: 'ok', t: t('Inizia'), stile: 'primario' }] }],
       azione: () => { chiudi(); mettiTasti(guarda); iniziaOsservazione('base'); } }, 1.15, 0, guarda), 700);
   }
-  /* due pulsanti grandi davanti a chi osserva */
+  /* pulsanti grandi davanti a chi osserva: i due per scegliere e, dove serve, «Ferma!» */
   function mettiTasti(verso) {
-    if (!G.tasti) G.tasti = new CVR.Pannello({ larghezza: 0.84, altezza: 0.2, px: 1000 });
+    const alto = conFerma() ? 0.34 : 0.2; if (G.tasti && G.tasti.h !== alto) { G.tasti.distruggi(); G.tasti = null; }
+    if (!G.tasti) G.tasti = new CVR.Pannello({ larghezza: 0.84, altezza: alto, px: 1000 });
     CVR.camera.object3D.getWorldPosition(v1); const d = verso.clone().sub(v1); d.y = 0; d.normalize(); const o = G.tasti.el.object3D;
     o.position.copy(v1).addScaledVector(d, 0.95); o.position.y -= 0.64; o.lookAt(v1); G.tastiStato = '';
   }
   function aggiornaTasti(ora) {
     if (!CVR.facileOra || G.fase !== 'base' || !G.tasti) return;
-    const e = G.eventi.find((x) => x.iniziato && !x.tacca && ora <= x.chiusura), pronto = !!(e && e.tDecisione && ora - e.tDecisione > 1300), k = pronto ? 'si' + e.n : 'no';
+    const e = G.eventi.find((x) => x.iniziato && !x.tacca && ora <= x.chiusura), pronto = !!(e && e.tDecisione && (e.stop || ora - e.tDecisione > 1300)), f = conFerma(), alt = f && daFermare().length > 0, k = (pronto ? 'si' + e.n : 'no') + (alt ? ' ferma' : '');
     if (k === G.tastiStato && G.tasti.visibile) return; G.tastiStato = k;
-    G.tasti.mostra({ corpo: 46, blocchi: [{ tipo: 'bottoni', colonne: 2, alto: 2.4, voci: [{ id: 'S', t: '✓ ' + t(C.siFacile), stile: 'sicura', disattivo: !pronto }, { id: 'R', t: '✗ ' + t(C.noFacile), stile: 'rischio', disattivo: !pronto }] }],
+    G.tasti.mostra({ corpo: 46, blocchi: (f ? [{ tipo: 'bottoni', dim: 1.5, alto: 1.1, voci: [{ id: 'ferma', t: t('Ferma!').toUpperCase(), stile: 'ferma', disattivo: !alt }] }] : []).concat([{ tipo: 'bottoni', colonne: 2, alto: 2.4, voci: [{ id: 'S', t: '✓ ' + t(C.siFacile), stile: 'sicura', disattivo: !pronto }, { id: 'R', t: '✗ ' + t(C.noFacile), stile: 'rischio', disattivo: !pronto }] }]),
       azione: (id) => {
+        if (id === 'ferma') return G.ferma();
         const ev = G.eventi.find((x) => x.iniziato && !x.tacca && x.tDecisione); if (!ev) return;
         G.tacca(id); ev.chiusura = CVR.tempo + 600; const ok = id === ev.reale;
+        if (ok && id === 'R' && f && !ev.stop) { CVR.Suoni.ok(); return avviso(ev.tPericolo ? V('Giusto, è a rischio. La prossima volta fermalo subito.') : V('Giusto, è a rischio: fermalo!'), null, 2600); }
         if (ok) CVR.Suoni.ok(); else CVR.Suoni.no();
         avviso(ok ? (ev.reale === 'S' ? V('Giusto: è il gesto sicuro.') : V('Giusto: è un gesto a rischio.')) : (ev.reale === 'S' ? V('Riguarda: questo era il gesto sicuro.') : V('Riguarda: questo era un gesto a rischio.')), ok, 2600);
       } });
@@ -310,6 +327,7 @@
     if (C.procedura && G.tetto) bene.push(t('Hai usato la piattaforma in sei passi.'));
     if (ple && ple.giuste) bene.push(t('Fermarsi o andare avanti: {a} scelte giuste su {b}.', { a: ple.giuste, b: ple.fatte }));
     if (G.trovate.length) bene.push(t('Pericoli trovati: {a} su {b}.', { a: G.trovate.length, b: G.attive.length }));
+    if (b.stop && b.stop.tempo) bene.push(t(T_('Persone fermate in tempo: {a} su {b}'), { a: b.stop.tempo, b: b.stop.rischi.length }) + '.');
     if (b.giusti) bene.push(t('Passaggi riconosciuti: {a} su {b}.', { a: b.giusti, b: b.totali }));
     if (G.fbCorr) bene.push(t('Hai scelto una frase che aiuta a cambiare.'));
     apri({ blocchi: [{ tipo: 'titolo', t: t('Che cosa hai fatto bene') }].concat(bene.slice(0, 4).map((x) => ({ tipo: 'esito', ok: true, t: x })), [
@@ -392,6 +410,7 @@
     G.fase = 'dpi'; aggiornaCartellina();
     CVR.Mov.vai('terra', CVR.S.punti.dpi.clone(), CVR.S.punti.guardaDpi || new THREE.Vector3(-2.0, 1.2, 11.0));
     setTimeout(() => {
+      if (G.fase !== 'dpi' || G.dpi.imbrac || (C.casco && G.dpi.casco)) return;   // chi è già partito non perde il pulsante del sottogola
       const istr = CVR.Mov.desktop ? X.dpiClic : X.dpiVR;
       const blocchi = [{ tipo: 'etichetta', t: G.rosa ? t('Rosa · capocantiere') : t('Ingresso') }];
       if (G.rosa) { rosaParla(true); blocchi.push(battuta(0, 'Buongiorno. Oggi il giro lo fai tu.')); }
@@ -619,6 +638,11 @@
     avviso(CVR.Mov.desktop ? 'Ora clicca il punto arancione per posarlo.' : 'Portalo al punto arancione: avvicina la mano e premi il grilletto.', null, 4200);
     aggiornaCartellina();
   }
+  function togliZona(m) {
+    if (!m.zona || !m.zona.parentNode) return;
+    Object.values(CVR.S.zone).forEach((l) => { const k = l.indexOf(m.zona); if (k >= 0) l.splice(k, 1); });
+    m.zona.parentNode.removeChild(m.zona);
+  }
   function posaPezzo(daClic) {
     const m = G.mano; if (!m) return;
     if (m.alza) {
@@ -635,10 +659,7 @@
     }
     if (m.pezzo && m.pezzo.parent) m.pezzo.parent.remove(m.pezzo);
     if (m.fantasma && m.fantasma.parent) m.fantasma.parent.remove(m.fantasma);
-    if (m.zona && m.zona.parentNode) {
-      Object.values(CVR.S.zone).forEach((l) => { const k = l.indexOf(m.zona); if (k >= 0) l.splice(k, 1); });
-      m.zona.parentNode.removeChild(m.zona);
-    }
+    togliZona(m);
     G.mano = null;
     CVR.Suoni.aggancio(); CVR.vibra(CVR.manoDominante, 0.9, 140);
     finePezzo(m.id);
@@ -655,7 +676,7 @@
     const m = G.mano; if (!m) return;
     if (m.pezzo && m.pezzo.parent) m.pezzo.parent.remove(m.pezzo);
     if (m.fantasma && m.fantasma.parent) m.fantasma.parent.remove(m.fantasma);
-    if (m.zona && m.zona.parentNode) m.zona.parentNode.removeChild(m.zona);
+    togliZona(m);
     G.mano = null;
     correggi(m.id, false);
   }
@@ -663,7 +684,7 @@
   function verificaFineGiro() {
     // la caduta trattenuta, se accesa, viene prima della fine del giro
     if (opz('caduta') && C.caduta && !G.caduta && G.tetto) return;
-    if (G.fase === 'giro' && G.trovate.length >= G.attive.length && G.tetto && !G.mano) setTimeout(() => { if (!G.pannelloAperto && G.fase === 'giro') fineGiro(); }, 1800);
+    if (G.fase === 'giro' && G.trovate.length >= G.attive.length && G.tetto && !G.mano) setTimeout(() => { if (G.fase !== 'giro') return; if (G.pannelloAperto || CVR.Rischio.inCorso) return verificaFineGiro(); fineGiro(); }, 1800);   // con un pannello aperto si aspetta che si chiuda
   }
   G.chiediFineGiro = function () {
     if (G.pannelloAperto) return;
@@ -778,8 +799,9 @@
     const velo = vignetta(true);
     CVR.Suoni.scivolata();
     [CVR.manoDominante, CVR.manoNonDominante].forEach((m) => CVR.vibra(m, 1, 380));
-    let tt = 0;
+    let tt = 0; const n = CVR.partita;
     CVR.anima((dt) => {
+      if (n !== CVR.partita) return false;
       tt += dt / CVR.velocita;
       const s = tt / 1000;
       let dy;
@@ -817,6 +839,12 @@
   }
 
   /* ---------- Tempo 2: punto di osservazione ---------- */
+  /* dove si guarda per vedere la squadra: tra il punto in cui decide e il primo pezzo di strada che fa dopo */
+  function dovePassano() {
+    const O = CVR.S.oss, dove = O.decisione.clone(), passi = [];
+    if (typeof mortale() !== 'string') O.passi({ reale: 'R' }, { g: { position: dove.clone() }, secchio: {} }, passi, () => {});
+    const via = passi.find((p) => p.tipo === 'vai'); return (via ? dove.lerp(via.a, 0.5) : dove).add(new THREE.Vector3(0, 1.2, 0));
+  }
   function sceltaPunto() {
     G.fase = 'scelta'; aggiornaCartellina();
     CVR.Anomalie.liberaPerOsservazione();
@@ -827,6 +855,7 @@
     const x = X.oss1, x2 = X.oss2;
     const blocchi = [{ tipo: 'etichetta', t: t('Tempo 2 · Osservazione') }, { tipo: 'titolo', t: t('Osserva la squadra') }];
     if (G.rosa) blocchi.push(battuta(2, X.oss1));
+    if (conFerma()) blocchi.push(testoV(V('Qui un gesto saltato può costare la vita: se qualcuno lo salta, premi subito «Ferma!». Poi segna la tacca.'), { dim: 0.98, peso: 700, colore: CVR.COL.rosso }));
     blocchi.push(testoV(x, { dim: 0.92 }));
     if (opz('previsione')) blocchi.push(testoV(x2, { dim: 0.92 }));
     blocchi.push({ tipo: 'riga', t: t(D().testo(RIGA_OSS)), codice: t('Scheda') + ' ' + SCHEDA_OSS + ' · ' + t('riga') + ' ' + NUM_OSS, dim: 0.92 },
@@ -836,10 +865,10 @@
       blocchi,
       azione: (id) => {
         chiudi();
-        const S = CVR.S, guarda = S.punti.accesso.clone().add(new THREE.Vector3(0, 1.2, 0));
+        const S = CVR.S, guarda = dovePassano();
         if (id === 'A') CVR.Mov.vai('terra', S.punti.puntoA.clone(), guarda); else CVR.Mov.vai(C.livB, S.punti.puntoB.clone(), guarda);
         G.puntoScelto = id; G.puntoOss = { livello: id === 'A' ? 'terra' : C.livB, pos: (id === 'A' ? S.punti.puntoA : S.punti.puntoB).clone() };
-        setTimeout(() => iniziaOsservazione('base'), 1400);
+        setTimeout(() => provaFerma(() => iniziaOsservazione('base')), 1400);
       }
     });
   }
@@ -859,21 +888,22 @@
       return ordine.map((chi) => ({ chi, previsto: piano[chi] }));
     }
     // dopo il feedback: due frasi efficaci, tutti agganciati; una, resta Franco; nessuna, anche Luca (e Ionuț) tornano indietro
-    const ef = (G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0);
-    const piano = { franco: ef === 2 ? 'S' : 'R', luca: ef === 0 ? 'R' : 'S', mihai: 'S', sandro: 'S' };
+    // vale come una frase efficace anche il «così va bene» detto subito a chi, fermato, ha fatto il gesto
+    const ef = (G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0) + (G.riconosciuti ? 1 : 0);
+    const piano = { franco: ef >= 2 ? 'S' : 'R', luca: ef === 0 ? 'R' : 'S', mihai: 'S', sandro: 'S' };
     if (lungo) piano.ionut = ef === 0 ? 'R' : 'S';
     return CVR.mescola(Object.keys(piano)).map((chi) => ({ chi, previsto: piano[chi] }));
   }
   function iniziaOsservazione(quale) {
     G.fase = quale; G.tacche = { S: 0, R: 0, NA: 0 }; G.storicoTacche = []; G.esitoPrev = null;
-    if (quale === 'base') G.tentativiBase++;
+    if (quale === 'base') { G.tentativiBase++; G.riconosciuti = 0; } G.verdeVisto = false;
     G.eventi = squadra(quale).map((x, i) => ({ n: i + 1, chi: x.chi, previsto: x.previsto, reale: null, vicino: false, tacca: null,
       iniziato: false, finito: false, chiusura: Infinity, previsione: null }));
     G.prossimo = 0; G.tProssimo = CVR.tempo + 1500;
     // imprevisto: una sola volta, nella linea di base, mentre qualcuno sta per salire
     G.imprevistoAl = (quale === 'base' && opz('imprevisti') && !G.imprevisto) ? 2 + Math.floor(Math.random() * (G.eventi.length - 3)) : -1;
     aggiornaCartellina();
-    if (!CVR.facileOra) avviso(quale === 'base' ? (opz('previsione') ? 'Prevedi, osserva, segna una tacca per ogni passaggio.' : 'Osserva e segna una tacca per ogni passaggio.') : 'Seconda osservazione: stessa riga, stessa attenzione.', null, 2800);
+    if (!CVR.facileOra) avviso(quale === 'base' && conFerma() ? V('Se qualcuno salta il gesto, prima fermalo, poi segna la tacca.') : quale === 'base' ? (opz('previsione') ? 'Prevedi, osserva, segna una tacca per ogni passaggio.' : 'Osserva e segna una tacca per ogni passaggio.') : 'Seconda osservazione: stessa riga, stessa attenzione.', null, 2800);
     if (opz('regista')) Regia.avvia();
   }
   function lanciaEvento(ev) {
@@ -882,10 +912,12 @@
     const op = CVR.nuovoOperaio(Object.assign({ aspetto: ev.chi, secchio: ev.previsto === 'NA' && !O.senzaSecchio, pos: O.inizio.clone(), direzione: O.direzione }, O.operaio));
     op.ruoloTempo2 = true;
     ev.op = op;
-    op.sequenza([{ tipo: 'vai', a: O.decisione.clone(), vel: O.vel || 1.15 }, { tipo: 'chiama', fn: (o) => {
+    // chi sale su una macchina passa di fianco; chi porta solo il materiale resta a terra
+    const arriva = !O.via ? [O.decisione] : ev.previsto === 'NA' ? [O.via] : [O.via, O.decisione];
+    op.sequenza(arriva.map((a) => ({ tipo: 'vai', a: a.clone(), vel: O.vel || 1.15 })).concat([{ tipo: 'chiama', fn: (o) => {
       ev.arrivato = CVR.tempo;
       o.sequenza([{ tipo: 'posa', posa: 'fermo', dur: 30, verso: O.verso }]);
-    } }]);
+    } }]));
     G.esitoPrev = null;
     aggiornaCartellina();
     Regia.stato(ev);
@@ -906,7 +938,7 @@
     if (cmd === 'S' || cmd === 'R') { ev.previsto = cmd; ev.regia = cmd; G.regiaUsata = true; }
     if (ev.previsto === 'copia') {
       const prima = G.eventi.slice(0, ev.n - 1).reverse().find((e) => e.reale === 'S' || e.reale === 'R');
-      ev.previsto = prima ? prima.reale : 'S'; ev.copia = true;
+      ev.previsto = prima ? (prima.stop && prima.stop.esito === 'tempo' ? 'S' : prima.reale) : 'S'; ev.copia = true;   // chi copia ha visto l'altro fermarsi e fare il gesto
     }
     CVR.Mov.testa(v1);
     const acc = S.punti.accesso.clone().add(new THREE.Vector3(0, 1.4, 0));
@@ -920,29 +952,154 @@
     }
     if (G.assente) ev.nonVisto = true;
     ev.tDecisione = CVR.tempo;
-    if (ev.reale === 'NA') G.esitoPrev = { ok: null, na: true, t: CVR.tempo };
-    else if (ev.previsione) { ev.previsioneOk = ev.previsione === ev.reale; G.esitoPrev = { ok: ev.previsioneOk, t: CVR.tempo }; }
-    else G.esitoPrev = { ok: null, t: CVR.tempo };
+    if (conFerma()) G.esitoPrev = null; else svelaPrevisione(ev);   // dove si può fermare, dire subito com'è andata direbbe anche chi fermare
     aggiornaCartellina();
     Regia.stato(ev);
     const passi = [];
     if (ev.fermato) passi.push({ tipo: 'posa', posa: 'fermo', dur: 1.6, verso: S.oss.verso });
     S.oss.passi(ev, op, passi, secchioAccesso);
+    if (ev.reale === 'R' && conFerma()) versoIlPericolo(ev, op, passi);
     passi.push({ tipo: 'chiama', fn: () => fineEvento(ev) });
     op.sequenza(passi);
+  }
+  /* la previsione si confronta con quello che è successo: una volta sola per passaggio */
+  function svelaPrevisione(ev) {
+    if (ev.svelato) return; ev.svelato = true; if (ev.reale !== 'NA' && ev.previsione) ev.previsioneOk = ev.previsione === ev.reale;
+    if (eventoCorrente() === ev) G.esitoPrev = { ok: ev.previsioneOk === undefined ? null : ev.previsioneOk, na: ev.reale === 'NA', t: CVR.tempo };   // mai mentre si guarda già il prossimo
+  }
+
+  /* ---------- «Ferma!» ----------
+     Nelle scene in cui un gesto saltato può costare la vita (elenco in config.js) chi osserva prima ferma, poi segna la tacca.
+     Chi salta il gesto cammina piano ed esita a metà strada: è il tempo per fermarlo. Fermato in tempo torna indietro e fa il gesto. */
+  const mortale = () => ((window.CVR_CONFIG || {}).ferma || {})[C.k];
+  const conFerma = (G.conFerma = () => mortale() !== undefined && !C.scuola && opz('ferma'));
+  const FINESTRA = { Base: 6, Intermedio: 5, Avanzato: 4 };   // secondi tra il primo passo senza il gesto e il pericolo
+  /* che cosa è successo, che cosa si segna */
+  const ESITO_FERMA = {
+    tempo: [true, T_('Fermato in tempo.'), T_('Ora segna la tacca «a rischio».')],
+    tardi: [false, T_('Tardi: era già nel pericolo.'), T_('Ora segna la tacca «a rischio».')],
+    bene: [null, T_('Faceva bene: diglielo. Nel dubbio fermare non è un errore.'), T_('Ora segna la tacca «sicura».')],
+    collega: [true, T_('Lo ha già fermato un collega.'), T_('Ora segna la tacca «sicura».')],
+    niente: [null, T_('Qui il gesto non serviva. Nel dubbio fermare non è un errore.'), T_('Ora segna «N/A».')]
+  };
+  const daSegnare = () => (G.eventi || []).find((e) => e.stop && !e.tacca && CVR.tempo <= e.chiusura);
+  const daFermare = () => (G.eventi || []).filter((e) => e.op && e.tDecisione && !e.finito && !e.stop && (e.reale === 'R' || CVR.tempo - e.tDecisione < 9000));
+  const primaDi = (p, k, fn) => { const f0 = p[k]; p[k] = (o) => { fn(o); if (f0) f0(o); }; };
+  /* ---------- «Così va bene» ----------
+     Fermare toglie il pericolo di oggi, ma non insegna il gesto. Il gesto si rinforza dicendo che è quello giusto, subito, mentre la persona lo fa:
+     chi è stato fermato torna indietro e lo fa, e per qualche secondo lo stesso tasto diventa verde e serve per dirglielo. Nella Partita facile lo dice il gioco. */
+  const FINESTRA_COSI = 7000;
+  const daRiconoscere = () => (G.fase === 'base' || G.fase === 'dopo') && !CVR.facileOra && (G.eventi || []).find((e) => e.op && e.tGiusto && !e.detto && CVR.tempo - e.tGiusto < FINESTRA_COSI);
+  function gestoGiusto(ev) {
+    if (!ev.stop || ev.tGiusto || ev.finito) return; ev.tGiusto = CVR.tempo;
+    if (CVR.facileOra) return riconosci(ev);
+    CVR.vibra(CVR.manoDominante, 0.5, 60);
+    if (ev.stop.esito === 'tempo' && (G.livello === 'Base' || !G.verdeVisto)) { const x = V('Ora fa il gesto giusto. Premi di nuovo: diglielo subito.'); if (G.verdeVisto) CVR.avviso(t(x), true, 3000); else avviso(x, true, 4000); G.verdeVisto = true; }
+    aggiornaCartellina();
+  }
+  function riconosci(ev) {
+    ev.detto = CVR.tempo; G.tGrido = CVR.tempo; if (ev.stop.esito === 'tempo' && G.fase === 'base') G.riconosciuti = (G.riconosciuti || 0) + 1;
+    if (!parlato(X.cosi)) CVR.Suoni.ok(); CVR.vibra(CVR.manoDominante, 0.6, 70); CVR.avviso('«' + t(X.cosi) + '»', true, 2600); if (opz('voce')) CVR.Voce.parla(X.cosi);
+    aggiornaCartellina();
+  }
+  function versoIlPericolo(ev, op, passi) {
+    const dove = mortale(), F = CVR.facileOra ? 7 : FINESTRA[G.livello] || 6;
+    const parte = () => { ev.tParte = CVR.tempo; }, dentro = () => { if (!ev.stop) ev.tPericolo = CVR.tempo; };
+    ev.strada = [op.g.position.clone()];
+    if (typeof dove === 'string') {   // è già al suo posto: ha le mani sui comandi e il gesto manca ancora
+      const i = passi.findIndex((p) => p.tipo === 'posa' && p.posa === dove), p = passi[i], meta = !p.inizio && !!p.meta;
+      primaDi(p, meta ? 'meta' : 'inizio', dentro);
+      passi.splice(i, 0, { tipo: 'posa', posa: 'regge', dur: Math.max(1, F - (meta ? p.dur / 2 : 0)), verso: p.verso, inizio: parte });
+      return;
+    }
+    const vie = []; passi.some((p, i) => { if (p.tipo === 'vai') vie.push(i); return vie.length >= Math.floor(dove); });
+    const i0 = vie[0], i1 = vie[vie.length - 1], camminate = vie.map((i) => passi[i]); let qui = op.g.position, cammino = 0, resto = 0;
+    for (let i = i0; i <= i1; i++) { const p = passi[i]; if (p.tipo === 'vai') { cammino += qui.distanceTo(p.a) / (p.vel || 1.1); qui = p.a; } else resto += p.dur || 0; }
+    const lavoro = dove % 1 ? passi.slice(i1 + 1).find((p) => p.tipo === 'posa' && p.meta) : null;
+    if (lavoro) { resto += lavoro.dur / 2; primaDi(lavoro, 'meta', dentro); } else primaDi(passi[i1], 'fine', dentro);
+    const manca = F - cammino - resto, p0 = passi[i0];
+    if (manca > 0.2) {   // prima rallenta, poi si ferma a metà del primo tratto a guardare dove va
+      const lento = Math.max(0.6, cammino / (cammino + manca)), pausa = manca - (cammino / lento - cammino);
+      camminate.forEach((p) => { p.vel = (p.vel || 1.1) * lento; });
+      if (pausa > 0.3) {
+        const da = op.g.position, meta = da.clone().lerp(p0.a, 0.5);
+        passi.splice(i0, 1, Object.assign({}, p0, { a: meta, fine: null }), { tipo: 'posa', posa: 'fermo', dur: pausa, verso: Math.atan2(p0.a.x - da.x, p0.a.z - da.z) }, p0);
+      }
+    }
+    primaDi(passi[i0], 'inizio', parte);
+    passi.forEach((p) => { if (p.tipo === 'vai') primaDi(p, 'fine', () => { if (!ev.stop) ev.strada.push(p.a.clone()); }); });   // la strada fatta, per tornare indietro
+  }
+  G.ferma = function () {
+    if (!conFerma() || G.assente || !['base', 'dopo', 'provaferma'].includes(G.fase) || CVR.tempo - (G.tGrido || -1e9) < 900) return;
+    const vivi = daFermare(), rischia = vivi.find((e) => e.reale === 'R' && !e.tPericolo) || vivi.find((e) => e.reale === 'R'), giusto = !rischia && daRiconoscere();
+    if (giusto) return riconosci(giusto);
+    G.tGrido = CVR.tempo; const grido = V('Ferma!'), dopo = (fn, ms) => setTimeout(fn, ms / (CVR.velocita || 1));
+    if (!parlato(grido)) CVR.Suoni.alt(); CVR.vibra(CVR.manoDominante, 1, 130); CVR.vibra(CVR.manoNonDominante, 1, 130);
+    if (G.fase === 'provaferma') { CVR.Voce.parla(grido); return G.provaFatta(true); }
+    const ev = rischia || vivi[vivi.length - 1];
+    if (!ev) { CVR.Voce.parla(grido); return CVR.avviso(t(T_('Nessuno da fermare adesso: guarda che cosa fa chi arriva.')), null, 2200); }
+    const op = ev.op, k = ev.reale === 'R' ? (ev.tPericolo ? 'tardi' : 'tempo') : ev.fermato ? 'collega' : ev.reale === 'S' ? 'bene' : 'niente';
+    ev.stop = { esito: k, t: CVR.tempo, sec: ev.tParte ? (CVR.tempo - ev.tParte) / 1000 : 0 };
+    // si gira verso chi grida; chi guida un mezzo resta dritto e torna in retromarcia
+    CVR.Mov.testa(v1); const guida = ['telescopico', 'galleria'].includes(C.k), verso = guida ? op.g.rotation.y : Math.atan2(v1.x - op.g.position.x, v1.z - op.g.position.z), fermo = (dur) => ({ tipo: 'posa', posa: guida ? op.posa : 'fermo', dur, verso });
+    const indietro = () => ev.strada.slice().reverse().map((a) => Object.assign({ tipo: 'vai', a, vel: 1.3 }, guida ? { verso, vel: 0.9 } : {}));
+    if (k === 'tempo') {   // torna dove si decide e questa volta il gesto lo fa
+      let giusti = []; CVR.S.oss.passi(Object.create(ev, { reale: { value: 'S' } }), op, giusti, secchioAccesso);
+      const dove = mortale(); if (typeof dove === 'string') giusti = giusti.slice(giusti.findIndex((p) => p.tipo === 'posa' && p.posa === dove) - 1);
+      // il momento del gesto: la posa che lo compie; se il gesto è una strada, quando l'ha presa
+      const g = giusti.find((p) => p.tipo === 'posa' && p.meta) || giusti.find((p) => p.tipo === 'posa' && p.posa !== 'fermo' && p.posa !== 'passo') || giusti.find((p) => p.tipo === 'vai');
+      if (g) primaDi(g, g.tipo === 'posa' ? 'meta' : 'fine', () => gestoGiusto(ev));
+      op.sequenza([fermo(2.8)].concat(typeof dove === 'string' ? [] : indietro(), giusti, [{ tipo: 'chiama', fn: () => fineEvento(ev) }]));
+    } else if (k === 'tardi') {   // esce subito: indietro se è vicino, avanti se ormai è più lontano
+      const chiude = op.passi.filter((p) => p.tipo === 'chiama'), fine = chiude.pop(), vicino = op.g.position.distanceTo(ev.strada[0]) < 8;
+      const O = CVR.S.oss, avanti = op.passi.filter((p) => p.tipo === 'vai'), casa = Object.assign({ tipo: 'vai', a: O.inizio.clone(), vel: 1.4 }, guida ? { verso } : {});
+      const via = typeof mortale() === 'string' ? (avanti.length ? avanti : [{ tipo: 'vai', a: O.decisione.clone(), vel: 1.1 }, casa]) : vicino ? indietro().concat([casa]) : avanti;
+      if (CVR.PLE.squadra) CVR.PLE.squadra.su = false;   // il cestello torna giù con lui dentro
+      op.sequenza([fermo(CVR.PLE.squadra ? 2.4 : 1.8)].concat(chiude, via, [fine]));
+    } else op.interrompi([fermo(2.4)]);
+    CVR.Voce.sequenza(ev.reale === 'R' ? [grido, X.ferma] : [grido]);
+    dopo(() => { if (ev.op) dice(ev.op, nomeDi(ev.chi), { tempo: T_('Hai ragione. Lo faccio subito.'), tardi: T_('Esco subito.'), bene: T_('Sono in regola. Controlla pure.'), collega: T_('Me l\'ha appena detto lui.'), niente: T_('Porto solo il materiale.') }[k], 2800); }, 500);
+    dopo(() => { const e = ESITO_FERMA[k]; if (ev.stop && !ev.tacca) CVR.avviso(t(e[1]) + (CVR.facileOra ? '' : ' ' + t(e[2])), e[0], 3000); }, 900);
+    if (k === 'bene') dopo(() => gestoGiusto(ev), CVR.facileOra ? 3700 : 900);
+    svelaPrevisione(ev); aggiornaCartellina();
+  };
+  /* si prova il tasto una volta, prima che serva davvero */
+  function provaFerma(poi) {
+    if (!conFerma()) return poi();
+    G.fase = 'provaferma'; aggiornaCartellina();
+    const x = CVR.Mov.desktop ? V('Prova adesso il tasto «Ferma!»: premi F, oppure il pulsante rosso sulla cartellina.') : V('Prova adesso il tasto «Ferma!»: premi A, B, X o Y, oppure il pulsante rosso sulla cartellina.');
+    avviso(x, null, 12000);
+    const attesa = setTimeout(() => G.provaFatta(false), 12000 / (CVR.velocita || 1));
+    G.provaFatta = (fatta) => {
+      if (G.fase !== 'provaferma') return; clearTimeout(attesa); G.fase = 'pronti';
+      if (fatta) CVR.avviso(t(T_('Così. Ora guarda la squadra.')), true, 1800); else CVR.togliAvviso();
+      setTimeout(() => { if (G.fase === 'pronti') poi(); }, (fatta ? 1500 : 200) / (CVR.velocita || 1));
+    };
+  }
+  /* alla fine dell'osservazione: chi è stato fermato, in quanto tempo, e chi no */
+  function resocontoFerma(x, poi) {
+    const r = x.stop; if (!conFerma() || !r.rischi.length) return poi();
+    const blocchi = [{ tipo: 'etichetta', t: t(T_('Chi rischiava la vita')) }, { tipo: 'titolo', t: t(T_('Persone fermate in tempo: {a} su {b}'), { a: r.tempo, b: r.rischi.length }) }];
+    r.rischi.forEach((e) => blocchi.push({ tipo: 'esito', ok: e.esito === 'tempo', t: t(e.esito === 'tempo' ? T_('Passaggio {n}: fermato in {s} secondi') : e.esito === 'tardi' ? T_('Passaggio {n}: fermato quando era già nel pericolo') : T_('Passaggio {n}: nessuno lo ha fermato'), { n: e.n, s: e.sec === null ? '' : e.sec.toFixed(1).replace('.', CVR.Lingua.codice === 'en' ? '.' : ',') }) }));
+    if (r.daDire) blocchi.push({ tipo: 'esito', ok: r.detti === r.daDire, t: t(T_('Detto subito «così va bene»: {a} su {b}'), { a: r.detti, b: r.daDire }) });
+    if (r.altri > 2) blocchi.push({ tipo: 'esito', ok: null, t: t(T_('Hai fermato anche {n} persone che non rischiavano. Nel dubbio va bene, ma se fermi tutti nessuno ti ascolta più.'), { n: r.altri }) });
+    if (x === G.base) [V('La tacca resta «a rischio» anche se poi ha rimediato: conta quello che ha fatto da solo.'), V('Il preposto corregge subito. Se la persona insiste, ferma il suo lavoro e avvisa i superiori: articolo 19. Chi osserva e non è preposto avverte a voce e chiama il preposto: articolo 20.')].forEach((y) => blocchi.push({ tipo: 'testo', t: t(y), v: y, dim: 0.9 }));
+    blocchi.push({ tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }] });
+    apri({ blocchi, azione: () => { chiudi(); poi(); } });
   }
   /* un collega già salito si gira e lo ferma: «Aspetta, aggancia prima!» */
   function squadraCorregge(ev) {
     const prima = G.eventi.slice(0, ev.n - 1).reverse().find((e) => e.reale === 'S' && e.chi !== ev.chi);
-    const chi = prima ? nomeDi(prima.chi) : t('Un collega');
-    const x = X.ferma;
-    if (!G.fumetto) G.fumetto = new CVR.Pannello({ larghezza: 0.62, altezza: 0.22, px: 640 });
-    G.fumetto.mostra({ blocchi: [{ tipo: 'etichetta', t: chi }, { tipo: 'testo', t: '«' + t(x) + '»', peso: 800, colore: CVR.COL.blu, dim: 1.1 }] });
-    const p = ev.op.g.position.clone().add(new THREE.Vector3(0, 2.25, -0.3));
-    G.fumetto.el.object3D.position.copy(p);
-    CVR.camera.object3D.getWorldPosition(v1); G.fumetto.el.object3D.lookAt(v1);
-    if (opz('voce')) CVR.Voce.parla(x);
-    setTimeout(() => { if (G.fumetto) G.fumetto.nascondi(); }, 3200);
+    dice(ev.op, prima ? nomeDi(prima.chi) : t('Un collega'), X.ferma, 3200);
+    if (opz('voce')) CVR.Voce.parla(X.ferma);
+  }
+  /* un fumetto sopra la testa, grande quanto serve per leggerlo da dove si osserva */
+  function dice(op, chi, x, ms) {
+    if (!G.fumetto) G.fumetto = new CVR.Pannello({ larghezza: 0.62, altezza: 0.2, px: 640 });
+    G.fumetto.mostra({ corpo: 38, blocchi: [{ tipo: 'etichetta', t: chi }, { tipo: 'testo', t: '«' + t(x) + '»', peso: 800, colore: CVR.COL.blu, dim: 1.1 }] }); G.fumetto.el.classList.remove('clic');
+    const p = op.g.position.clone(), o = G.fumetto.el.object3D; CVR.camera.object3D.getWorldPosition(v1);
+    const k = Math.max(1, Math.min(9, v1.distanceTo(p) / 2.2)); p.y += 2.05 + 0.11 * k; o.scale.setScalar(k); o.position.copy(p); o.lookAt(v1);
+    clearTimeout(G.tFumetto); G.tFumetto = setTimeout(() => { if (G.fumetto) G.fumetto.nascondi(); }, ms / (CVR.velocita || 1));
   }
   function secchioAccesso() {
     if (G.secchioMesh) { G.secchioMesh.visible = true; return G.secchioMesh; }
@@ -951,15 +1108,20 @@
     CVR.scena.object3D.add(m); G.secchioMesh = m; return m;
   }
   function fineEvento(ev) {
-    ev.finito = true; ev.chiusura = ev.tacca ? CVR.tempo : CVR.tempo + (CVR.facileOra ? 15000 : 4500);
+    ev.finito = true; ev.chiusura = ev.tacca ? CVR.tempo : CVR.tempo + (CVR.facileOra ? 15000 : ev.stop ? 9000 : 4500);
+    if (conFerma()) svelaPrevisione(ev);
     CVR.togliOperaio(ev.op); ev.op = null;
     aggiornaCartellina();
   }
   G.tacca = function (tipo) {
     if (G.fase !== 'base' && G.fase !== 'dopo') return;
     const ora = CVR.tempo;
-    const ev = G.eventi.find((e) => e.iniziato && !e.tacca && ora <= e.chiusura);
+    const ev = daSegnare() || G.eventi.find((e) => e.iniziato && !e.tacca && ora <= e.chiusura);   // chi è stato fermato si segna per primo
     if (ev) ev.tacca = tipo;
+    if (ev && conFerma() && ev.tDecisione) {
+      svelaPrevisione(ev);
+      if (tipo === 'R' && ev.reale === 'R' && !ev.stop && !ev.tPericolo && !CVR.facileOra) CVR.avviso(t(T_('Prima fermalo, poi segna la tacca.')), null, 1800);
+    }
     G.tacche[tipo]++;
     G.storicoTacche.push({ tipo, ev });
     CVR.Suoni.tacca(); CVR.vibra(CVR.manoDominante, 0.6, 45); CVR.vibra(CVR.manoNonDominante, 0.35, 30);
@@ -993,7 +1155,7 @@
             blocchi: [{ tipo: 'etichetta', t: t('Imprevisto') }, { tipo: 'testo', t: t(scelto.cosa), v: scelto.cosa }, { tipo: 'bottoni', voci: [{ id: 'torna', t: t('Fatto: torno a osservare'), stile: 'primario' }] }],
             azione: () => {
               chiudi(); G.assente = false;
-              const p = G.puntoOss; CVR.Mov.vai(p.livello, p.pos.clone(), CVR.S.punti.accesso.clone().add(new THREE.Vector3(0, 1.2, 0)));
+              const p = G.puntoOss; CVR.Mov.vai(p.livello, p.pos.clone(), dovePassano());
             }
           }), 1200);
         }
@@ -1010,6 +1172,7 @@
 
   function tickOsservazione(ora) {
     if (G.fase !== 'base' && G.fase !== 'dopo') return;
+    const verde = !!daRiconoscere(); if (verde !== !!G.verde) { G.verde = verde; aggiornaCartellina(); }
     const ev = G.eventi;
     ev.forEach((e) => {
       const attesa = opz('previsione') && !G.assente ? 4500 : 1200;
@@ -1018,7 +1181,9 @@
     if (G.esitoPrev && !G.esitoPrev.pulito && ora - G.esitoPrev.t > 4200) { G.esitoPrev.pulito = true; aggiornaCartellina(); }
     if (G.prossimo < ev.length && ora >= G.tProssimo && !G.pannelloAperto) {
       const prec = ev[G.prossimo - 1];
-      if (!prec || (CVR.facileOra ? prec.finito && (prec.tacca || ora > prec.chiusura) : prec.tDecisione && ora - prec.tDecisione > 6500 || prec.finito)) {
+      // con «Ferma!»: il prossimo parte quando chi rischia è stato fermato e segnato, oppure è ormai nel pericolo
+      const libero = !conFerma() || !prec || CVR.facileOra || !daSegnare() && (prec.finito || (prec.stop ? ora - prec.stop.t > 5000 : prec.reale !== 'R' || prec.tPericolo));
+      if (libero && (!prec || (CVR.facileOra ? prec.finito && (prec.tacca || ora > prec.chiusura) : prec.tDecisione && ora - prec.tDecisione > 6500 || prec.finito))) {
         lanciaEvento(ev[G.prossimo]); G.prossimo++; G.tProssimo = ora + 9000;
       }
     }
@@ -1038,6 +1203,10 @@
       reale: { S: ev.filter((e) => e.reale === 'S').length, R: ev.filter((e) => e.reale === 'R').length, NA: ev.filter((e) => e.reale === 'NA').length },
       prevFatte: saliti.filter((e) => e.previsione).length, prevGiuste: saliti.filter((e) => e.previsione && e.previsione === e.reale).length,
       fermati: ev.filter((e) => e.fermato).length,
+      stop: (() => {
+        const rischi = ev.filter((e) => e.reale === 'R' && !e.nonVisto).map((e) => ({ n: e.n, chi: e.chi, esito: e.stop ? e.stop.esito : 'mai', sec: e.stop ? Math.max(0.1, Math.round(e.stop.sec * 10) / 10) : null, giusto: !!e.tGiusto, detto: !!e.detto })), ok = rischi.filter((e) => e.esito === 'tempo');
+        return { rischi, tempo: ok.length, daDire: ok.filter((e) => e.giusto).length, detti: ok.filter((e) => e.detto).length, altri: ev.filter((e) => e.stop && e.reale !== 'R' && !e.fermato).length };
+      })(),
       dettaglio: ev.map((e) => ({ n: e.n, chi: e.chi, reale: e.reale, tacca: e.tacca, vicino: e.vicino, previsione: e.previsione, nonVisto: !!e.nonVisto }))
     };
   }
@@ -1073,20 +1242,20 @@
         azione: (id) => {
           chiudi();
           if (id === 'ripeti') {
-            const S = CVR.S; CVR.Mov.vai('terra', S.punti.puntoA.clone(), S.punti.accesso.clone().add(new THREE.Vector3(0, 1.2, 0)));
+            const S = CVR.S; CVR.Mov.vai('terra', S.punti.puntoA.clone(), dovePassano());
             G.hawthorneRipetuto = true; G.puntoScelto = 'A'; G.puntoOss = { livello: 'terra', pos: S.punti.puntoA.clone() };
             setTimeout(() => iniziaOsservazione('base'), 1400);
-          } else feedbackCorrettivo();
+          } else resocontoFerma(b, feedbackCorrettivo);
         }
       });
     }
-    feedbackCorrettivo();
+    resocontoFerma(b, feedbackCorrettivo);
   }
   function feedbackCorrettivo() {
     G.fase = 'feedback'; aggiornaCartellina();
     const b = G.base;
     const opzF = CVR.mescola(D().frasi('Feedback correttivo'));
-    const riga = t('Dalle tue tacche: {s} sicure, {r} a rischio, {na} N/A.', { s: b.S, r: b.R, na: b.NA }) + (opz('previsione') ? ' ' + t('Previsioni giuste: {a} su {b}.', { a: b.prevGiuste, b: b.prevFatte }) : '') + ' ' + t('Ora il preposto interviene, come chiede l\'art. 19.');
+    const riga = t('Dalle tue tacche: {s} sicure, {r} a rischio, {na} N/A.', { s: b.S, r: b.R, na: b.NA }) + (opz('previsione') ? ' ' + t('Previsioni giuste: {a} su {b}.', { a: b.prevGiuste, b: b.prevFatte }) : '') + ' ' + (conFerma() && b.stop.rischi.length ? t(T_('Fermare salva oggi. Il feedback serve perché domani lo faccia da solo.')) : t('Ora il preposto interviene, come chiede l\'art. 19.'));
     apri({
       blocchi: [
         { tipo: 'etichetta', t: t('Linea di base') },
@@ -1140,6 +1309,9 @@
   function fineDopo() {
     G.fase = 'riepilogo'; G.dopo = conteggio(); aggiornaCartellina();
     Regia.ferma(); CVR.Suoni.rumore(false);
+    resocontoFerma(G.dopo, squadraDopo);
+  }
+  function squadraDopo() {
     if (G.dopo.fermati) {
       const x = V('Hai visto la squadra fermare un collega: il gesto sta diventando un\'abitudine del gruppo, non solo una richiesta del preposto.');
       return apri({ blocchi: [{ tipo: 'etichetta', t: t('La squadra che si corregge') }, { tipo: 'esito', ok: true, t: t(x), v: x }, { tipo: 'bottoni', voci: [{ id: 'ok', t: t('Avanti'), stile: 'primario' }] }], azione: () => riepilogo() });
@@ -1175,6 +1347,11 @@
     });
     pagina();
   }
+  /* prima e seconda osservazione insieme: quanti rischiavano, quanti fermati in tempo, in quanti secondi */
+  function fermatiInTutto() {
+    const r = [G.base, G.dopo].flatMap((x) => (conFerma() && x && x.stop ? x.stop.rischi : [])), si = r.filter((e) => e.esito === 'tempo');
+    return { rischiavano: r.length, inTempo: si.length, daDire: si.filter((e) => e.giusto).length, detti: si.filter((e) => e.detto).length, secondi: si.length ? Math.round(si.reduce((a, e) => a + e.sec, 0) / si.length * 10) / 10 : null };
+  }
   function statistiche() {
     const b = G.base, d = G.dopo;
     const trov = G.trovate.filter((id) => G.esiti[id]);
@@ -1186,7 +1363,7 @@
       risposteSicure: trov.filter((id) => G.esiti[id].sicurezza === 'sicuro').length,
       erroriSicuri: trov.filter((id) => G.esiti[id].sicurezza === 'sicuro' && ultima(G.esiti[id]) === false).length,
       prevFatte: b.prevFatte + d.prevFatte, prevGiuste: b.prevGiuste + d.prevGiuste,
-      giusti: b.giusti + d.giusti, totali: b.totali + d.totali,
+      giusti: b.giusti + d.giusti, totali: b.totali + d.totali, ...fermatiInTutto(),
       baseVero: percentuale(b.reale.S, b.reale.R), dopoVero: percentuale(d.reale.S, d.reale.R)
     };
   }
@@ -1195,6 +1372,7 @@
     const b = G.base, d = G.dopo;
     const giro = G.trovate.length === G.attive.length && G.suggerimenti === 0;
     const tacche = b.totali - b.giusti <= 1 && d.totali - d.giusti <= 1;
+    const st = fermatiInTutto(); if (st.inTempo < st.rischiavano) return '';   // chi lascia qualcuno nel pericolo non è ancora pronto
     if (!giro || !tacche) return '';
     return G.livello === 'Base' ? 'Intermedio' : G.livello === 'Intermedio' ? 'Avanzato' : '';
   }
@@ -1208,6 +1386,7 @@
     coppie.push([t('Elementi in regola segnalati per errore'), String(G.falsi.length), G.falsi.length ? CVR.COL.arancio : CVR.COL.verde]);
     if (opz('previsione')) coppie.push([t('Previsioni giuste'), st.prevFatte ? `${st.prevGiuste} ${t('su')} ${st.prevFatte}` : '–']);
     coppie.push([t('Passaggi segnati giusti'), `${st.giusti} ${t('su')} ${st.totali}`]);
+    if (st.rischiavano) coppie.push([t(T_('Persone fermate in tempo')), `${st.inTempo} ${t('su')} ${st.rischiavano}`, st.inTempo === st.rischiavano ? CVR.COL.verde : CVR.COL.rosso]);
     if (C.procedura && C.procedura().fermate.fatte) coppie.push([t('Fermarsi o andare avanti: scelte giuste'), `${C.procedura().fermate.giuste} ${t('su')} ${C.procedura().fermate.fatte}`]);
     if (G.aMano.length) coppie.push([t('Corrette con le tue mani'), String(G.aMano.length), CVR.COL.verde]);
     coppie.push([t('Feedback efficaci'), `${(G.fbCorr ? 1 : 0) + (G.fbPos ? 1 : 0)} ${t('su')} 2`]);
@@ -1336,7 +1515,7 @@
       'Passaggi segnati giusti': st.giusti, 'Passaggi totali': st.totali,
       'Passaggi osservati da vicino': b.vicini + d.vicini,
       'Feedback correttivo efficace': G.fbCorr ? 'SÌ' : 'NO', 'Feedback positivo efficace': G.fbPos ? 'SÌ' : 'NO',
-      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + (G.tentazione ? ' · scorciatoia ' + (G.tentazione.scelta === 'bene' ? 'rifiutata' : 'presa') : '') + (CVR.Rischio.trattenute ? ' · cadute trattenute ' + CVR.Rischio.trattenute : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
+      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + (G.tentazione ? ' · scorciatoia ' + (G.tentazione.scelta === 'bene' ? 'rifiutata' : 'presa') : '') + (st.rischiavano ? ' · ferma ' + st.inTempo + ' su ' + st.rischiavano + (st.secondi ? ' in ' + st.secondi.toFixed(1).replace('.', ',') + ' s' : '') + (st.daDire && !CVR.facileOra ? ' · così va bene ' + st.detti + ' su ' + st.daDire : '') : '') + (CVR.Rischio.trattenute ? ' · cadute trattenute ' + CVR.Rischio.trattenute : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
       'Prima partita': G.primaPartita === null || CVR.facileOra ? '' : (G.primaPartita ? 'SÌ' : 'NO'), 'Giorno': G.giornoNome || '',
       'Domande a memoria giuste': G.memoria ? G.memoria.giuste : '', 'Domande a memoria fatte': G.memoria ? G.memoria.fatte : 0,
       'Risposte sicure': st.risposteSicure, 'Errori sicuri': st.erroriSicuri,
@@ -1402,7 +1581,8 @@
     const ripeti = G.fase === 'epilogo';
     G.fase = 'epilogo'; aggiornaCartellina();
     const ep = D().testi('Epilogo');
-    const dom = CVR.mescola(D().testi('Domande per l\'aula')).slice(0, 2);
+    if (!ripeti || !G.domande) G.domande = CVR.mescola(D().testi('Domande per l\'aula')).slice(0, 2);   // il pannello si ridisegna quando i risultati partono: le domande restano quelle
+    const dom = G.domande;
     const blocchi = [{ tipo: 'etichetta', t: t('Epilogo') }, { tipo: 'titolo', t: t('Il gesto diventa abitudine') }];
     if (G.benessere && G.benessere !== 'Bene') blocchi.push({ tipo: 'esito', ok: null, t: t('Togli il visore con calma e siediti qualche minuto. Se il malessere non passa, dillo al docente.') });
     if (G.rosa && !CVR.facileOra) blocchi.push(battuta(3, 'Domani lo rivedi tu.'));
@@ -1419,7 +1599,7 @@
       voce: ripeti ? false : undefined,
       azione: (id) => {
         chiudi(); if (id === 'seguente') return CVR.Percorso.avanti();
-        if (id === 'nuova') { G.esito = null; G.note = new Set(); G.fbCorr = G.fbPos = null; G.avvia(); }
+        if (id === 'nuova') G.avvia();
         else CVR.esci();
       }
     });

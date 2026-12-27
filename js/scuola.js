@@ -39,7 +39,7 @@
     return P3(l.base[0] + dx, l.base[1] + (s.dy || 0) + 0.2 * Math.floor(n / 2), l.base[2] + (dx ? 0 : lato));
   }
   const mondo = (s) => { const p = puntoDi(s); return s.c ? PLE.el.object3D.localToWorld(p) : p; };
-  function togliSegni() { segni.forEach((s) => { const l = M().segnali, i = l.indexOf(s); if (i >= 0) l.splice(i, 1); CVR.segnali.delete(s); s.p.distruggi(); }); segni = []; }
+  function togliSegni() { sparsi = false; segni.forEach((s) => { const l = M().segnali, i = l.indexOf(s); if (i >= 0) l.splice(i, 1); CVR.segnali.delete(s); s.p.distruggi(); }); segni = []; }
   let posti = {};
   function creaSegni() {
     togliSegni(); posti = {}; if (X.fase === 'solo') CVR.mescola(pr.passi.concat(pr.falsi || [])).forEach((s) => { if (s.l) (posti[s.l] = posti[s.l] || []).push(s); });
@@ -150,6 +150,7 @@
     if (daFare().length) return; occupato = true; mostra(); CVR.Suoni.trovato(); dopo(900, () => (X.fase === 'provo' ? fineProvo() : pr.situazione !== undefined ? situazione() : fineSolo()));
   }
   /* una caduta: la procedura riparte dall'inizio, nella stessa fase; quando si era da soli l'errore resta sulla scheda */
+  X.sospendi = () => { turno++; };
   X.daCapo = function () { const f = X.fase === 'provo' ? 'provo' : 'solo', e = f === 'solo' && prova ? prova.err : {}; e.caduta = (e.caduta || 0) + 1; faccio(f); if (f === 'solo') Object.assign(prova.err, e); };
   const segna = (k) => { if (X.fase === 'solo' && prova) prova.err[k] = (prova.err[k] || 0) + 1; };
   /* la conseguenza: prima si vede sulla macchina, poi si legge il perché, infine si riparte da prima dell'errore */
@@ -263,19 +264,40 @@
       if (s.leve) { const g = regole.giusta(); if (!g || !PLE.manovra) return null; return Object.assign(PLE.guidaLeva(g), { sotto, testo: s.t }); }
       return { k: 'provo-' + s.k, frase: s.t, pos: mondo(s), sotto: sotto, subito: true, piccolo: !!s.c || M().piedi().distanceTo(mondo(s)) < 4 };
     }
-    const fermo = CVR.tempo - ultimo > AIUTO; if (!fermo && CVR.tempo - inizioFase > 9000) return null;   // letta la sfida, la frase lascia libera la vista if (fermo && prova) prova.aiuti.add(s.k);   // chi si blocca riceve un indizio, e il docente lo sa
+    if (s.leve && PLE.inMoto()) ultimo = CVR.tempo;   // chi sta muovendo il cestello non è bloccato
+    const fermo = CVR.tempo - ultimo > AIUTO;
+    if (!fermo && CVR.tempo - inizioFase > 9000) return null;   // letta la sfida, la frase lascia libera la vista
+    if (fermo && prova) prova.aiuti.add(s.k);   // chi si blocca riceve un indizio, e il docente lo sa
     return { k: 'solo-' + pr.k + (fermo ? s.k : ''), frase: fermo ? s.t : pr.sfida, muto: !fermo, pos: !fermo ? (PLE.meta.visible ? PLE.meta.position.clone().add(P3(0, -1.1, -0.6)) : null) : s.leve ? A().cesto.position : mondo(s), sotto, subito: true, piccolo: !!(s.c || s.leve) };
   };
 
   /* ---------- a ogni fotogramma: chi è in quota segue il cestello, l'allarme lampeggia e suona ---------- */
-  let tl = 0; const tp = P3();
+  let tl = 0; const tp = P3(), daDove = P3(); let sparsi = false;
+  /* da solo i cartelli sono tutti accesi e, visto da dove si è, uno può nasconderne un altro: chi sta dietro sale quanto basta.
+     Si ricalcola solo quando ci si sposta: un cartello che si muove mentre lo si punta non si riesce a premere */
+  function spargi() {
+    const l = [], messi = []; daDove.copy(tp);
+    segni.forEach((g) => { if (g.passo.c || fatti.has(g.passo.k)) return; const p = g.el.object3D.position, k = g.el.object3D.scale.x, D = Math.max(0.5, Math.hypot(p.x - tp.x, p.z - tp.z)); l.push({ g, D, y: g.yk, h: g.p.h * k, az: Math.atan2(p.x - tp.x, p.z - tp.z), hw: Math.atan2(g.p.w * k / 2, D) }); });
+    l.sort((a, b) => a.D - b.D).forEach((q) => {
+      const angolo = (y) => Math.atan2(y - tp.y, q.D); let su = 0;
+      for (let n = 0; n < 16; n++) {
+        const sotto = angolo(q.y + su - q.h / 2), sopra = angolo(q.y + su + q.h / 2);
+        const chi = messi.find((m) => { const d = Math.abs(m.az - q.az); return Math.min(d, Math.PI * 2 - d) < (m.hw + q.hw) * 0.94 && sotto < m.sopra + 0.005 && sopra > m.sotto - 0.005; });
+        if (!chi) break; su = tp.y + q.D * Math.tan(Math.min(1.1, chi.sopra + 0.012)) + q.h / 2 - q.y;
+      }
+      messi.push({ az: q.az, hw: q.hw, sotto: angolo(q.y + su - q.h / 2), sopra: angolo(q.y + su + q.h / 2) }); q.g.suA = su; if (!sparsi) q.g.su = su;
+    });
+    sparsi = true;
+  }
   function tick(dt) {
     if (G().fase !== 'scuola') return true; segui();
     // i segnali lontani crescono, così si leggono anche dall'altra parte del piazzale; quelli in colonna si distanziano
-    if (segni.length) { M().testa(tp); segni.forEach((g) => { const o = g.el.object3D; if (!o.visible || g.passo.c) return; const l = Q.LUOGHI[g.passo.l], k = Math.max(1, Math.min(2.2, Math.hypot(tp.x - g.base.x, tp.z - g.base.z) / 2.5)), y0 = l.base[1], z0 = l.base[2]; o.scale.setScalar(k); o.position.y = y0 + (g.base.y - y0) * k; o.position.z = z0 + (g.base.z - z0) * k; if (Q.diretto) o.position.x = l.base[0] + (g.base.x - l.base[0]) * k; }); }
+    if (segni.length) { M().testa(tp); segni.forEach((g) => { const o = g.el.object3D; if (g.passo.c) return; const l = Q.LUOGHI[g.passo.l], k = Math.max(1, Math.min(2.2, Math.hypot(tp.x - g.base.x, tp.z - g.base.z) / 2.5)), y0 = l.base[1], z0 = l.base[2]; o.scale.setScalar(k); g.yk = y0 + (g.base.y - y0) * k; if (g.su !== undefined) g.su += (g.suA - g.su) * Math.min(1, dt / 220); o.position.y = g.yk + (g.su || 0); o.position.z = z0 + (g.base.z - z0) * k; if (Q.diretto) o.position.x = l.base[0] + (g.base.x - l.base[0]) * k; });
+      if (X.fase === 'solo' && segni.every((g) => g.passo.c || g.yk !== undefined) && (!sparsi || daDove.distanceTo(tp) > 0.6)) spargi(); }
     if (K.q.allarme) { tl += dt; if (tl > 480) { tl = 0; K.metti({ lampo: !K.q.lampo }); if (K.q.lampo && !CVR.Voce.attiva) CVR.Suoni.tono(880, 0.16, 'square', 0.045); } }
     return true;
   }
   X.stato = () => ({ modulo: mod && mod.n, procedura: pr && pr.k, fase: X.fase, fatti: Array.from(fatti), occupato, prova: prova && { err: prova.err, aiuti: Array.from(prova.aiuti), tot: prova.tot }, adesso: pr && adesso() && adesso().k, x });
+  X.daSolo = (i) => { G().chiudi(); ip = i; pr = mod.procedure[i]; X.procedura = pr; faccio('solo'); };   // per le prove
   X.tocca = (k) => { const s = pr.passi.concat(pr.falsi || []).find((q) => q.k === k); tocca(s); };   // per le prove
 })();
