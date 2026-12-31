@@ -5,6 +5,7 @@
   const $ = (id) => document.getElementById(id), tutti = (s, r) => Array.from((r || document).querySelectorAll(s)), CONF = window.CVR_CONFIG || {}, S = window.CVR_SCALETTA, V = CONF.v ? '?v=' + CONF.v : '';
   const esc = (x) => String(x === undefined ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), piano = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const ricorda = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('cvr_guida_' + k)); localStorage.setItem('cvr_guida_' + k, JSON.stringify(v)); } catch (e) { /* si riparte da capo */ } return null; };
+  const nudo = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\u00a0/g, ' '); };   // i testi delle lezioni hanno dentro i rimandi alle scene
   let D = null, FOTO = null, chiave = null, mie = null;
 
   /* ---------- apertura: tre frasi, una sola aggancia Franco ---------- */
@@ -51,7 +52,7 @@
     $('docente').innerHTML = Object.keys(D.parti).map((n) => `<div class="parte" id="p${n}">${D.parti[n]}</div>`).join(''); tutti('.ind .chiusa').forEach((x) => x.classList.remove('chiusa'));
     tutti('#docente [data-prova]').forEach((b) => b.addEventListener('click', () => prova(b.dataset.prova))); tutti('#docente [data-stampa]').forEach((b) => b.addEventListener('click', () => stampa($(b.dataset.stampa).innerHTML))); tutti('#docente .copia').forEach((b) => b.insertAdjacentHTML('afterend', '<p class="tasti"><button type="button" class="tasto" data-copia>Copia il testo</button></p>'));
     $('docente').addEventListener('click', (e) => { const b = e.target.closest('[data-copia]'); if (b) copia(b.closest('.tasti').previousElementSibling.textContent, b); });
-    scaletta(); frase(); scene(); indice(); segni();
+    scaletta(); frase(); scene(); tabelle(); indice(); segni();
     if (voluto && voluto.startsWith('scena-')) { $('scene').scrollIntoView(); scheda(voluto.slice(6)); } else if (voluto && $(voluto)) $(voluto).scrollIntoView(); voluto = '';
   }
   async function pdf() {
@@ -72,8 +73,9 @@
 
   /* ---------- la scaletta pronta ---------- */
   const ALTRO = { nome: 'La tua lezione', dove: 'Dopo la spiegazione e prima della prova pratica.', imposta: 'Comportamenti, partita facile alla prima volta.', obiettivo: 'Alla fine ogni persona trova almeno tre pericoli in una scena e dice il gesto che li evita.', apri: '«Entri in un cantiere dove puoi sbagliare senza farti male. Quando vedi qualcosa che non va, dimmi quale gesto manca.»', domanda: '«Domattina entri in un cantiere vero. Qual è la prima cosa che guardi?»', evita: 'Elencare i pericoli prima di giocare. Chi gioca deve cercarli.', tempo: '' };
+  const numero = (nome) => { const s = Object.values(D.scene).find((x) => x.nome === nome) || (/^Piattaforma, modulo/.test(nome) ? D.scene.ple : null); return s ? s.n : 0; };
   const nomi = (l) => l.filter((k) => D.scene[k] && mie.has(k)).map((k) => D.scene[k].nome);
-  function scelto() { const id = $('sc-corso').value; if (id !== 'altro') return D.corsi.find((c) => c.id === id); const v = $('sc-percorso').value, p = D.percorsi.find((x) => x.id === v), sc = $('sc-tipo').value === 'scuola'; return Object.assign({}, ALTRO, { id: 'altro', schema: sc ? 'scuola' : 'comportamenti', percorso: p ? p.id : '', k: p ? null : [v], imposta: sc ? 'Scuola.' : ALTRO.imposta }); }
+  function scelto() { const id = $('sc-corso').value; if (id !== 'altro') return D.corsi.find((c) => c.id === id); const v = $('sc-percorso').value, p = D.percorsi.find((x) => x.id === v), sc = $('sc-tipo').value === 'scuola'; return Object.assign({}, ALTRO, { id: 'altro', schema: sc ? 'scuola' : 'comportamenti', percorso: p ? p.id : '', k: p ? null : [v], imposta: sc ? 'Scuola.' : ALTRO.imposta, palestra: p ? `Dopo questo percorso apri ${esc(p.poi)}. In alternativa, ogni scheda ha la sua conversazione, sotto «Cambiare».` : D.scene[v] ? `Finita la partita apri la conversazione <b>${D.scene[v].conv[0][0]}</b>, ${esc(D.scene[v].conv[0][1])}. Bastano dieci minuti.` : '' }); }
   function corso(id) { const c = D.corsi.find((x) => x.id === id); if (!c) return; $('sc-corso').value = id; pieni(c); calcola(); }
   function pieni(c) { $('sc-persone').value = c.persone; $('sc-visori').value = c.visori; if (!$('sc-tempo').querySelector(`[value="${c.minuti}"]`)) $('sc-tempo').insertAdjacentHTML('beforeend', `<option value="${c.minuti}">${S.durata(c.minuti)}</option>`); $('sc-tempo').value = c.minuti; $('sc-inizio').value = c.inizio; $('sc-tipo').value = 'auto'; }
   let ultima = null;
@@ -82,19 +84,19 @@
     let sc = c.scene && !c.percorso ? c.scene.slice() : c.scene && nomi(['ple']).length ? c.scene.slice() : nomi(lista); const manca = !sc.length || (c.id === 'organizza' && !mie.has('solaio')); if (manca) sc = ['una scena a tua scelta'];
     const tipo = $('sc-tipo').value, o = { persone: +$('sc-persone').value, visori: +$('sc-visori').value, minuti: +$('sc-tempo').value, inizio: $('sc-inizio').value || '09:00', schema: c.schema, scene: sc, tipo: tipo === 'auto' ? undefined : tipo }; if (!o.persone || !o.visori) return;
     const r = S.prepara(o), usate = [...new Set(r.righe.map((q) => q.scena).filter(Boolean))], una = r.visori === 1; ultima = { c, r, usate };
-    const riga = (q) => { let t = `<b>${esc(q.titolo)}</b><br><span>${esc(q.testo)}</span>`; if (q.scena) t = `<b>${esc(q.titolo.split(' di ')[0])}. ${esc(q.scena)}</b><br><span>${esc(q.chi)}</span>`; else if (q.tipo === 'parla' && q.titolo.startsWith('Conta')) t = `<b>Conta e parla</b><br><span>Tre numeri a confronto, le quattro domande, poi:</span> ${esc(c.domanda)}`; return `<tr class="${q.tipo}"><td>${q.da}</td><td>${q.min} min</td><td>${t}</td></tr>`; };
+    const riga = (q) => { let t = `<b>${esc(q.titolo)}</b><br><span>${esc(q.testo)}</span>`; if (q.scena) t = `<b>${esc(q.titolo.split(' di ')[0])}. ${esc(q.scena)}</b><br><span>${numero(q.scena) ? `Scena ${numero(q.scena)}. ` : ''}${esc(q.chi)}</span>`; else if (q.tipo === 'parla' && q.titolo.startsWith('Conta')) t = `<b>Conta e parla</b><br><span>Tre numeri a confronto, le quattro domande, poi:</span> ${esc(c.domanda)}`; return `<tr class="${q.tipo}"><td>${q.da}</td><td>${q.min} min</td><td>${t}</td></tr>`; };
     const avvisi = r.avvisi.slice(); if (manca && c.percorso) avvisi.unshift('Le scene di questo percorso non sono tra quelle della tua scuola: scegline una dalla console.');
     $('sc-esito').innerHTML = `<h3>${esc(c.nome)}</h3><p class="somma">${r.persone === 1 ? 'Una persona' : r.persone + ' persone'}, ${una ? 'un visore' : r.visori + ' visori'}, dalle ${r.inizio} alle ${r.fine}. ${esc(r.nome)}. ${r.giocano >= r.persone ? 'Gioca tutto il gruppo.' : r.giocano === 1 ? 'Gioca una persona, le altre contano.' : `Giocano in ${r.giocano}, chi non gioca conta.`}</p>${avvisi.map((a) => `<p class="avviso-sc">${esc(a)}</p>`).join('')}
-      <div class="testa"><p><b>Alla fine</b>${esc(c.obiettivo.replace(/^Alla fine /, '').replace(/^./, (x) => x.toUpperCase()))}</p><p><b>Dove nel corso</b>${esc(c.dove)}</p><p><b>Come imposti la console</b>${esc(tipo === 'auto' ? c.imposta : (r.schema === 'scuola' ? 'Scuola.' : 'Comportamenti, ' + r.nome.charAt(0).toLowerCase() + r.nome.slice(1) + '.'))}</p><p><b>Chi fa che cosa</b>${esc(r.ruoli)}</p></div>
+      <div class="testa"><p><b>Alla fine</b>${esc(c.obiettivo.replace(/^Alla fine /, '').replace(/^./, (x) => x.toUpperCase()))}</p><p><b>Dove nel corso</b>${esc(c.dove)}</p><p><b>Come imposti la console</b>${tipo === 'auto' ? c.imposta : esc(r.schema === 'scuola' ? 'Scuola.' : 'Comportamenti, ' + r.nome.charAt(0).toLowerCase() + r.nome.slice(1) + '.')}</p><p><b>Chi fa che cosa</b>${esc(r.ruoli)}</p></div>
       <p class="dire"><small>La frase con cui apri</small>${esc(c.apri)}</p><table class="orario"><tbody>${r.righe.map(riga).join('')}</tbody></table>
-      <p class="attento"><b>Da evitare.</b> ${esc(c.evita)}</p>${c.tempo ? `<p><b>Se hai più tempo.</b> ${esc(c.tempo)}</p>` : ''}
+      ${c.palestra ? `<p class="attento"><b>Con la Palestra.</b> ${c.palestra}</p>` : ''}<p><b>Da evitare.</b> ${esc(c.evita)}</p>${c.tempo ? `<p><b>Se hai più tempo.</b> ${c.tempo}</p>` : ''}
       <h4>Da preparare</h4><ul class="spunta">${r.materiali.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
-      <h4>Per il progetto formativo</h4><blockquote class="copia">${esc(S.progetto(r, usate))}</blockquote><p class="tasti"><button type="button" class="tasto" data-copia>Copia il testo</button></p>
+      <h4>Per il progetto formativo</h4><blockquote class="copia">${esc(S.progetto(r, usate.map((n) => (numero(n) ? `${n} (${numero(n)})` : n))))}</blockquote><p class="tasti"><button type="button" class="tasto" data-copia>Copia il testo</button></p>
       <p class="tasti"><button type="button" class="tasto pieno" id="sc-stampa">Stampa la scaletta</button><button type="button" class="tasto" id="sc-copia">Copia la scaletta</button></p>`;
     $('sc-stampa').addEventListener('click', () => stampa($('sc-esito').innerHTML.replace('<h3>', '<h2>').replace('</h3>', '</h2>'))); $('sc-copia').addEventListener('click', (e) => copia(testuale(), e.currentTarget));
     ricorda('scaletta', { corso: $('sc-corso').value, percorso: $('sc-percorso').value, persone: o.persone, visori: o.visori, minuti: o.minuti, inizio: o.inizio, tipo });
   }
-  function testuale() { const { c, r } = ultima; return [c.nome, `${r.persone} persone, ${r.visori} ${r.visori === 1 ? 'visore' : 'visori'}, ${S.durata(r.minuti)}. ${r.nome}.`, '', 'La frase con cui apri: ' + c.apri, ''].concat(r.righe.map((q) => `${q.da}  ${q.scena ? q.titolo.split(' di ')[0] + '. ' + q.scena + '. ' + q.chi : q.titolo + (q.titolo.startsWith('Conta') ? '. Poi: ' + c.domanda : '')} (${q.min} min)`), ['', 'Da evitare: ' + c.evita, '', 'Da preparare:'], r.materiali.map((m) => '- ' + m)).join('\n'); }
+  function testuale() { const { c, r } = ultima; return [c.nome, `${r.persone} persone, ${r.visori} ${r.visori === 1 ? 'visore' : 'visori'}, ${S.durata(r.minuti)}. ${r.nome}.`, '', 'La frase con cui apri: ' + c.apri, ''].concat(r.righe.map((q) => `${q.da}  ${q.scena ? q.titolo.split(' di ')[0] + '. ' + q.scena + (numero(q.scena) ? ', scena ' + numero(q.scena) : '') + '. ' + q.chi : q.titolo + (q.titolo.startsWith('Conta') ? '. Poi: ' + c.domanda : '')} (${q.min} min)`), ['', c.palestra ? 'Con la Palestra: ' + nudo(c.palestra) : '', 'Da evitare: ' + c.evita, '', 'Da preparare:'], r.materiali.map((m) => '- ' + m)).join('\n'); }
   function scaletta() {
     const mieK = Object.keys(D.scene).filter((k) => mie.has(k)), pc = D.percorsi.filter((p) => nomi(p.l).length > 1); $('sc-percorso').innerHTML = `<optgroup label="Un percorso">${pc.map((p) => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</optgroup><optgroup label="Una scena sola">${mieK.map((k) => `<option value="${k}">${esc(D.scene[k].nome)}</option>`).join('')}</optgroup>`;
     const m = ricorda('scaletta'); pieni(D.corsi[0]); if (m && (m.corso === 'altro' || D.corsi.some((c) => c.id === m.corso))) { $('sc-corso').value = m.corso; if (m.percorso) $('sc-percorso').value = m.percorso; $('sc-persone').value = m.persone; $('sc-visori').value = m.visori; $('sc-tempo').value = m.minuti; if (!$('sc-tempo').value) $('sc-tempo').value = 120; $('sc-inizio').value = m.inizio; $('sc-tipo').value = m.tipo || 'auto'; }
@@ -138,10 +140,12 @@
   const GRUPPI = { cantieri: 'Cantieri', infortuni: 'Infortuni', attrezzi: 'Attrezzi', macchine: 'Macchine', salute: 'Salute', emergenze: 'Emergenze' }; let trovate = [], aperta = '', url = {};
   const dipingi = (r) => tutti('img[data-foto]:not([src])', r).forEach((i) => { if (url[i.dataset.foto]) i.src = url[i.dataset.foto]; });
   async function foto() { if (FOTO) return FOTO; return (FOTO = (async () => { const d = await CVR.Accesso.decifra(chiave, await file('manuale-foto.bin')), n = new DataView(d.buffer, d.byteOffset).getUint32(0, true), t = JSON.parse(CVR.Accesso.testo(d.subarray(4, 4 + n))); Object.entries(t).forEach(([k, [i, l]]) => { url[k] = URL.createObjectURL(new Blob([d.subarray(4 + n + i, 4 + n + i + l)], { type: 'image/webp' })); }); dipingi(document); })().catch((e) => { FOTO = null; console.error(e); })); }
+  const codice = (x) => { const m = /^(op|at|fl)[\s-]?(\d{1,3})$/i.exec(x.trim()); return m ? m[1].toUpperCase() + '-' + m[2].padStart(3, '0') : ''; };
   function filtra() {
-    const q = piano($('tr-cerca').value).split(/\s+/).filter(Boolean), r = $('tr-rischio').value, p = D.percorsi.find((x) => x.id === $('tr-percorso').value); let l = p ? p.l.slice() : D.ordine.slice(); if (r !== '') l = l.filter((k) => D.rischi[+r][1].includes(k)); if (q.length) l = l.filter((k) => { const t = piano(D.scene[k].cerca); return q.every((x) => t.includes(x)); });
-    trovate = l; $('tr-quante').textContent = l.length === D.ordine.length ? 'Tutte e ' + l.length + '.' : !l.length ? 'Nessuna scena con queste scelte: togline una.' : l.length === 1 ? 'Una scena.' : `${l.length} scene${p && !q.length && r === '' ? ', in ordine' : ''}.`;
-    $('tr-carte').innerHTML = l.map((k) => { const s = D.scene[k]; return `<button type="button" class="carta-scena${mie.has(k) ? '' : ' altra'}" data-k="${k}"><img data-foto="${k}" alt="" width="760" height="475"><b>${esc(s.nome)}</b><small>${GRUPPI[s.gruppo]}${mie.has(k) ? (s.scuola ? '' : ', solo Comportamenti') : ', non nella tua scuola'}</small></button>`; }).join(''); dipingi($('tr-carte'));
+    const x = $('tr-cerca').value.trim(), c = codice(x), q = piano(x).split(/\s+/).filter(Boolean), r = $('tr-rischio').value, g = $('tr-luogo').value, p = D.percorsi.find((y) => y.id === $('tr-percorso').value); let l = p ? p.l.slice() : D.ordine.slice(); if (r !== '') l = l.filter((k) => D.rischi[+r][1].includes(k)); if (g !== '') l = l.filter((k) => D.luoghi[+g][1].includes(k));
+    if (/^\d{1,3}$/.test(x)) l = l.filter((k) => D.scene[k].n === Number(x)); else if (c) l = l.filter((k) => D.scene[k].schede.includes(c)).sort((a, b) => D.scene[b].schede.startsWith(c) - D.scene[a].schede.startsWith(c)); else if (q.length) l = l.filter((k) => { const y = piano(D.scene[k].cerca + ' ' + D.scene[k].schede); return q.every((z) => y.includes(z)); });
+    trovate = l; $('tr-quante').textContent = l.length === D.ordine.length ? 'Tutte e ' + l.length + '.' : !l.length ? 'Nessuna scena con queste scelte: togline una.' : l.length === 1 ? 'Una scena.' : `${l.length} scene${p && !q.length && r === '' && g === '' ? ', in ordine. Dopo, nella Palestra: ' + p.poi : ''}.`;
+    $('tr-carte').innerHTML = l.map((k) => { const s = D.scene[k]; return `<button type="button" class="carta-scena${mie.has(k) ? '' : ' altra'}" data-k="${k}"><img data-foto="${k}" alt="" width="760" height="475"><b><i>${s.n}</i> ${esc(s.nome)}</b><small>${GRUPPI[s.gruppo]}${mie.has(k) ? (s.scuola ? '' : ', solo Comportamenti') : ', non nella tua scuola'}</small></button>`; }).join(''); dipingi($('tr-carte'));
   }
   function scheda(k) {
     const s = D.scene[k]; if (!s) return; if (!trovate.includes(k)) trovate = D.ordine.slice(); aperta = k; foto(); const v = $('velo-scena'), i = trovate.indexOf(k);
@@ -149,9 +153,16 @@
     const g = $('vs-gioca'); g.classList.toggle('nascosto', !mie.has(k)); g.href = `index.html?c=${k}&sc=0`; tutti('.vs-tasti [data-vai]').forEach((b) => { b.disabled = !trovate[i + Number(b.dataset.vai)]; }); if (!v.open) v.showModal(); v.scrollTop = 0;
   }
   function scene() {
-    ['tr-cerca', 'tr-rischio', 'tr-percorso'].forEach((id) => $(id).addEventListener('input', filtra)); $('tr-carte').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) scheda(b.dataset.k); });
+    ['tr-cerca', 'tr-rischio', 'tr-luogo', 'tr-percorso'].forEach((id) => $(id).addEventListener('input', filtra)); $('tr-carte').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) scheda(b.dataset.k); });
     tutti('.vs-tasti [data-vai]').forEach((b) => b.addEventListener('click', () => scheda(trovate[trovate.indexOf(aperta) + Number(b.dataset.vai)]))); filtra();
     const o = new IntersectionObserver((l) => { if (l.some((x) => x.isIntersecting)) { o.disconnect(); foto(); } }, { rootMargin: '900px' }); o.observe($('scene'));
+  }
+  /* tabelle lunghe: si filtrano con un numero, un codice o una parola */
+  function tabelle() {
+    tutti('#docente [data-filtra]').forEach((i) => { const sez = $(i.dataset.filtra), righe = tutti('.cercabile tbody tr', sez), niente = sez.querySelector('.niente-riga'), testi = righe.map((r) => piano(r.textContent));
+      i.closest('form').addEventListener('submit', (e) => e.preventDefault());
+      i.addEventListener('input', () => { const x = i.value.trim(), c = codice(x), q = piano(x).split(/\s+/).filter(Boolean), solo = /^\d{1,3}$/.test(x) && !/^[A-Z]/.test(righe[0].dataset.n) ? x : c; let n = 0; righe.forEach((r, y) => { const si = !q.length || (solo ? r.dataset.n === solo : q.every((z) => testi[y].includes(z))); r.hidden = !si; if (si) n++; }); niente.hidden = n > 0; sez.querySelector('.lunga-tab').scrollTop = 0; });
+    });
   }
   tutti('dialog').forEach((v) => v.addEventListener('click', (e) => { if (e.target === v || e.target.closest('[data-chiudi]')) v.close(); }));
 

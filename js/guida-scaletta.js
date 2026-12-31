@@ -37,7 +37,7 @@
 
     let m = minuti(o.inizio), pranzo = o.pranzo !== false && m < 13 * 60 && m + T > 13 * 60 + 15, avanzo = T - fisso - turni * passo(tipo), daPausa = 0, pause = nPause; const righe = [], inizio = m;
     const metti = (dur, tipoRiga, titolo, testo, altro) => { righe.push(Object.assign({ da: ora(m), a: ora(m + dur), min: dur, tipo: tipoRiga, titolo, testo }, altro || {})); m += dur; daPausa = tipoRiga === 'pausa' ? 0 : daPausa + dur; };
-    metti(apertura, 'apri', 'Apri', 'La frase d\'apertura, le regole del visore, chi gioca e chi conta. Non anticipare i pericoli.');
+    metti(apertura, 'apri', 'Apri', 'La frase d\'apertura, il patto, le regole del visore, chi gioca e chi conta. Non anticipare i pericoli.');
     for (let i = 0; i < turni; i++) {
       if (pranzo && m + passo(tipo) > 13 * 60) {
         const att = 13 * 60 - m; if (att >= 5 && avanzo >= att) { avanzo -= att; metti(att, 'parla', 'Primi numeri', 'Confrontate le tacche fatte finora.'); }
@@ -54,7 +54,7 @@
     if (turni && avanzo >= 10) avvisi.push(`Restano ${durata(Math.floor(avanzo / 5) * 5)} liberi: usali per la prova pratica o per la Scuola della stessa scena.`);
     const copie = Math.max(1, Math.ceil((persone - visori) / 2)), fogliRuoli = visori === 1 ? 1 : visori, richiami = Math.ceil(persone / 4);
     return { persone, visori, minuti: T, inizio: ora(inizio), fine: ora(m), tipo, nome: t.nome, schema: t.schema, turni, cicli, giocano, discussione, ruoli: ruoli(persone, visori), righe, avvisi, nelVisore: turni * t.gioco,
-      materiali: [visori === 1 ? 'Un visore carico, con il caricatore' : `${visori} visori carichi, con i caricatori`, `${persone} copriviso, oppure salviette per pulire a ogni cambio`, 'Computer e TV, con lo stesso codice sessione del visore', `Check list per chi non usa il telefono: ${copie} ${copie === 1 ? 'foglio' : 'fogli'}, due per foglio`, `Carte dei ruoli: ${fogliRuoli} ${fogliRuoli === 1 ? 'foglio' : 'fogli, uno per squadra'}`, `Richiami a 7 e 30 giorni: ${richiami} ${richiami === 1 ? 'foglio' : 'fogli'}, quattro biglietti per foglio`] };
+      materiali: [visori === 1 ? 'Un visore carico, con il caricatore' : `${visori} visori carichi, con i caricatori`, `${persone} copriviso, oppure salviette per pulire a ogni cambio`, 'Computer e TV, con lo stesso codice sessione del visore', `Le due pagine della scheda con la check list: ${Math.ceil(persone / 2)} ${persone < 3 ? 'copia' : 'copie, una ogni due persone'}`, `Check list per chi non usa il telefono: ${copie} ${copie === 1 ? 'foglio' : 'fogli'}, due per foglio`, `Carte dei ruoli: ${fogliRuoli} ${fogliRuoli === 1 ? 'foglio' : 'fogli, uno per squadra'}`, `Richiami a 7 e 30 giorni: ${richiami} ${richiami === 1 ? 'foglio' : 'fogli'}, quattro biglietti per foglio`, `«Vedo, conto, parlo»: ${persone} ${persone === 1 ? 'foglio' : 'fogli, uno a testa'}`] };
   }
   /* il testo da mettere nel progetto formativo */
   const progetto = (s, scene) => `Esercitazione in realtà virtuale con il Cantiere VR «Ogni gesto conta» di Formedil Perugia. Metodologia didattica attiva (Accordo Stato-Regioni 17 aprile 2025, rep. 59/CSR, parte IV, punto 2.4). Durata ${durata(s.minuti)}, ${s.persone} partecipanti, ${s.visori} ${s.visori === 1 ? 'visore' : 'visori'}. ${scene.length > 1 ? 'Scene' : 'Scena'}: ${scene.join('; ')}. Svolgimento: ${s.nome.charAt(0).toLowerCase() + s.nome.slice(1)}, osservazione guidata da parte dell'aula, discussione finale. L'esercitazione non sostituisce la prova pratica.`;

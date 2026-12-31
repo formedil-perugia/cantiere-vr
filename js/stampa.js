@@ -10,7 +10,7 @@
   const esc = (x) => String(x === undefined || x === null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const K = (new URLSearchParams(location.search).get('k') || 'copertura').trim(), SITO = (window.CVR_CONFIG.cantieri || {})[K] || window.CVR_CONFIG.cantieri.copertura;
   const RIGA = SITO.riga, NOMERIGA = 'Scheda ' + RIGA.slice(0, 6) + ' · riga ' + RIGA.slice(7);
-  const RISERVA = SITO.testo;
+  const RISERVA = SITO.testo, SCENA = 'Scena ' + (window.CVR_CONFIG.numeri.indexOf(K === 'scuola' ? 'ple' : K) + 1) + ', ' + SITO.nome;   // il numero è lo stesso della guida
   const testata = (titolo) => `<div class="marchio">FORMEDIL PERUGIA · CANTIERE VR · OGNI GESTO CONTA</div><h2>${titolo}</h2>`;
   const linea = (v) => (v ? `<b>${esc(v)}</b>` : '');
 
@@ -32,7 +32,7 @@
   function checklist(testo) {
     const copia = `<section class="copia">${testata('Osservatore in aula')}
       <div class="campi"><span>Sessione: ${linea(s)}</span><span>Squadra che gioca: ${linea(q)}</span></div>
-      <div class="riga">«${esc(testo)}»<small>${NOMERIGA} · check list del preposto</small></div>
+      <div class="riga">«${esc(testo)}»<small>${SCENA} · ${NOMERIGA}</small></div>
       <p class="istr">Guarda la partita in TV. Una tacca per ogni passaggio: <b>sicura</b> ${SITO.S}, <b>a rischio</b> ${SITO.R}, <b>N/A</b> ${SITO.NA}.${(window.CVR_CONFIG.ferma || {})[K] !== undefined ? ' Chi viene fermato mentre salta il gesto si segna <b>a rischio</b>.' : ''} % passaggi sicuri = sicure ÷ (sicure + a rischio) × 100. Alla fine si confrontano tre numeri: visore, aula, valori veri.</p>
       <div class="tabelle">${tabella('Linea di base', 6)}${tabella('Dopo il feedback', 4)}</div>
       <p class="piede">Nessun nome: si contano i passaggi, non le persone.</p></section>`;

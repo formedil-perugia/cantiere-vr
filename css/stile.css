@@ -78,7 +78,8 @@ body.con-velo #cruscotto { overflow: hidden; }
 .db-chip.db-forte { border-color: var(--arancio); background: #fff4e8; }
 .db-piano { font-size: 20px; font-weight: 700; color: var(--blu2); margin: 12px 0 0; }
 .db-domande { margin: 0; padding-left: 30px; font-size: 26px; font-weight: 700; color: var(--blu); line-height: 1.5; }
-.db-spia p, .db-hawthorne p { font-size: 21px; line-height: 1.45; margin: 0; }
+.db-spia p, .db-hawthorne p, .db-palestra p { font-size: 21px; line-height: 1.45; margin: 0; }
+.db-palestra { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; } .db-palestra b { color: #b34a08; } .db-palestra a { flex: none; padding: 12px 20px; border: 1px solid var(--blu2, #0058a3); border-radius: 12px; color: var(--blu2, #0058a3); font-size: 17px; font-weight: 700; text-decoration: none; background: #fff; }
 .db-hawthorne { background: #fff1e5; border: 2px solid #f2b27a; }
 .db-barra { display: grid; grid-template-columns: 170px 1fr 70px; align-items: center; gap: 12px; font-size: 19px; margin: 8px 0; }
 .db-barra span { font-weight: 700; color: var(--blu); }

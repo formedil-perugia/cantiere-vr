@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#E8711A">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icona-192.png">
-  <link rel="stylesheet" href="css/stile.css?v=1.3">
-  <link rel="stylesheet" href="css/console.css?v=1.3">
-  <script src="js/config.js?v=1.3"></script>
-  <script src="js/accesso.js?v=1.3" defer></script>
+  <link rel="stylesheet" href="css/stile.css?v=1.4">
+  <link rel="stylesheet" href="css/console.css?v=1.4">
+  <script src="js/config.js?v=1.4"></script>
+  <script src="js/accesso.js?v=1.4" defer></script>
 </head>
 <body>
   <div id="caricamento">Cantiere VR</div>
@@ -52,7 +52,7 @@
           <h2 id="t-lavoro"><i>2</i>Quale lavoro?</h2>
           <div class="seg" id="viste" role="radiogroup" aria-label="Come scegliere il lavoro"><label><input type="radio" name="c-vista" value="scena" checked><span>Una scena</span></label><label><input type="radio" name="c-vista" value="mestiere"><span>Percorso per mestiere</span></label><label><input type="radio" name="c-vista" value="corso"><span>Percorso per corso</span></label></div>
           <div id="vista-scena">
-            <div class="cerca"><input id="c-cerca" type="search" autocomplete="off" aria-label="Cerca un lavoro" placeholder="Cerca tra tutte le scene: gru, polvere, ponteggio"><div class="schede-gruppi" id="gruppi" role="tablist" aria-label="Gruppi di lavori"></div></div>
+            <div class="cerca"><input id="c-cerca" type="search" autocomplete="off" aria-label="Cerca un lavoro" placeholder="Cerca: 50, gru, polvere, OP-018"><div class="schede-gruppi" id="gruppi" role="tablist" aria-label="Gruppi di lavori"></div></div>
             <div id="lavori"></div>
           </div>
           <div id="vista-percorso" hidden></div>
@@ -121,7 +121,7 @@
       <aside class="via" aria-label="La partita pronta">
         <div class="via-scheda">
           <p class="via-percorso nascosto" id="v-percorso"></p>
-          <div class="via-icona" id="v-icona" aria-hidden="true"></div>
+          <div class="via-testa"><div class="via-icona" id="v-icona" aria-hidden="true"></div><p id="v-numero"></p></div>
           <h2 id="c-titolo-cantiere"></h2>
           <p id="v-breve"></p>
           <dl id="v-dati"></dl>

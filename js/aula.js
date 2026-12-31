@@ -83,6 +83,13 @@
   }
 
   /* ---------- debriefing ---------- */
+  /* la scena della partita, con il numero della guida, e la conversazione della Palestra del feedback che la continua */
+  const giocata = (g) => { const k = (/cantiere (\w+)/.exec(String((g || {})['Versione gioco'] || '')) || [])[1] || CVR.Cantiere.k; return k === 'scuola' ? 'ple' : k; };
+  const scena = (k) => { const d = CVR.Percorso.indice()[k]; return d ? ` · scena ${d.n}, ${esc(d.nome)}` : ''; };
+  function palestra(k) {
+    const p = CVR.PALESTRA, l = (p && p.da[k]) || []; if (!l.length) return '';
+    return `<section class="db-blocco db-largo db-palestra"><div><h3>Poi, nella Palestra del feedback</h3><p>Conversazione <b>${l[0]}</b>, ${esc(p.titoli[l[0]])}${l.length > 1 ? `. Vicine a questa scena anche ${l.slice(1).join(', ').replace(/, (\d+)$/, ' e $1')}` : ''}.</p></div><a href="${esc(p.url)}" target="_blank" rel="noopener">Apri la Palestra</a></section>`;
+  }
   let ultimo = null;
   async function mostraDebriefing(squadraScelta) {
     const { s, q } = sessioneSquadra();
@@ -121,7 +128,7 @@
       const fm = /· ferma (\d+) su (\d+)(?: in ([\d,]+) s)?/.exec(String(g['Versione gioco'] || ''));   // «Ferma!»: quanti in tempo, su quanti, in quanti secondi
       const cv = /· così va bene (\d+) su (\d+)/.exec(String(g['Versione gioco'] || ''));   // a quanti, fermati, è stato detto subito che il gesto era giusto
       const fbOk = ['Feedback correttivo efficace', 'Feedback positivo efficace'].filter((k) => /^S[ÌI]$/i.test(String(g[k]).trim())).length;
-      h += `<section class="db-blocco db-largo"><h3>La partita</h3><div class="db-chips">
+      h += `<section class="db-blocco db-largo"><h3>La partita${scena(giocata(g))}</h3><div class="db-chips">
         ${chip('Anomalie trovate', `${g['Anomalie trovate'] || 0} su ${g['Anomalie totali'] || 4}`)}
         ${chip('Falsi allarmi', g['Falsi allarmi'] || 0, num(g['Falsi allarmi']) ? 'db-att' : '')}
         ${chip('Errori fatti con sicurezza', g['Errori sicuri'] === undefined || g['Errori sicuri'] === '' ? '–' : g['Errori sicuri'], num(g['Errori sicuri']) ? 'db-att' : '')}
@@ -148,6 +155,7 @@
     }
     h += `<section class="db-blocco"><h3>Le quattro domande</h3><ol class="db-domande">${domande.map((d) => `<li>${esc(d)}</li>`).join('')}</ol></section>`;
     if (nonSpia) h += `<section class="db-blocco db-spia"><h3>Il preposto che non spia</h3><p>${esc(nonSpia)}</p></section>`;
+    h += palestra(giocata(g));
     h += sfida(partite);
     $('db-corpo').innerHTML = h;
   }

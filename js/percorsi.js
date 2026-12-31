@@ -54,19 +54,24 @@
   ];
   /* scene di prima: nome, che cosa si osserva, una domanda per il ripasso */
   CVR.CLASSICI = {
-    copertura: { nome: 'Copertura', gruppo: 'cantieri', breve: 'tetto di una palazzina con ponteggio · si osserva chi si aggancia prima di salire', parole: 'tetto linea vita cordino imbracatura lucernario caduta dall\'alto quota vento', domande: [['Che cosa fai prima di salire sulla copertura?', 'Aggancio il cordino alla linea vita.'], ['Come sta il sottogola mentre lavori in quota?', 'Allacciato, da terra.']] },
-    solaio: { nome: 'Carpenteria', gruppo: 'cantieri', breve: 'solaio in cemento armato al secondo piano · si osserva chi si aggancia prima del bordo', parole: 'carpentiere pignatte puntelli ferri vano aperto parapetto caduta dall\'alto quota sega circolare', domande: [['Che cosa fai prima di avvicinarti al bordo del solaio?', 'Aggancio il cordino al punto previsto.'], ['Dove metti i piedi sul solaio in costruzione?', 'Sui tavoloni, mai sulle pignatte.']] },
-    trincea: { nome: 'Trincea', gruppo: 'cantieri', breve: 'posa di una fognatura a 2,5 metri · si osserva chi scende con la scala', parole: 'scavo seppellimento blindaggio armatura ciglio tubi escavatore', domande: [['Come scendi nello scavo?', 'Con la scala, ogni volta.'], ['Dove metti la terra scavata?', 'Lontano dal ciglio.']] },
-    strada: { nome: 'Strada', gruppo: 'cantieri', breve: 'asfaltatura con traffico alternato · si osserva chi cammina sulla banchina', parole: 'investimento asfalto rullo coni segnaletica moviere bitume veicoli', domande: [['Dove cammini quando ti sposti a piedi?', 'Sulla banchina.'], ['Come posi un segnale?', 'Guardando i veicoli che arrivano.']] },
-    ple: { nome: 'Piattaforma (PLE)', gruppo: 'cantieri', breve: 'autocarrata su una facciata: la usi tu in sei passi · si osserva chi si aggancia nel cestello', parole: 'piattaforma elevabile cestello stabilizzatori cordino caduta dall\'alto quota', domande: [['Che cosa fai appena chiudi il cancelletto?', 'Aggancio il cordino all\'ancoraggio del cestello.'], ['Che cosa metti sotto gli stabilizzatori?', 'Le piastre.']] }
+    copertura: { nome: 'Copertura', gruppo: 'cantieri', schede: 'OP-024 FL-158 FL-320 OP-003 OP-011', breve: 'tetto di una palazzina con ponteggio · si osserva chi si aggancia prima di salire', parole: 'tetto linea vita cordino imbracatura lucernario caduta dall\'alto quota vento', domande: [['Che cosa fai prima di salire sulla copertura?', 'Aggancio il cordino alla linea vita.'], ['Come sta il sottogola mentre lavori in quota?', 'Allacciato, da terra.']] },
+    solaio: { nome: 'Carpenteria', gruppo: 'cantieri', schede: 'FL-030 AT-164 FL-111 FL-389 FL-418', breve: 'solaio in cemento armato al secondo piano · si osserva chi si aggancia prima del bordo', parole: 'carpentiere pignatte puntelli ferri vano aperto parapetto caduta dall\'alto quota sega circolare', domande: [['Che cosa fai prima di avvicinarti al bordo del solaio?', 'Aggancio il cordino al punto previsto.'], ['Dove metti i piedi sul solaio in costruzione?', 'Sui tavoloni, mai sulle pignatte.']] },
+    trincea: { nome: 'Trincea', gruppo: 'cantieri', schede: 'FL-291 OP-002', breve: 'posa di una fognatura a 2,5 metri · si osserva chi scende con la scala', parole: 'scavo seppellimento blindaggio armatura ciglio tubi escavatore', domande: [['Come scendi nello scavo?', 'Con la scala, ogni volta.'], ['Dove metti la terra scavata?', 'Lontano dal ciglio.']] },
+    strada: { nome: 'Strada', gruppo: 'cantieri', schede: 'FL-436 AT-095 FL-130', breve: 'asfaltatura con traffico alternato · si osserva chi cammina sulla banchina', parole: 'investimento asfalto rullo coni segnaletica moviere bitume veicoli', domande: [['Dove cammini quando ti sposti a piedi?', 'Sulla banchina.'], ['Come posi un segnale?', 'Guardando i veicoli che arrivano.']] },
+    ple: { nome: 'Piattaforma (PLE)', gruppo: 'cantieri', schede: 'OP-005 AT-129', breve: 'autocarrata su una facciata: la usi tu in sei passi · si osserva chi si aggancia nel cestello', parole: 'piattaforma elevabile cestello stabilizzatori cordino caduta dall\'alto quota', domande: [['Che cosa fai appena chiudi il cancelletto?', 'Aggancio il cordino all\'ancoraggio del cestello.'], ['Che cosa metti sotto gli stabilizzatori?', 'Le piastre.']] }
   };
   const P = (CVR.Percorso = {});
+  /* il numero della scena, lo stesso della guida */
+  P.numero = (k) => CVR_CONFIG.numeri.indexOf(k === 'scuola' ? 'ple' : k) + 1;
+  /* i codici delle schede da cui viene una scena: prima quella del gesto che si conta, poi quelle dei pericoli */
+  P.schede = (d) => Array.from(new Set([d.riga].concat(d.anomalie.map((a) => a.riga)).map((r) => (/^[A-Z]{2}-\d{3}/.exec(r || '') || [''])[0]).filter(Boolean))).join(' ');
   /* elenco di tutte le scene che questa scuola può usare */
   P.indice = function () {
     if (P._i) return P._i; const o = {}, permesse = CVR.Accesso && CVR.Accesso.scene ? new Set(CVR.Accesso.scene) : null;
     Object.entries(CVR.CLASSICI).forEach(([k, d]) => { if (!permesse || permesse.has(k)) o[k] = Object.assign({ k, scuola: k === 'ple' }, d); });
     if (CVR.INDICE) Object.entries(CVR.INDICE).forEach(([k, d]) => { o[k] = Object.assign({ k, scuola: true }, d); });
-    else Object.values(CVR.FASI || {}).forEach((d) => { o[d.k] = { k: d.k, scuola: true, nome: d.nome, gruppo: d.gruppo, breve: d.breve, domande: d.domande, parole: d.anomalie.map((a) => a.nome).join(' ') }; });
+    else Object.values(CVR.FASI || {}).forEach((d) => { o[d.k] = { k: d.k, scuola: true, nome: d.nome, gruppo: d.gruppo, breve: d.breve, domande: d.domande, parole: d.anomalie.map((a) => a.nome).join(' '), schede: P.schede(d) }; });
+    Object.values(o).forEach((d) => { d.n = P.numero(d.k); });
     return (P._i = o);
   };
   P.lista = (id) => { const p = CVR.PERCORSI.find((x) => x.id === id), i = P.indice(); return p ? p.l.filter((k) => i[k] && (imp.schema !== 'scuola' || i[k].scuola)) : []; };

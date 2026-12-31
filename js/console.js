@@ -25,25 +25,41 @@
   const MODO = { subito: 'A ogni pericolo trovato: riga giusta della scheda e spiegazione.', primadopo: 'Come sopra, poi il pericolo si sistema davanti agli occhi.', conferma: 'Nessuna risposta durante il giro: serve per la verifica.' };
   const VUOTO = { completa: 'La vista scende di scatto, poi buio: partita finita, si ricomincia. Chi è agganciato nel modo giusto resta appeso e continua.', leggera: 'Solo buio, senza movimento: partita finita, si ricomincia. Adatta alla prima volta e a chi soffre l\'altezza.', spenta: 'Nessuna caduta: un avviso spiega l\'errore e si torna indietro.' };
   const MODULI = ['', 'Il posto di lavoro, il giro della macchina con i difetti da trovare, l\'accensione.', 'Piastre, piedi e bolla, prova a vuoto, DPI, peso e cordino.', 'Le leve fino a due punti in quota, il vento, il rientro e la chiusura.', 'Malore in quota, macchina bloccata, allarme di inclinazione.'];
-  const lavoro = () => (CVR.Cantiere.k === 'scuola' ? 'ple' : CVR.Cantiere.k), scuola = () => !!CVR.Cantiere.scuola, scene = () => Object.values(P.indice()).filter((d) => !scuola() || d.scuola);
+  const lavoro = () => (CVR.Cantiere.k === 'scuola' ? 'ple' : CVR.Cantiere.k), scuola = () => !!CVR.Cantiere.scuola, scene = () => Object.values(P.indice()).filter((d) => !scuola() || d.scuola).sort((a, b) => a.n - b.n);
   const maiuscola = (x) => x.charAt(0).toUpperCase() + x.slice(1), piano = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   let gruppo = '', cerca = '';
 
   /* ---------- 2. una scena: gruppi e ricerca ---------- */
-  const carta = (d) => `<label title="${maiuscola(d.breve)}"><input type="radio" name="c-cantiere" value="${d.k}"${d.k === lavoro() ? ' checked' : ''}><span>${C.icona(d.k)}${d.nome}</span></label>`;
+  const carta = (d) => `<label title="${maiuscola(d.breve)}"><input type="radio" name="c-cantiere" value="${d.k}"${d.k === lavoro() ? ' checked' : ''}><span><em>${d.n}</em>${C.icona(d.k)}${d.nome}</span></label>`;
+  /* si cerca in quattro modi: numero della scena, codice di una scheda, parole del lavoro, rischio */
+  const codice = (x) => { const m = /^(op|at|fl)[\s-]?(\d{1,3})$/i.exec(x.trim()); return m ? m[1].toUpperCase() + '-' + m[2].padStart(3, '0') : ''; };
+  const mestieri = (k) => CVR.PERCORSI.filter((x) => x.l.includes(k)).map((x) => x.nome).join(' '), rischi = (k) => CVR.RISCHI.filter((r) => r[1].includes(k)).map((r) => r[0]).join(' ');
+  function trova(l) {
+    const x = cerca.trim(), c = codice(x), q = piano(x).split(/\s+/).filter(Boolean);
+    if (/^\d{1,3}$/.test(x)) return l.filter((d) => d.n === Number(x));
+    if (c) return l.filter((d) => d.schede.includes(c)).sort((a, b) => b.schede.startsWith(c) - a.schede.startsWith(c));
+    return l.filter((d) => { const t = piano([d.nome, d.breve, d.parole, d.schede, mestieri(d.k), rischi(d.k)].join(' ')); return q.every((y) => t.includes(y)); });
+  }
+  function niente() {
+    const x = cerca.trim(), c = codice(x), n = /^\d{1,3}$/.test(x) ? Number(x) : -1, tutte = Object.values(P.indice());
+    if (c) return `Nessuna scena usa la scheda ${c}. Prova con il nome del lavoro.`;
+    if (n < 0) return 'Nessuna scena con queste parole. Prova con il nome di un attrezzo o di un rischio.';
+    if (n < 1 || n > CVR_CONFIG.numeri.length) return `Le scene vanno da 1 a ${CVR_CONFIG.numeri.length}.`;
+    return tutte.some((d) => d.n === n) ? `La scena ${n} si gioca solo in «Comportamenti».` : `La scena ${n} non è fra quelle della tua scuola.`;
+  }
   function lavori() {
     const l = scene(), q = piano(cerca).split(/\s+/).filter(Boolean), dei = (g) => l.filter((d) => d.gruppo === g), ci = GRUPPI.filter(([g]) => dei(g).length);
     if (!ci.some(([g]) => g === gruppo)) { const d = P.indice()[lavoro()]; gruppo = d && ci.some(([g]) => g === d.gruppo) ? d.gruppo : ci[0][0]; }
     $('gruppi').innerHTML = ci.map(([g, n]) => `<button type="button" role="tab" data-g="${g}" id="tab-${g}" aria-controls="lavori" aria-selected="${!q.length && g === gruppo}" tabindex="${g === gruppo ? 0 : -1}">${n} <small>${dei(g).length}</small></button>`).join('');
-    const mestieri = (k) => CVR.PERCORSI.filter((x) => x.l.includes(k)).map((x) => x.nome).join(' '), trovate = q.length ? l.filter((d) => { const t = piano([d.nome, d.breve, d.parole, mestieri(d.k), CVR.RISCHI.filter((r) => r[1].includes(d.k)).map((r) => r[0]).join(' ')].join(' ')); return q.every((x) => t.includes(x)); }) : dei(gruppo);
-    $('lavori').innerHTML = trovate.length ? `<div class="lavori" role="radiogroup" aria-label="${q.length ? 'Risultati della ricerca' : GRUPPI.find(([g]) => g === gruppo)[1]}">${trovate.map(carta).join('')}</div>` : '<p class="aiuto">Nessuna scena con queste parole. Prova con il nome di un attrezzo o di un rischio.</p>';
+    const trovate = q.length ? trova(l) : dei(gruppo);
+    $('lavori').innerHTML = trovate.length ? `<div class="lavori" role="radiogroup" aria-label="${q.length ? 'Risultati della ricerca' : GRUPPI.find(([g]) => g === gruppo)[1]}">${trovate.map(carta).join('')}</div>` : `<p class="aiuto">${niente()}</p>`;
   }
   /* ---------- 2. un percorso: elenco, poi le scene in ordine ---------- */
   const minuti = (n) => { const m = Math.round(n * (scuola() ? MIN.scuola : imp.facile || MIN.completa) / 5) * 5; return m < 58 ? m + ' minuti' : m < 70 ? 'un\'ora' : (Math.round(m / 30) / 2 + ' ore').replace('.', ','); };
   function percorsi() {
     const v = imp.vista, box = $('vista-percorso'), l = P.disponibili().filter((x) => x.g === v), ora = P.ora(), i = P.indice(); if (v === 'scena') { box.innerHTML = ''; return; }
     box.innerHTML = (l.length ? `<div class="percorsi" role="radiogroup" aria-label="Percorsi">${l.map((x) => `<label><input type="radio" name="c-percorso" value="${x.id}"${ora && ora.p.id === x.id ? ' checked' : ''}><span><b>${x.nome}</b><small>${P.lista(x.id).length} scene, circa ${minuti(P.lista(x.id).length)}</small></span></label>`).join('')}</div>` : '<p class="aiuto">Per questa scuola non ci sono ancora percorsi completi.</p>')
-      + (ora && ora.p.g === v ? `<h3>${ora.p.nome}: le scene in ordine</h3><ol class="tappe">${ora.l.map((k, n) => `<li><label><input type="radio" name="c-tappa" value="${k}"${n === ora.i ? ' checked' : ''}><span><i>${n + 1}</i>${C.icona(k)}${i[k].nome}</span></label></li>`).join('')}</ol><p class="aiuto">Si comincia dalla scena segnata. Alla fine il gioco propone la seguente, con una domanda su quella appena fatta.</p>` : l.length ? '<p class="aiuto">Scegli un percorso: vedrai le scene in ordine.</p>' : '');
+      + (ora && ora.p.g === v ? `<h3>${ora.p.nome}: le scene in ordine</h3><ol class="tappe">${ora.l.map((k, n) => `<li><label><input type="radio" name="c-tappa" value="${k}"${n === ora.i ? ' checked' : ''}><span><i>${n + 1}</i>${C.icona(k)}${i[k].nome}<em>${i[k].n}</em></span></label></li>`).join('')}</ol><p class="aiuto">Si comincia dalla scena segnata. Alla fine il gioco propone la seguente, con una domanda su quella appena fatta.</p>` : l.length ? '<p class="aiuto">Scegli un percorso: vedrai le scene in ordine.</p>' : '');
   }
   function ascolta() {
     $('gruppi').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { gruppo = b.dataset.g; cerca = $('c-cerca').value = ''; lavori(); $('tab-' + gruppo).focus(); } });
@@ -86,7 +102,7 @@
     ['scuola', 'facile', 'completa'].forEach((x) => q.toggle('come-' + x, x === come)); q.toggle('come-modulo', come === 'scuola' && k === 'ple'); q.toggle('come-comportamenti', come !== 'scuola');
     const min = uno('c-minuti').value; $('fac-5').hidden = min !== '5'; $('fac-8').hidden = min !== '8';
     const liv = uno('c-liv').value, m = Number(uno('c-modulo').value); $('aiuto-liv').textContent = LIV[liv]; $('aiuto-modo').textContent = MODO[uno('c-modo').value]; $('aiuto-modulo').textContent = MODULI[m]; $('aiuto-vuoto').textContent = VUOTO[CVR.Rischio.grado()];
-    $('v-percorso').textContent = posto(); $('v-percorso').classList.toggle('nascosto', !posto()); $('v-icona').innerHTML = C.icona(k); $('c-titolo-cantiere').textContent = d.nome; $('v-breve').textContent = maiuscola(d.breve) + '.' + (come !== 'scuola' && !(come === 'facile' && min === '5') && CVR.opz('ferma') && ((window.CVR_CONFIG || {}).ferma || {})[k] !== undefined ? ' Con il tasto «Ferma!».' : '');
+    $('v-percorso').textContent = posto(); $('v-percorso').classList.toggle('nascosto', !posto()); $('v-icona').innerHTML = C.icona(k); $('v-numero').textContent = 'Scena ' + P.numero(k); $('c-titolo-cantiere').textContent = d.nome; $('v-breve').textContent = maiuscola(d.breve) + '.' + (come !== 'scuola' && !(come === 'facile' && min === '5') && CVR.opz('ferma') && ((window.CVR_CONFIG || {}).ferma || {})[k] !== undefined ? ' Con il tasto «Ferma!».' : '');
     const fase = CVR.Cantiere.fase, lingua = CVR.LINGUE.find((x) => x.c === (imp.lingua || 'it')) || CVR.LINGUE[0], url = (imp.scriptUrl || '').trim(), dal = CVR.Dati.d && /^foglio google/i.test(CVR.Dati.fonte), righe = [
       ['Come', { scuola: k === 'ple' ? 'Scuola, modulo ' + m : 'Scuola', facile: 'Partita facile', completa: 'Completa, ' + liv.toLowerCase() }[come]], ['Durata', { scuola: '7-9 minuti', facile: min + ' minuti', completa: '10-15 minuti' }[come]], ['Squadra', $('c-squadra').value || 'Squadra 1'], ['Lingua', lingua.n + (fase && lingua.c !== 'it' && !CVR.fasiTradotte ? ', in parte' : lingua.voce ? '' : ', solo testo')],
       ['Risultati', !url ? 'su questo dispositivo' : !CVR.Dati.d ? 'controllo…' : dal ? 'nel Foglio Google' : 'Foglio non raggiunto', !url || !CVR.Dati.d ? '' : dal ? 'si' : 'no']];
