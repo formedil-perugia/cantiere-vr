@@ -268,6 +268,40 @@
   CVR.pannelli = new Set();
 
   /* ---------- pannello davanti agli occhi (resta fermo nel mondo) ---------- */
+  /* fin dove è libera la vista verso un rettangolo (i suoi quattro angoli, in giro): 1 = fino in fondo, 0.5 = c'è qualcosa a metà strada.
+     Guarda ogni triangolo una volta sola e lo ritaglia dentro la piramide occhi-rettangolo: non sfugge neanche un tubo sottile. Le persone non contano, si spostano */
+  CVR.vistaLibera = function (da, angoli) {
+    const radice = CVR.S && CVR.S.h && CVR.S.h.root; if (!radice) return 1;
+    const inv = new THREE.Matrix4(), M = new THREE.Matrix4(), e = new THREE.Vector3(), C = [0, 1, 2, 3].map(() => new THREE.Vector3()), a = new THREE.Vector3(), b = new THREE.Vector3(), N = new THREE.Vector3(), sf = new THREE.Sphere(); let q = 1;
+    const guarda = (o, mondo) => {
+      const g = o.geometry, pos = g.attributes.position, ix = g.index; inv.copy(mondo).invert(); e.copy(da).applyMatrix4(inv); C.forEach((c, k) => c.copy(angoli[k]).applyMatrix4(inv));
+      // profondità: 0 agli occhi, 1 sul rettangolo; quattro piani laterali, dentro è positivo
+      N.crossVectors(a.subVectors(C[1], C[0]), b.subVectors(C[2], C[0])); const D = a.subVectors(C[0], e).dot(N); if (!D) return; const px = N.x / D, py = N.y / D, pz = N.z / D, cx = (C[0].x + C[2].x) / 2, cy = (C[0].y + C[2].y) / 2, cz = (C[0].z + C[2].z) / 2, L = [];
+      for (let k = 0; k < 4; k++) { b.crossVectors(a.subVectors(C[k], e), N.subVectors(C[(k + 1) % 4], e)).normalize(); if (b.x * (cx - e.x) + b.y * (cy - e.y) + b.z * (cz - e.z) < 0) b.negate(); L.push([b.x, b.y, b.z]); }
+      if (!g.boundingSphere) g.computeBoundingSphere(); sf.copy(g.boundingSphere); const ox = sf.center.x - e.x, oy = sf.center.y - e.y, oz = sf.center.z - e.z; if (L.some((l) => l[0] * ox + l[1] * oy + l[2] * oz < -sf.radius)) return;
+      const n = ix ? ix.count : pos.count, A = pos.isInterleavedBufferAttribute ? null : pos.array, r = pos.itemSize, due = o.material.side === THREE.DoubleSide, verso = mondo.determinant() < 0 ? -1 : 1, T = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], leggi = (t, i) => { if (A && !pos.normalized) { t[0] = A[i * r] - e.x; t[1] = A[i * r + 1] - e.y; t[2] = A[i * r + 2] - e.z; } else { t[0] = pos.getX(i) - e.x; t[1] = pos.getY(i) - e.y; t[2] = pos.getZ(i) - e.z; } };
+      giro: for (let i = 0; i + 2 < n; i += 3) {
+        for (let k = 0; k < 3; k++) leggi(T[k], ix ? ix.getX(i + k) : i + k);
+        const [u, v, w] = T, z0 = px * u[0] + py * u[1] + pz * u[2], z1 = px * v[0] + py * v[1] + pz * v[2], z2 = px * w[0] + py * w[1] + pz * w[2]; if ((z0 > q && z1 > q && z2 > q) || (z0 < 0.03 && z1 < 0.03 && z2 < 0.03)) continue;
+        for (let k = 0; k < 4; k++) { const l = L[k]; if (l[0] * u[0] + l[1] * u[1] + l[2] * u[2] < 0 && l[0] * v[0] + l[1] * v[1] + l[2] * v[2] < 0 && l[0] * w[0] + l[1] * w[1] + l[2] * w[2] < 0) continue giro; }
+        if (!due) { const x1 = v[0] - u[0], y1 = v[1] - u[1], k1 = v[2] - u[2], x2 = w[0] - u[0], y2 = w[1] - u[1], k2 = w[2] - u[2]; if (verso * ((y1 * k2 - k1 * y2) * u[0] + (k1 * x2 - x1 * k2) * u[1] + (x1 * y2 - y1 * x2) * u[2]) >= 0) continue; }   // faccia girata dall'altra parte: non si vede
+        let P = [[u[0], u[1], u[2]], [v[0], v[1], v[2]], [w[0], w[1], w[2]]];
+        for (let k = 0; k < 5 && P.length; k++) { const l = L[k], f = k < 4 ? (t) => l[0] * t[0] + l[1] * t[1] + l[2] * t[2] : (t) => px * t[0] + py * t[1] + pz * t[2] - 0.03, R = []; for (let m = 0; m < P.length; m++) { const c = P[m], d = P[(m + 1) % P.length], fc = f(c), fd = f(d); if (fc >= 0) R.push(c); if ((fc >= 0) !== (fd >= 0)) { const s = fc / (fc - fd); R.push([c[0] + (d[0] - c[0]) * s, c[1] + (d[1] - c[1]) * s, c[2] + (d[2] - c[2]) * s]); } } P = R; }
+        for (const t of P) q = Math.min(q, px * t[0] + py * t[1] + pz * t[2]);
+      }
+    };
+    radice.traverseVisible((o) => { const m = o.material; if (!o.isMesh || o.isSkinnedMesh || !m || Array.isArray(m) || m.visible === false || m.side === THREE.BackSide || (m.transparent && m.opacity < 0.5) || !o.geometry.attributes.position) return;
+      if (o.isInstancedMesh) for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, M); guarda(o, M.premultiply(o.matrixWorld).clone()); } else guarda(o, o.matrixWorld); });
+    return Math.max(0, q);
+  };
+  /* gli angoli del pannello messo a distanza d davanti a p, girato verso chi guarda */
+  const angoliDi = (pann, p, dir, d, k, alzata) => { const c = p.clone().addScaledVector(dir, d), lato = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(pann.w * k / 2), su = pann.h * k / 2; c.y = p.y + (alzata || -0.08) * k; return [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => c.clone().addScaledVector(lato, a).add(new THREE.Vector3(0, b * su, 0))); };
+  /* fra più posti di lato allo sguardo sceglie il primo libero, o il più libero */
+  CVR.angoloLibero = function (pann, distanza, alzata, angoli) {
+    const cam = CVR.camera.object3D, p = cam.getWorldPosition(new THREE.Vector3()), dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion())); dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(0, 0, -1); dir.normalize(); let m = angoli[0], mq = -1;
+    for (const a of angoli) { const q = CVR.vistaLibera(p, angoliDi(pann, p, dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a), distanza, 1, alzata)); if (q > mq + 0.03) { mq = q; m = a; } if (q > 0.97) break; }
+    return m;
+  };
   CVR.davanti = function (pann, distanza, alzata, angolo, verso) {
     const cam = CVR.camera.object3D;
     const p = new THREE.Vector3(); cam.getWorldPosition(p);
@@ -281,6 +315,11 @@
       const rc = new THREE.Raycaster(p.clone(), dir.clone(), 0, d + 0.15);
       const hit = rc.intersectObjects(CVR.S.ostacoli, false)[0];
       if (hit) d = Math.max(0.5, hit.distance - 0.12);
+    }
+    // lo stesso se c'è una macchina, un vetro o un tubo: il pannello si legge sempre, e a chi guarda sembra grande uguale
+    if (pann.mat.depthTest && pann.w) {
+      const q = CVR.vistaLibera(p, angoliDi(pann, p, dir, d, d / (distanza || 1.15), alzata));
+      if (q < 1) d = Math.max(0.4, d * q - 0.03);
     }
     pann.el.object3D.scale.setScalar(d / (distanza || 1.15));
     const pos = p.clone().add(dir.multiplyScalar(d));

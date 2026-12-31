@@ -155,7 +155,7 @@
 
   /* ---------- avvio ---------- */
   G.avvia = function () {
-    const imp = CVR.impostazioni; CVR.partita++; G.assente = false; G.attesaSottogola = false; CVR.togliAvviso();
+    const imp = CVR.impostazioni; CVR.partita++; G.assente = false; G.attesaSottogola = false; CVR.togliAvviso(); if (CVR.Kit && CVR.Kit.sgombera) CVR.Kit.sgombera(); if (CVR.Kit && CVR.Kit.mossi) { CVR.Kit.mossi.forEach(([p, r], g) => { g.position.copy(p); g.rotation.copy(r); }); CVR.Kit.mossi.clear(); }
     if (G.fumetto) G.fumetto.nascondi(); if (G.velo) vignetta(false); if (G.secchioMesh) G.secchioMesh.visible = false;
     if (C.scuola) {   // scuola guida della PLE: niente anomalie né osservazione, la partita la conduce js/scuola.js
       G.fase = 'scuola'; G.inizio = Date.now(); CVR.facileOra = 0; G.livello = imp.livello; G.trovate = []; G.attive = [];
@@ -178,7 +178,7 @@
     G.primaPartita = null; G.memoria = null; G.serie = 0; G.segnaleVisto = false;
     G.esitoPrev = null; G.piano = ''; G.distintivi = []; G.punteggio = null; G.benessere = '';
     G.base = G.dopo = null; G.salvato = ''; G.mano = null;
-    G.esito = null; G.note = new Set(); G.fbCorr = G.fbPos = null; G.riconosciuti = 0; G.prontoPer = ''; G.fineGiroT = 0;   // chi entra dopo non trova le risposte di chi c'era prima
+    G.esito = null; G.note = new Set(); G.fbCorr = G.fbPos = null; G.riconosciuti = 0; G.prontoPer = ''; G.fineGiroT = 0; G.emergenza = null; CVR.Rischio.pausa = false;   // chi entra dopo non trova le risposte di chi c'era prima
     G.imprevisto = null; G.correzioniSquadra = 0; G.caduta = ''; G.regia = {}; G.regiaSeq = 0; G.regiaUsata = false;
     scegliGiorno();
     CVR.Mov.traduciSegnali();
@@ -316,7 +316,7 @@
     G.fase = 'feedback'; if (G.tasti) G.tasti.nascondi();
     const f = D().frasi('Feedback correttivo'), eff = (x) => /^S[ÌI]$/i.test(String(x['Efficace']).trim()), si = f.find(eff), no = CVR.mescola(f.filter((x) => !eff(x)))[0], due = CVR.mescola([si, no].filter(Boolean));
     const x = V('Un collega ha fatto il gesto a rischio. Scegli la frase che lo aiuta a cambiare.');
-    apri({ blocchi: [{ tipo: 'titolo', t: t(X.fbNo) }, testoV(x), { tipo: 'bottoni', voci: due.map((y, i) => ({ id: String(i), t: '«' + t(y['Testo']) + '»', sinistra: true })) }], azione: (id) => esitoFeedback(due[+id], 'fbCorr', finaleFacile) });
+    apri({ blocchi: [{ tipo: 'titolo', t: t(X.fbNo) }, testoV(x), { tipo: 'bottoni', voci: due.map((y, i) => ({ id: String(i), t: '«' + t(y['Testo']) + '»', sinistra: true })) }], azione: (id) => esitoFeedback(due[+id], 'fbCorr', () => { const e = C.fase && C.fase.emergenza; if (e && opz('emergenza')) CVR.Kit.emergenza(e, !!G.fbCorr, finaleFacile); else finaleFacile(); }) });
   }
   function senzaPassaggi() { G.eventi = []; G.tacche = { S: 0, R: 0, NA: 0 }; return conteggio(); }
   /* una sola schermata: che cosa è andato bene, il gesto da ricordare, come ti senti */
@@ -1041,7 +1041,7 @@
     const op = ev.op, k = ev.reale === 'R' ? (ev.tPericolo ? 'tardi' : 'tempo') : ev.fermato ? 'collega' : ev.reale === 'S' ? 'bene' : 'niente';
     ev.stop = { esito: k, t: CVR.tempo, sec: ev.tParte ? (CVR.tempo - ev.tParte) / 1000 : 0 };
     // si gira verso chi grida; chi guida un mezzo resta dritto e torna in retromarcia
-    CVR.Mov.testa(v1); const guida = ['telescopico', 'galleria'].includes(C.k), verso = guida ? op.g.rotation.y : Math.atan2(v1.x - op.g.position.x, v1.z - op.g.position.z), fermo = (dur) => ({ tipo: 'posa', posa: guida ? op.posa : 'fermo', dur, verso });
+    CVR.Mov.testa(v1); const guida = ['telescopico', 'galleria'].includes(C.k) || !!(C.fase && C.fase.guida), verso = guida ? op.g.rotation.y : Math.atan2(v1.x - op.g.position.x, v1.z - op.g.position.z), fermo = (dur) => ({ tipo: 'posa', posa: guida ? op.posa : 'fermo', dur, verso });
     const indietro = () => ev.strada.slice().reverse().map((a) => Object.assign({ tipo: 'vai', a, vel: 1.3 }, guida ? { verso, vel: 0.9 } : {}));
     if (k === 'tempo') {   // torna dove si decide e questa volta il gesto lo fa
       let giusti = []; CVR.S.oss.passi(Object.create(ev, { reale: { value: 'S' } }), op, giusti, secchioAccesso);
@@ -1101,6 +1101,7 @@
     const k = Math.max(1, Math.min(9, v1.distanceTo(p) / 2.2)); p.y += 2.05 + 0.11 * k; o.scale.setScalar(k); o.position.copy(p); o.lookAt(v1);
     clearTimeout(G.tFumetto); G.tFumetto = setTimeout(() => { if (G.fumetto) G.fumetto.nascondi(); }, ms / (CVR.velocita || 1));
   }
+  G.dice = (op, x, ms) => dice(op, (op.aspetto && op.aspetto.nome) || t('Un operaio'), x, ms || 2600);
   function secchioAccesso() {
     if (G.secchioMesh) { G.secchioMesh.visible = true; return G.secchioMesh; }
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.26, 10), new THREE.MeshLambertMaterial({ color: 0x3a3d42 }));
@@ -1402,7 +1403,7 @@
     G.prontoPer = pronto;
     if (pronto) blocchi.push({ tipo: 'esito', ok: true, t: t('Pronto per il livello {l}: tutte le anomalie senza suggerimenti, tacche al massimo a una di distanza dal vero.', { l: t(pronto) }) });
     blocchi.push({ tipo: 'bottoni', voci: [{ id: 'avanti', t: t('Avanti'), stile: 'primario' }], dim: 0.9 });
-    apri({ blocchi, azione: () => { const poi = () => (opz('piano') ? piano() : distintivi()); if (C.fase && C.fase.salto && opz('salto')) CVR.Kit.salto(C.fase.salto, poi); else poi(); } });
+    apri({ blocchi, azione: () => { const poi = () => (opz('piano') ? piano() : distintivi()); if (C.fase && C.fase.salto && opz('salto')) CVR.Kit.salto(C.fase.salto, poi); else if (C.fase && C.fase.emergenza && opz('emergenza')) CVR.Kit.emergenza(C.fase.emergenza, !!(G.dopo && G.dopo.reale.S && !G.dopo.reale.R), poi); else poi(); } });
   }
 
   /* ---------- impegno «Quando… allora…» ---------- */
@@ -1515,7 +1516,7 @@
       'Passaggi segnati giusti': st.giusti, 'Passaggi totali': st.totali,
       'Passaggi osservati da vicino': b.vicini + d.vicini,
       'Feedback correttivo efficace': G.fbCorr ? 'SÌ' : 'NO', 'Feedback positivo efficace': G.fbPos ? 'SÌ' : 'NO',
-      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + (G.tentazione ? ' · scorciatoia ' + (G.tentazione.scelta === 'bene' ? 'rifiutata' : 'presa') : '') + (st.rischiavano ? ' · ferma ' + st.inTempo + ' su ' + st.rischiavano + (st.secondi ? ' in ' + st.secondi.toFixed(1).replace('.', ',') + ' s' : '') + (st.daDire && !CVR.facileOra ? ' · così va bene ' + st.detti + ' su ' + st.daDire : '') : '') + (CVR.Rischio.trattenute ? ' · cadute trattenute ' + CVR.Rischio.trattenute : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
+      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + (G.tentazione ? ' · scorciatoia ' + (G.tentazione.scelta === 'bene' ? 'rifiutata' : 'presa') : '') + (st.rischiavano ? ' · ferma ' + st.inTempo + ' su ' + st.rischiavano + (st.secondi ? ' in ' + st.secondi.toFixed(1).replace('.', ',') + ' s' : '') + (st.daDire && !CVR.facileOra ? ' · così va bene ' + st.detti + ' su ' + st.daDire : '') : '') + (G.emergenza ? ' · primi minuti ' + G.emergenza.primi + ' su ' + G.emergenza.tot + (G.emergenza.pronto ? ', soccorso pronto' : ', soccorso non pronto') : '') + (CVR.Rischio.trattenute ? ' · cadute trattenute ' + CVR.Rischio.trattenute : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
       'Prima partita': G.primaPartita === null || CVR.facileOra ? '' : (G.primaPartita ? 'SÌ' : 'NO'), 'Giorno': G.giornoNome || '',
       'Domande a memoria giuste': G.memoria ? G.memoria.giuste : '', 'Domande a memoria fatte': G.memoria ? G.memoria.fatte : 0,
       'Risposte sicure': st.risposteSicure, 'Errori sicuri': st.erroriSicuri,

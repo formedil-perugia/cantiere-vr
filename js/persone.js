@@ -85,7 +85,7 @@
   /* quale movimento registrato usa ogni posa: tutto il corpo oppure solo bacino e gambe */
   const TUTTO = { fermo: 'fermo', cammina: 'cammina', lavoro: 'lavoro', parla: 'parla' };
   const GAMBE = { regge: 1, alzate: 1, segnala: 1, rastrella: 1, aggancia: 1, sottogola: 1, porta: 1, rovescia: 1 };
-  const DITA = { regge: 1.1, alzate: 0.5, rastrella: 1.1, fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, passo: 0.5 };
+  const DITA = { regge: 1.1, alzate: 0.5, rastrella: 1.1, fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, curvo: 1.0, passo: 0.5 };
 
   class Persona extends CVR.Operaio {
     constructor(o) {
@@ -242,6 +242,7 @@
     sporto: () => ({ L: V(0.12, 0.98, 0.86), R: V(-0.06, 0.93, 0.84) }),
     arrampica: (o, t) => ({ L: V(0.22, 1.72 + Math.sin(t * 2.4) * 0.09, 0.30), R: V(-0.22, 1.60 - Math.sin(t * 2.4) * 0.09, 0.30) }),
     appoggia: () => ({ L: V(0.10, 0.52, 0.36), R: V(-0.08, 0.55, 0.36) }),
+    curvo: () => ({ L: V(0.17, 0.40, 0.44), R: V(-0.17, 0.40, 0.44) }),
     aggancia: (o) => {
       const p = o.g.worldToLocal((o.ancoraFissa || CVR.S.ancora).clone()); const sp = V(0.18, 1.45, 0), d = p.clone().sub(sp);
       return { L: d.length() < 1.6 && p.z > -0.2 ? p : V(0.2, 1.78, 0.36) };

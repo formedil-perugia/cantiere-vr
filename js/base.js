@@ -47,7 +47,11 @@
     { k: 'tentazione', g: 'Partita', t: 'La scorciatoia', d: 'a metà giro un collega ha fretta: alla fine si vede quanti secondi si risparmiano', v: true },
     { k: 'ripasso', g: 'Partita', t: 'Ripasso tra una scena e l\'altra', d: 'nei percorsi, una domanda sulla scena di prima', v: true },
     // al contrario: nel link vale 1 quando è spenta, così i collegamenti e i QR già stampati la trovano accesa
-    { k: 'ferma', g: 'Osservazione', t: 'Tasto «Ferma!»', d: 'nelle 26 scene in cui un gesto saltato può costare la vita', v: true, contrario: true }
+    { k: 'ferma', g: 'Osservazione', t: 'Tasto «Ferma!»', d: 'nelle scene in cui un gesto saltato può costare la vita', v: true, contrario: true },
+    { k: 'attrezzo', g: 'Partita', t: 'L\'attrezzo vibra in mano', d: 'nella Scuola, con i controller del visore', v: true, contrario: true },
+    { k: 'duePosti', g: 'Partita', t: 'La stessa manovra da due posti', d: 'nella Scuola delle macchine: prima dalla cabina, poi da terra', v: true, contrario: true },
+    { k: 'gente', g: 'Partita', t: 'Gente intorno al cantiere', d: 'passanti sul marciapiede, nelle scene di cantiere più nuove', v: true, contrario: true },
+    { k: 'emergenza', g: 'Fine partita', t: 'I primi tre minuti', d: 'nelle scene di emergenza succede davvero, e si trova solo quello che la squadra ha preparato', v: true, contrario: true }
   ];
   CVR.LINGUE = [
     { c: 'it', n: 'Italiano', voce: true }, { c: 'en', n: 'English', voce: true }, { c: 'fr', n: 'Français', voce: true },

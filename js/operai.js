@@ -350,6 +350,8 @@
           if (p.t >= p.dur) { this.attuale = null; if (p.fine) p.fine(this); }
         } else if (p.tipo === 'chiama') { this.attuale = null; p.fn(this); }
       } else if (this.posa === 'cammina') this.posa = 'fermo';
+      // la macchia d'ombra sta solo su un piano: chi è su una scala o su uno sgabello non ce l'ha a mezz'aria
+      if (this.ombra && CVR.S && CVR.S.livelli) { const y = this.g.position.y; if (y !== this.yOmbra) { this.yOmbra = y; this.ombra.visible = Object.values(CVR.S.livelli).some((v) => Math.abs((typeof v === 'number' ? v : v.y || 0) - y) < 0.12); } }
       if (this.statico) { if (!this.attuale && !this.passi.length) return; this.scongela(); }
       this.anima(s, cammina);
       if (this.agganciato && this.g.visible) {
@@ -385,7 +387,11 @@
       } else if (this.posa === 'lavoro') {
         dxR = -1.35 + Math.sin(this.tLavoro * 4) * 0.35; dxG = -0.5; sxR = -0.2; busto = 0.12; testa = 0.15;
       } else if (this.posa === 'appoggia') {
-        anca = 0.82; busto = 0.45; dxR = -0.6; sxR = -0.3; gsK = 0.35; gdK = 0.35; gsR = -0.25; gdR = -0.25;
+        // si china per posare o prendere: ginocchia piegate, bacino indietro, i piedi restano sotto il peso
+        anca = 0.82; busto = 0.8; dxR = -0.95; sxR = -0.85; gsR = -1.45; gsK = 0.95; gdR = -1.3; gdK = 0.98;
+      } else if (this.posa === 'curvo') {
+        // la schiena curva e le gambe dritte: il modo sbagliato di sollevare
+        anca = 0.93; busto = 1.3; dxR = -1.35; sxR = -1.3; gsR = -1.42; gsK = 0.08; gdR = -1.36; gdK = 0.05; testa = 0;
       } else if (this.posa === 'passo') {
         gsR = -0.8; gsK = 0.9; dxR = -0.6; sxR = -0.3;
       } else if (this.posa === 'arrampica') {

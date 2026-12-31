@@ -76,7 +76,7 @@
 
   /* ---------- controllo, più volte al secondo ---------- */
   let storia = [], sopra = null, sicuro = null, ultimo = 0, avviso = 0; const p = new THREE.Vector3(), q1 = new THREE.Quaternion(), e1 = new THREE.Euler();
-  const inGioco = () => { const g = G(); if (W.inCorso || g.pannelloAperto) return false; return C().scuola ? !!CVR.Scuola && ['provo', 'solo'].includes(CVR.Scuola.fase) : ['giro', 'base', 'dopo'].includes(g.fase); };
+  const inGioco = () => { const g = G(); if (W.inCorso || W.pausa || g.pannelloAperto) return false; return C().scuola ? !!CVR.Scuola && ['provo', 'solo'].includes(CVR.Scuola.fase) : ['giro', 'base', 'dopo'].includes(g.fase); };
   W.tick = function (ora) {
     if (ora - ultimo < 70 || !W.zone.length || !inGioco()) { if (ora < ultimo) ultimo = 0; return; } const dt = ora - ultimo; ultimo = ora; M().piedi(p);
     const o = G().puntoOss; if (o && G().fase !== 'giro' && !C().scuola && Math.hypot(p.x - o.pos.x, p.z - o.pos.z) < 1.1) { sopra = null; return; }   // dove il gioco ti mette a osservare non si muore

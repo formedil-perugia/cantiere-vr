@@ -19,7 +19,7 @@
 .carte.grandi input:checked + span em { background: var(--blu2); color: #fff; }
 
 /* passo 2: gruppi, lavori, percorsi */
-.cerca { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; justify-content: space-between; gap: 0 20px; margin: 16px 0 14px; border-bottom: 1px solid var(--linea); } #cruscotto #c-cerca { flex: 0 1 270px; width: 270px; height: 40px; margin: 0 0 8px; font-size: 15px; font-weight: 500; } [hidden] { display: none !important; }
+.cerca { margin: 16px 0 14px; border-bottom: 1px solid var(--linea); } #cruscotto #c-cerca { display: block; width: 100%; max-width: 430px; height: 42px; margin: 0 0 10px; font-size: 15px; font-weight: 500; } [hidden] { display: none !important; }
 .schede-gruppi { display: flex; gap: 4px; }
 .schede-gruppi button { border: 0; border-radius: 0; background: none; color: var(--soft); font-weight: 600; font-size: 16px; padding: 10px 14px 12px; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .schede-gruppi button[aria-selected=true] { color: var(--blu); border-color: var(--arancio); font-weight: 700; } .schede-gruppi small { font-weight: 500; font-size: 13px; opacity: .85; }

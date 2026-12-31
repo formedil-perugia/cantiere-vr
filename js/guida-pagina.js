@@ -135,12 +135,12 @@
   }
 
   /* ---------- le scene ---------- */
-  const GRUPPI = { cantieri: 'Cantieri', infortuni: 'Infortuni', salute: 'Salute' }; let trovate = [], aperta = '', url = {};
+  const GRUPPI = { cantieri: 'Cantieri', infortuni: 'Infortuni', attrezzi: 'Attrezzi', macchine: 'Macchine', salute: 'Salute', emergenze: 'Emergenze' }; let trovate = [], aperta = '', url = {};
   const dipingi = (r) => tutti('img[data-foto]:not([src])', r).forEach((i) => { if (url[i.dataset.foto]) i.src = url[i.dataset.foto]; });
   async function foto() { if (FOTO) return FOTO; return (FOTO = (async () => { const d = await CVR.Accesso.decifra(chiave, await file('manuale-foto.bin')), n = new DataView(d.buffer, d.byteOffset).getUint32(0, true), t = JSON.parse(CVR.Accesso.testo(d.subarray(4, 4 + n))); Object.entries(t).forEach(([k, [i, l]]) => { url[k] = URL.createObjectURL(new Blob([d.subarray(4 + n + i, 4 + n + i + l)], { type: 'image/webp' })); }); dipingi(document); })().catch((e) => { FOTO = null; console.error(e); })); }
   function filtra() {
     const q = piano($('tr-cerca').value).split(/\s+/).filter(Boolean), r = $('tr-rischio').value, p = D.percorsi.find((x) => x.id === $('tr-percorso').value); let l = p ? p.l.slice() : D.ordine.slice(); if (r !== '') l = l.filter((k) => D.rischi[+r][1].includes(k)); if (q.length) l = l.filter((k) => { const t = piano(D.scene[k].cerca); return q.every((x) => t.includes(x)); });
-    trovate = l; $('tr-quante').textContent = l.length === D.ordine.length ? 'Tutte e 54.' : !l.length ? 'Nessuna scena con queste scelte: togline una.' : l.length === 1 ? 'Una scena.' : `${l.length} scene${p && !q.length && r === '' ? ', in ordine' : ''}.`;
+    trovate = l; $('tr-quante').textContent = l.length === D.ordine.length ? 'Tutte e ' + l.length + '.' : !l.length ? 'Nessuna scena con queste scelte: togline una.' : l.length === 1 ? 'Una scena.' : `${l.length} scene${p && !q.length && r === '' ? ', in ordine' : ''}.`;
     $('tr-carte').innerHTML = l.map((k) => { const s = D.scene[k]; return `<button type="button" class="carta-scena${mie.has(k) ? '' : ' altra'}" data-k="${k}"><img data-foto="${k}" alt="" width="760" height="475"><b>${esc(s.nome)}</b><small>${GRUPPI[s.gruppo]}${mie.has(k) ? (s.scuola ? '' : ', solo Comportamenti') : ', non nella tua scuola'}</small></button>`; }).join(''); dipingi($('tr-carte'));
   }
   function scheda(k) {
