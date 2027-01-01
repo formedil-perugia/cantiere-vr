@@ -51,7 +51,9 @@
     { k: 'attrezzo', g: 'Partita', t: 'L\'attrezzo vibra in mano', d: 'nella Scuola, con i controller del visore', v: true, contrario: true },
     { k: 'duePosti', g: 'Partita', t: 'La stessa manovra da due posti', d: 'nella Scuola delle macchine: prima dalla cabina, poi da terra', v: true, contrario: true },
     { k: 'gente', g: 'Partita', t: 'Gente intorno al cantiere', d: 'passanti sul marciapiede, nelle scene di cantiere più nuove', v: true, contrario: true },
-    { k: 'emergenza', g: 'Fine partita', t: 'I primi tre minuti', d: 'nelle scene di emergenza succede davvero, e si trova solo quello che la squadra ha preparato', v: true, contrario: true }
+    { k: 'emergenza', g: 'Fine partita', t: 'I primi tre minuti', d: 'nelle scene di emergenza succede davvero, e si trova solo quello che la squadra ha preparato', v: true, contrario: true },
+    // si sceglie accanto alla qualità dell'immagine: qui sta solo per viaggiare nel link del visore
+    { k: 'nuovi', g: 'Grafica', t: 'Macchine e DPI nuovi', v: true, contrario: true, nascosta: true }
   ];
   CVR.LINGUE = [
     { c: 'it', n: 'Italiano', voce: true }, { c: 'en', n: 'English', voce: true }, { c: 'fr', n: 'Français', voce: true },

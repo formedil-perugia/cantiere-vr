@@ -25,7 +25,7 @@
   };
   function tavola() {
     $('c-lingua').innerHTML = CVR.LINGUE.map((x) => `<option value="${x.c}">${x.n}${x.voce ? '' : ' (solo testo)'}</option>`).join('');
-    const g = [...new Set(CVR.OPZIONI.map((o) => o.g))]; $('board-gruppi').innerHTML = g.map((n) => `<div class="board-gruppo${n === 'Voce e lingua' ? '' : ' con-facile-no'}"><h3>${n}</h3>${CVR.OPZIONI.filter((o) => o.g === n).map((o) => `<label class="scelta"><input type="checkbox" data-opz="${o.k}"> <b>${o.t}</b>${o.d || !o.v ? `<small>${o.d || ''}${o.v ? '' : (o.d ? ' · ' : '') + 'spenta di serie'}</small>` : ''}</label>`).join('')}</div>`).join('');
+    const g = [...new Set(CVR.OPZIONI.filter((o) => !o.nascosta).map((o) => o.g))]; $('board-gruppi').innerHTML = g.map((n) => `<div class="board-gruppo${n === 'Voce e lingua' ? '' : ' con-facile-no'}"><h3>${n}</h3>${CVR.OPZIONI.filter((o) => o.g === n).map((o) => `<label class="scelta"><input type="checkbox" data-opz="${o.k}"> <b>${o.t}</b>${o.d || !o.v ? `<small>${o.d || ''}${o.v ? '' : (o.d ? ' · ' : '') + 'spenta di serie'}</small>` : ''}</label>`).join('')}</div>`).join('');
   }
   /* che cosa è impostato adesso: la guida lo confronta con il compito */
   PROVA.stato = () => { const p = CVR.Percorso.ora(); return { schema: CVR.Cantiere.scuola ? 'scuola' : 'comportamenti', lavoro: CVR.Cantiere.k === 'scuola' ? 'ple' : CVR.Cantiere.k, vista: imp.vista, percorso: p ? p.p.id : '', come: CVR.Console.come(), minuti: imp.minutiFacile, livello: imp.livello, modo: imp.modalita, vuoto: imp.vuoto, squadra: $('c-squadra').value.trim(), lingua: imp.lingua, modulo: imp.modulo, posizione: imp.posizione }; };

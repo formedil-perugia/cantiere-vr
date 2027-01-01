@@ -114,7 +114,7 @@
     gruppo.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(gruppo.matrixWorld).invert(), perMat = new Map(), via = [];
     gruppo.traverse((o) => {
-      if (!o.isMesh || !o.visible) return;
+      if (!o.isMesh || !o.visible || o.userData.intero) return;   // le macchine nuove hanno già una mesh sola e il loro materiale
       const g = attr(o.geometry); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
       if (!perMat.has(o.material)) perMat.set(o.material, { geos: [], ombra: o.castShadow });
       perMat.get(o.material).geos.push(g); via.push(o);

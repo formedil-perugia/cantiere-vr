@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#E8711A">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icona-192.png">
-  <link rel="stylesheet" href="css/stile.css?v=1.4">
-  <link rel="stylesheet" href="css/console.css?v=1.4">
-  <script src="js/config.js?v=1.4"></script>
-  <script src="js/accesso.js?v=1.4" defer></script>
+  <link rel="stylesheet" href="css/stile.css?v=1.5">
+  <link rel="stylesheet" href="css/console.css?v=1.5">
+  <script src="js/config.js?v=1.5"></script>
+  <script src="js/accesso.js?v=1.5" defer></script>
 </head>
 <body>
   <div id="caricamento">Cantiere VR</div>
@@ -92,6 +92,10 @@
           <h3>Qualità dell'immagine</h3>
           <div class="seg" role="radiogroup" aria-label="Qualità dell'immagine"><label><input type="radio" name="c-def" value="minima"><span>Minima</span></label><label><input type="radio" name="c-def" value="bassa"><span>Bassa</span></label><label><input type="radio" name="c-def" value="media" checked><span>Media</span></label><label><input type="radio" name="c-def" value="alta"><span>Alta</span></label></div>
           <p class="aiuto" id="def-nota">Se nel visore l'immagine scatta, scendi di un grado.</p>
+          <h3>Macchine e DPI</h3>
+          <div class="seg" role="radiogroup" aria-label="Macchine e DPI"><label><input type="radio" name="c-nuovi" value="si" checked><span>Nuovi</span></label><label><input type="radio" name="c-nuovi" value="no"><span>Di prima</span></label></div>
+          <p class="aiuto">In prova nelle scene 33, 58 e 63, con la qualità Media o Alta. Nelle altre scene non cambia niente.</p>
+          <p class="aiuto" id="nuovi-nota"></p>
           <label class="in-riga con-facile-no">Pericoli per partita <select id="c-nanom"><option value="0">come da livello</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
           <div id="board-gruppi" class="board-gruppi"></div>
           <button id="b-consigliato" type="button">Torna alle impostazioni consigliate</button>

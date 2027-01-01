@@ -85,7 +85,7 @@
   /* quale movimento registrato usa ogni posa: tutto il corpo oppure solo bacino e gambe */
   const TUTTO = { fermo: 'fermo', cammina: 'cammina', lavoro: 'lavoro', parla: 'parla' };
   const GAMBE = { regge: 1, alzate: 1, segnala: 1, rastrella: 1, aggancia: 1, sottogola: 1, porta: 1, rovescia: 1 };
-  const DITA = { regge: 1.1, alzate: 0.5, rastrella: 1.1, fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, curvo: 1.0, passo: 0.5 };
+  const DITA = { regge: 1.1, guida: 1.15, alzate: 0.5, rastrella: 1.1, fermo: 0.25, aggancia: 0.75, porta: 0.95, arrampica: 1.15, sporto: 1.1, rovescia: 1.1, sottogola: 0.7, ginocchio: 0.8, appoggia: 1.0, curvo: 1.0, passo: 0.5 };
 
   class Persona extends CVR.Operaio {
     constructor(o) {
@@ -95,7 +95,7 @@
       // il corpo semplice sparisce, i suoi perni restano come guida
       const tieni = new Set([this.ombra, this.secchio, this.tubo, this.rastrello]);
       this.g.traverse((m) => { if (m.isMesh && !tieni.has(m) && !(this.cartella === m)) m.visible = false; });
-      this.abito = chiave === 'rosa' && o.abito === 'gilet' ? null : o.abito || null; this.nude = !!o.maniNude; this.haImbrac = !!o.imbracatura;
+      this.abito = this.conGilet(chiave, o.abito) || null; this.nude = !!o.maniNude; this.haImbrac = !!o.imbracatura;
       this.ossa = M.ossa.map(() => new THREE.Bone());
       M.ossa.forEach((b, i) => { (b.padre < 0 ? this.g : this.ossa[b.padre]).add(this.ossa[i]); this.ossa[i].position.copy(b.pl); });
       this.stato = M.ossa.map((b) => (b.padre < 0 ? b.q.clone() : M.ossa[b.padre].q.clone().invert().multiply(b.q)));
@@ -106,7 +106,8 @@
       this.g.add(this.corpo); this.corpo.bind(this.scheletro, new THREE.Matrix4());
       // mani: gli oggetti seguono la mano vera
       this.spalle.forEach((s) => this.g.add(s.mano));
-      const el = M.parti.elmetto.geometry;
+      this.casco = o.casco || (chiave === 'rosa' ? 'B' : o.alVolante || o.posa === 'guida' || o.posa === 'segnala' ? 'A' : 'G');
+      const el = M.parti[this.nomeElmetto].geometry;
       this.caschettoMano = new THREE.Mesh(el, M.mat); el.computeBoundingBox();
       const c = el.boundingBox.getCenter(V()); const per = new THREE.Group(); this.caschettoMano.position.copy(c).negate(); per.add(this.caschettoMano);
       per.position.set(0.02, -0.17, 0.05); per.rotation.set(Math.PI * 0.95, 0.3, 0.25); this.spalle[0].mano.add(per); this.elmettoMano = per;
@@ -116,12 +117,23 @@
       this.reale = true; this.primo = true;
       this.impostaElmetto(o.elmetto === undefined ? true : o.elmetto);
     }
+    /* con i DPI nuovi il colore dell'elmetto dice il ruolo: bianco preposto e tecnici, giallo chi lavora, arancione chi guida o segnala le macchine */
+    /* Rosa porta già il gilet; con i DPI nuovi anche Mihai e Ionuț, che ce l'hanno disegnato addosso */
+    conGilet(chiave, a) { return a === 'gilet' && (chiave === 'rosa' || (CVR.Mezzi && CVR.Mezzi.dpiNuovi && ['mihai', 'ionut'].includes(chiave))) ? null : a; }
+    get nomeElmetto() { return CVR.Mezzi && CVR.Mezzi.dpiNuovi ? 'elmetto' + this.casco : 'elmetto'; }
+    porta(cosa, si) {
+      this.addosso = (this.addosso || []).filter((x) => x !== cosa); if (si) this.addosso.push(cosa); this.vesti();
+      if (cosa !== 'occhiali') return;
+      if (!this.lente && si) { const i = this.M.i[B('Head')], m = this.lente = new THREE.Mesh(this.M.parti.lente.geometry, CVR.Mezzi.lente()); m.matrixAutoUpdate = false; m.matrix.copy(this.M.inverse[i]); m.renderOrder = 4; this.ossa[i].add(m); }
+      if (this.lente) this.lente.visible = !!si;
+    }
     vesti() {
       if (!this.reale) return;
       const p = ['corpo']; if (!this.nude) p.push('guanti');
       if (this.abito) p.push(this.abito);
       if (this.haImbrac) { p.push('imbracatura'); if (!this.agganciato) p.push('cordino'); }
-      if (this.elmettoStato === true) p.push('elmetto', this.sottogola ? 'sottogola' : 'lacci');
+      if (this.elmettoStato === true) p.push(this.nomeElmetto, this.sottogola ? 'sottogola' : 'lacci');
+      if (this.addosso) p.push(...this.addosso);
       this.corpo.geometry = geometria(this.M, p);
       this.elmettoMano.visible = this.elmettoStato === 'mano';
     }
@@ -144,14 +156,14 @@
     }
 
     anima(s, cammina) {
-      super.anima(s, cammina);
+      super.anima(s, cammina); if (this.alVolante && CVR.Mezzi && CVR.Mezzi.attive) cammina = false;
       const M = this.M, mov = P.mov, mq = this.mq, posa = this.posa;
       // lontano: aggiornamento un fotogramma su tre
       this.arretrato = (this.arretrato || 0) + s;
       if (!this.primo && CVR.camera) { const c = CVR.camera.object3D.matrixWorld.elements, p = this.g.position; const d2 = (c[12] - p.x) ** 2 + (c[14] - p.z) ** 2 + (c[13] - p.y) ** 2; if (d2 > 196 && (++this.salta % 3)) return; }
       s = this.arretrato; this.arretrato = 0;
       this.t0 += s;
-      let nome = TUTTO[posa] || (GAMBE[posa] ? 'fermo' : null);
+      let nome = TUTTO[posa] || (GAMBE[posa] || (posa === 'guida' && !(CVR.Mezzi && CVR.Mezzi.attive)) ? 'fermo' : null);
       if (nome === 'parla' && this.aspetto.cartellina) nome = 'parlaF';
       if (nome === 'fermo' && Math.floor(this.t0 / 11) % 3 === 2) nome = 'fermo2';
       const clip = nome && mov.clip[nome], intero = clip && TUTTO[posa] && !(posa === 'fermo' && this.tubo);
@@ -234,6 +246,7 @@
     sottogola: (o, t) => ({ L: V(0.05, o.M.hMento - 0.10, 0.12), R: V(-0.055, o.M.hMento - 0.11, 0.12) }),
     porta: () => ({ L: V(0.21, 1.47, 0.42) }),
     regge: (o) => { const p = o.prese || [[0.2, 1.05, 0.42], [-0.2, 1.05, 0.42]]; return { L: V(...p[0]), R: V(...p[1]) }; },
+    guida: (o, t) => { const p = o.prese || (CVR.Mezzi && CVR.Mezzi.attive ? [[0.15, 0.67, 0.46], [-0.15, 0.67, 0.46]] : [[0.2, 1.05, 0.42], [-0.2, 1.05, 0.42]]), d = Math.sin(t * 1.1) * 0.02; return { L: V(p[0][0], p[0][1] + d, p[0][2]), R: V(p[1][0], p[1][1] - d, p[1][2]) }; },
     alzate: (o, t) => ({ L: V(0.3, 1.96 + Math.sin(t * 2) * 0.03, 0.22), R: V(-0.3, 1.96 - Math.sin(t * 2) * 0.03, 0.22) }),
     ginocchio: (o, t) => ({ L: V(0.16, 0.34 + Math.max(0, Math.sin(t * 3)) * 0.13, 0.60 + Math.sin(t * 3) * 0.05), R: V(-0.14, 0.31, 0.58) }),
     rastrella: (o, t) => { const d = Math.sin(t * 1.7) * 0.12; return { L: V(0.06, 0.95, 0.44 + d), R: V(-0.09, 1.21, 0.10 + d) }; },
@@ -265,6 +278,18 @@
     if (!P.pronte) return semplice(o);
     Object.values(P.modelli).forEach((M) => { if (!M.fut) M.fut = M.ossa.map(() => Q()); });
     const op = new Persona(o); CVR.operai.add(op); op.aggiorna(0.01); op.primo = true; op.aggiorna(0.01); return op;
+  };
+  /* una persona ferma (per esempio chi guida una macchina parcheggiata): una mesh sola, senza scheletro */
+  CVR.statua = function (o) {
+    const op = CVR.nuovoOperaio(Object.assign({ abito: 'gilet' }, o, { pos: V(0, 0, 0), direzione: 0 })), g = new THREE.Group(); op.prese = o.prese || null;
+    for (let i = 0; i < 3; i++) { op.primo = i < 2; op.aggiorna(1000); }
+    if (op.reale) {
+      op.g.updateMatrixWorld(true); op.scheletro.update(); const a = op.corpo.geometry, n = a.attributes.position.count, pos = new Float32Array(n * 3), v = V(0, 0, 0), b = new THREE.BufferGeometry();
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(a.attributes.position, i); op.corpo.applyBoneTransform(i, v); v.applyMatrix4(op.corpo.matrixWorld); pos.set([v.x, v.y, v.z], i * 3); }
+      b.setAttribute('position', new THREE.BufferAttribute(pos, 3)); b.setAttribute('uv', a.attributes.uv); b.setIndex(a.index); b.computeVertexNormals();
+      const m = new THREE.Mesh(b, op.M.mat); m.castShadow = true; m.receiveShadow = true; m.userData.intero = true; g.add(m);
+    } else { op.congela(); if (op.statico) { const m = op.statico; op.g.remove(m); m.castShadow = true; m.userData.intero = true; g.add(m); } }
+    CVR.togliOperaio(op); return g;
   };
   void TESTA; void INV_MANO;
 })();

@@ -249,6 +249,7 @@
       if (o.rastrello) {   // rastrello da asfalto: manico inclinato, testa a terra davanti
         this.rastrello = m(parti('rastrello', a, false, () => [T(col(new THREE.CylinderGeometry(0.016, 0.016, 1.95, 7), '#c9a26a'), -0.02, 0.68, 0.80, -0.93, 0, 0.07), col(T(new THREE.BoxGeometry(0.62, 0.09, 0.03), 0.06, 0.08, 1.55), '#9aa0a6')]), this.g);
       }
+      this.alVolante = !!o.alVolante;
       this.ancoraFissa = o.ancoraFissa || null;   // punto di aggancio diverso dalla linea vita (per esempio un corrente)
 
       this.g.position.copy(o.pos || new THREE.Vector3());
@@ -367,6 +368,7 @@
       this.g.rotation.y += d * Math.min(1, s * 7);
     }
     anima(s, cammina) {
+      if (this.alVolante && CVR.Mezzi && CVR.Mezzi.attive) { this.posa = 'guida'; cammina = false; }   // nelle cabine nuove chi guida resta seduto
       this.fase += s * (cammina ? 7.5 : 0);
       this.tLavoro += s;
       const [sx, dx] = this.spalle, [gs, gd] = this.gambe;
@@ -412,6 +414,9 @@
       } else if (this.posa === 'segnala') {
         dxR = -2.6 + Math.sin(this.tLavoro * 2.6) * 0.3; dxG = -0.3; sxR = -0.3; busto = 0; testa = 0;
       } else if (this.posa === 'regge') { sxR = -0.62; dxR = -0.62; sxG = -0.75; dxG = -0.75; sxZ = -0.12; dxZ = 0.12; busto = 0.06; testa = 0;
+      } else if (this.posa === 'guida') {
+        if (CVR.Mezzi && CVR.Mezzi.attive) { anca = 0.5; gsR = -1.42; gdR = -1.42; gsK = 1.3; gdK = 1.3; gs.s.rotation.z = 0.1; gd.s.rotation.z = -0.1; sxR = -0.95; dxR = -0.95; sxG = -0.7; dxG = -0.7; busto = -0.06 + respiro; testa = Math.sin(this.tLavoro * 0.55) * 0.3; }
+        else { sxR = -0.62; dxR = -0.62; sxG = -0.75; dxG = -0.75; sxZ = -0.12; dxZ = 0.12; busto = 0.06; testa = 0; }
       } else if (this.posa === 'alzate') { sxR = -2.65; dxR = -2.65; sxG = -0.35; dxG = -0.35; busto = -0.04; testa = 0;
       } else if (this.posa === 'rastrella') {
         const c = Math.sin(this.tLavoro * 1.7) * 0.18; busto = 0.22; sxR = -0.95 + c; dxR = -1.15 + c; sxG = -0.7; dxG = -0.35; gsR = -0.25; gdR = 0.2; testa = 0;

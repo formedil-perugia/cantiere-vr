@@ -278,14 +278,16 @@
   function spargi() {
     const l = [], messi = []; daDove.copy(tp);
     segni.forEach((g) => { if (g.passo.c || fatti.has(g.passo.k)) return; const p = g.el.object3D.position, k = g.el.object3D.scale.x, D = Math.max(0.5, Math.hypot(p.x - tp.x, p.z - tp.z)); l.push({ g, D, y: g.yk, h: g.p.h * k, az: Math.atan2(p.x - tp.x, p.z - tp.z), hw: Math.atan2(g.p.w * k / 2, D) }); });
+    // si guarda dagli occhi ma si punta dalla mano, che sta più in basso: il cartello dietro deve restare libero da tutti e due
+    const da = [tp.y, tp.y - 0.45], alza = (y, o, D) => Math.atan2(y - o, D);
     l.sort((a, b) => a.D - b.D).forEach((q) => {
-      const angolo = (y) => Math.atan2(y - tp.y, q.D); let su = 0;
+      let su = 0;
       for (let n = 0; n < 16; n++) {
-        const sotto = angolo(q.y + su - q.h / 2), sopra = angolo(q.y + su + q.h / 2);
-        const chi = messi.find((m) => { const d = Math.abs(m.az - q.az); return Math.min(d, Math.PI * 2 - d) < (m.hw + q.hw) * 0.94 && sotto < m.sopra + 0.005 && sopra > m.sotto - 0.005; });
-        if (!chi) break; su = tp.y + q.D * Math.tan(Math.min(1.1, chi.sopra + 0.012)) + q.h / 2 - q.y;
+        const y1 = q.y + su - q.h / 2, y2 = q.y + su + q.h / 2;
+        const chi = messi.find((m) => { const d = Math.abs(m.az - q.az); return Math.min(d, Math.PI * 2 - d) < (m.hw + q.hw) * 0.94 && da.some((o) => alza(y1, o, q.D) < alza(m.y2, o, m.D) + 0.005 && alza(y2, o, q.D) > alza(m.y1, o, m.D) - 0.005); });
+        if (!chi) break; su = Math.max(...da.map((o) => o + q.D * Math.tan(Math.min(1.1, alza(chi.y2, o, chi.D) + 0.012)))) + q.h / 2 - q.y;
       }
-      messi.push({ az: q.az, hw: q.hw, sotto: angolo(q.y + su - q.h / 2), sopra: angolo(q.y + su + q.h / 2) }); q.g.suA = su; if (!sparsi) q.g.su = su;
+      messi.push({ az: q.az, hw: q.hw, D: q.D, y1: q.y + su - q.h / 2, y2: q.y + su + q.h / 2 }); q.g.suA = su; if (!sparsi) q.g.su = su;
     });
     sparsi = true;
   }

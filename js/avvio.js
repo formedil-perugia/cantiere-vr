@@ -20,7 +20,7 @@
     imp.minutiFacile = Number(document.querySelector('input[name="c-minuti"]:checked').value) === 5 ? 5 : 8; imp.facile = $('c-facile').checked ? imp.minutiFacile : 0;
     imp.modulo = Number((document.querySelector('input[name="c-modulo"]:checked') || {}).value) || 1;
     imp.vuoto = document.querySelector('input[name="c-vuoto"]:checked').value;
-    leggiBoard();
+    const nu = document.querySelector('input[name="c-nuovi"]:checked'); leggiBoard(); if (nu) imp.opzioni.nuovi = nu.value === 'si';
     CVR.salvaImpostazioni();
   }
   CVR.leggiCruscotto = leggiCruscotto;
@@ -37,7 +37,7 @@
   function costruisciBoard() {
     const box = $('board-gruppi'); box.innerHTML = '';
     const gruppi = [];
-    CVR.OPZIONI.forEach((o) => { if (!gruppi.includes(o.g)) gruppi.push(o.g); });
+    CVR.OPZIONI.forEach((o) => { if (!o.nascosta && !gruppi.includes(o.g)) gruppi.push(o.g); });
     gruppi.forEach((g) => {
       const div = document.createElement('div'); div.className = 'board-gruppo' + (g === 'Voce e lingua' ? '' : ' con-facile-no');
       const h = document.createElement('h3'); h.textContent = g; div.appendChild(h);
@@ -58,8 +58,8 @@
       box.appendChild(div);
     });
     $('b-consigliato').addEventListener('click', () => {
-      CVR.OPZIONI.forEach((o) => { imp.opzioni[o.k] = o.v; });
-      imp.nAnomalie = 0; CVR.salvaImpostazioni(); scriviCruscotto();
+      const rifai = imp.opzioni.nuovi === false; CVR.OPZIONI.forEach((o) => { imp.opzioni[o.k] = o.v; });
+      imp.nAnomalie = 0; CVR.salvaImpostazioni(); scriviCruscotto(); if (rifai) CVR.Console.ricarica();
     });
   }
   function leggiBoard() {
@@ -104,7 +104,7 @@
     $('c-squadra').value = imp.squadra || 'Squadra 1';
     const set = (name, v) => { const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
     set('c-modo', imp.modalita || 'subito'); set('c-mano', imp.mano || 'destra'); set('c-pos', imp.posizione || 'piedi');
-    set('c-def', CVR.definizione()); notaFluidita();
+    set('c-def', CVR.definizione()); set('c-nuovi', imp.opzioni.nuovi === false ? 'no' : 'si'); notaFluidita();
     const pc = CONF.cantieri[CVR.Cantiere.k]; $('rg-chi').textContent = pc.chi; $('rg-si').textContent = pc.si; $('rg-no').textContent = pc.no;
     set('c-liv', imp.livello || 'Base'); set('c-modulo', String([1, 2, 3, 4].includes(Number(imp.modulo)) ? imp.modulo : 1));
     $('c-nanom').value = String(imp.nAnomalie || 0);
@@ -225,11 +225,21 @@
       n++;
       if (ora - t0 > 2000) {
         const fps = n * 1000 / (ora - t0); t0 = ora; n = 0;
-        if (++letture > 3) { somma += fps; CVR.fluidita = Math.round(somma / (letture - 3)); CVR.scriviLocale('cvr_fluidita', { grado: CVR.definizione(), fps: CVR.fluidita }); }
+        if (++letture > 3) { somma += fps; CVR.fluidita = Math.round(somma / (letture - 3)); CVR.scriviLocale('cvr_fluidita', { grado: CVR.definizione(), fps: CVR.fluidita }); confronta(CVR.fluidita); }
       }
     };
   }
+  /* scene in prova: la fluidità con le macchine nuove e con quelle di prima, una accanto all'altra nella console */
+  function confronta(fps) {
+    const f = CVR.Cantiere && CVR.Cantiere.fase; if (!f || !f.mezzi || !['media', 'alta'].includes(CVR.definizione())) return;
+    const c = CVR.leggiLocale('cvr_confronto', null) || {}; c[f.k] = Object.assign({}, c[f.k], { [CVR.Mezzi && CVR.Mezzi.attive ? 'nuovi' : 'prima']: fps }); CVR.scriviLocale('cvr_confronto', c);
+  }
+  function notaNuovi() {
+    const c = CVR.leggiLocale('cvr_confronto', null) || {}, l = Object.keys(c).map((k) => [CVR.Percorso.numero(k), c[k]]).filter(([n]) => n > 0).sort((a, b) => a[0] - b[0]);
+    if (l.length) $('nuovi-nota').textContent = 'Fotogrammi al secondo in questo visore: ' + l.map(([n, r]) => `scena ${n}, ` + [r.nuovi && `nuovi ${r.nuovi}`, r.prima && `di prima ${r.prima}`].filter(Boolean).join(' e ')).join('; ') + '. Da 65 in su è fluido.';
+  }
   function notaFluidita() {
+    notaNuovi();
     const f = CVR.leggiLocale('cvr_fluidita', null), i = f ? CVR.GRADI.indexOf(f.grado) : -1;
     if (!f || !f.fps || i < 0) return;
     let x = `Ultima partita nel visore, grado ${NOMI_GRADI[f.grado]}: ${f.fps} fotogrammi al secondo. `;
@@ -246,7 +256,7 @@
     await CVR.Dati.carica(); aggiornaStato();
     const grado = CVR.definizione(), pixel = { minima: 0.8, bassa: 1, media: 1, alta: 1.2 }[grado];
     if (pixel !== 1 && sc.renderer && sc.renderer.xr) { try { sc.renderer.xr.setFramebufferScaleFactor(pixel); } catch (e) { /* valore di serie */ } }
-    if (grado === 'media' || grado === 'alta') await CVR.Persone.carica(grado, CVR.Console.pronto);
+    if (grado === 'media' || grado === 'alta') await CVR.Persone.carica(grado, CVR.Console.pronto); if (CVR.Mezzi) await CVR.Mezzi.vesti(grado === 'alta');
     await CVR.S.costruisci();
     CVR.pronto = true;
     caricaLingua();
@@ -277,6 +287,7 @@
     const su = (nome, fn) => document.querySelectorAll(`input[name="${nome}"]`).forEach((el) => el.addEventListener('change', () => fn(el)));
     const cambia = () => { leggiCruscotto(); CVR.Console.scrivi(); if (CVR.Gioco.fase) $('c-nuova').checked = true; };
     su('c-def', (el) => { leggiCruscotto(); imp.definizione = el.value; CVR.salvaImpostazioni(); CVR.Console.ricarica(); });
+    su('c-nuovi', (el) => { leggiCruscotto(); imp.opzioni.nuovi = el.value === 'si'; CVR.salvaImpostazioni(); CVR.Console.ricarica(); });
     su('c-come', (el) => { CVR.Console.scegliCome(el.value); cambiaFacile(); });
     ['c-modulo', 'c-liv', 'c-modo'].forEach((n) => su(n, cambia)); su('c-vuoto', () => { leggiCruscotto(); CVR.Console.scrivi(); }); su('c-minuti', cambiaFacile);
     ['c-squadra', 'c-sessione'].forEach((id) => $(id).addEventListener('input', () => CVR.Console.scrivi()));

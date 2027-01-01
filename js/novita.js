@@ -20,14 +20,14 @@
     if (!CVR.opz('duePosti')) return fine();
     const M = CVR.Mov, S = CVR.S, qui = M.piedi().clone(), liv = M.livello, dove = P3(o.dove[0], 0, o.dove[1]), cab = P3(...o.cabina), mira = P3(...o.mira), part = CVR.partita, sf = K.sfumaVelo; let op = null, g = null, finito = false;
     const aut = K.oggetti && K.oggetti.autista, cera = !!aut && aut.visible, guida = (v) => { if (aut) aut.visible = v; };   // al posto di guida ci sei tu: la figura di chi guida torna quando scendi
-    const via = () => { guida(cera); if (op && CVR.operai.has(op)) CVR.togliOperaio(op); op = null; if (g) { leva(g); g = null; } CVR.Rischio.pausa = false; };
+    const nasc = (o.nascondi || []).filter((q) => K.oggetti && K.oggetti[q] && K.oggetti[q].visible), via = () => { guida(cera); nasc.forEach((q) => { K.oggetti[q].visible = true; }); if (op && CVR.operai.has(op)) CVR.togliOperaio(op); op = null; if (g) { leva(g); g = null; } CVR.Rischio.pausa = false; };
     const chiudi = () => { if (finito) return; finito = true; K.sgombera = null; via(); if (part === CVR.partita) fine(); };
     // il pannello sta di lato, dove non lo copre niente: davanti si vede (o non si vede) il collega
     const apri = (spec) => { const l = o.lato || -1, P = G().P; G().apri(spec, 1.15, P ? CVR.angoloLibero(P, 1.15, -0.05, [0.52, -0.52, 0.66, -0.66, 0.8, -0.8, 0.34].map((a) => a * l)) : l * 0.52); };
     CVR.Rischio.pausa = true; K.sgombera = () => { K.sgombera = null; finito = true; via(); };   // «Nuova partita» a metà: non resta niente in scena
     sf(1, 260, () => {
       op = CVR.nuovoOperaio({ aspetto: o.chi || 'mihai', pos: dove.clone(), direzione: Math.atan2(cab.x - dove.x, cab.z - dove.z), posa: o.posa || 'fermo', attrezzo: o.attrezzo, sottogola: true });
-      if (o.mostra) g = K.vivo(S.h, o.mostra, true); guida(false); M.vai(liv, cab, mira, true); K.davantiAlVelo();
+      if (o.mostra) g = K.vivo(S.h, o.mostra, true); guida(false); nasc.forEach((q) => { K.oggetti[q].visible = false; }); M.vai(liv, cab, mira, true); K.davantiAlVelo();
       sf(0, 380, () => apri({ blocchi: [{ tipo: 'etichetta', t: t(T_('Al posto di guida')) }, testo(V('Adesso guidi tu. Guardati intorno: vedi il collega?')), { tipo: 'bottoni', colonne: 2, voci: [{ id: 'si', t: t(T_('Lo vedo')) }, { id: 'no', t: t(T_('Non lo vedo')) }] }], azione: () => {
         G().chiudi(); apri({ blocchi: [{ tipo: 'etichetta', t: t(T_('Dov\'è?')) }, testo(o.dietro, { peso: 700, colore: CVR.COL.blu }), uno(T_('Adesso scendo'))], azione: () => {
           G().chiudi(); sf(1, 260, () => {

@@ -2,7 +2,7 @@
    Impostazioni comuni a tutte le pagine: gioco, telefono, stampa.
    Se l'app web del Foglio Google cambia indirizzo, basta cambiarlo qui. */
 window.CVR_CONFIG = {
-  v: '1.4',   // in coda ai nomi dei file: dopo un aggiornamento il browser non usa quelli vecchi
+  v: '1.5',   // in coda ai nomi dei file: dopo un aggiornamento il browser non usa quelli vecchi
   // app web del Foglio «VR Ogni gesto conta - collegamenti e risultati» (Apps Script, termina con /exec)
   urlFoglio: 'https://script.google.com/macros/s/AKfycbzEE_gMBIo6Xgh0KBEvcD9CE-cjqEhMj3B55Bsuy-jMZQBuLmBPZC3AodruAVhmkDGxjA/exec',
   // telefoni e stampe delle altre scuole: nel link viaggia solo il codice del loro Foglio (u), mai un indirizzo intero
@@ -12,7 +12,7 @@ window.CVR_CONFIG = {
   urlGioco: 'https://formedil-perugia.github.io/cantiere-vr/',
   // traguardo comune della classe: media della % di passaggi sicuri dopo il feedback
   traguardoClasse: 85,
-  versione: 'Versione 1.4 · 31/12/2026',
+  versione: 'Versione 1.5 · 01/01/2027',
   // scene in cui un gesto saltato può costare la vita: chi gioca può dire «Ferma!». Il numero conta i tratti di strada prima del pericolo
   // (mezzo in più: a metà del lavoro che segue); la parola è la posa in cui comincia, per chi è già nel cestello o al posto di guida
   ferma: { copertura: 2, solaio: 2, strada: 2, ple: 'lavoro', sottomurazione: 1, abitata: 1, acciaio: 1, xlam: 1, galleria: 1, roccia: 1, fiume: 1, fotovoltaico: 1, demolizione: 1, prefabbricati: 1, escavatore: 1, elettrico: 1, pozzetto: 3,

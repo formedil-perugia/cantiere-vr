@@ -7,7 +7,7 @@
   'use strict';
   const CVR = (window.CVR = window.CVR || {}), CONF = window.CVR_CONFIG || {}, $ = (id) => document.getElementById(id), A = (CVR.Accesso = { scuola: null, scene: null, avviso: '' });
   const SOLO = !!window.CVR_SOLO_ACCESSO;   // la guida riconosce la scuola senza far partire il gioco
-  const PRIMA = ['aframe-1.8.0.min', 'base', 'ui', 'scena', 'operai', 'persone', 'anomalie', 'cantieri', 'siti/comune', 'siti/solaio', 'siti/trincea', 'siti/strada', 'fase', 'kit-attrezzi', 'kit-cantieri', 'kit-mezzi', 'novita', 'fasi/comuni'];
+  const PRIMA = ['aframe-1.8.0.min', 'base', 'ui', 'scena', 'operai', 'persone', 'anomalie', 'cantieri', 'siti/comune', 'siti/solaio', 'siti/trincea', 'siti/strada', 'fase', 'kit-attrezzi', 'kit-cantieri', 'kit-mezzi', 'mezzi', 'novita', 'fasi/comuni'];
   const POI = ['ple', 'guida', 'siti/ple', 'siti/scuola', 'scuola-moduli', 'scuola', 'rischio', 'tentazioni', 'percorsi', 'palestra', 'movimento', 'gioco', 'qrcode', 'aula'], FINE = ['console', 'avvio'];
   const leggi = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* si richiederà il codice */ } }, togli = (k) => { try { localStorage.removeItem(k); } catch (e) { /* niente */ } };
   const da64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), a64 = (b) => btoa(String.fromCharCode(...b)), testo = (b) => new TextDecoder().decode(b);

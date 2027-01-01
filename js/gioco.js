@@ -249,7 +249,7 @@
       const pz = {}; f.scene.traverse((o) => { if (o.isMesh) pz[o.name.replace(/[^a-z].*$/i, '')] = o; });
       const mat = new THREE.MeshLambertMaterial({ map: pz.elmetto.material.map, side: THREE.DoubleSide });
       const metti = (gr, nomi, y, ry) => { gr.clear(); nomi.forEach((n) => { const m = new THREE.Mesh(pz[n].geometry, mat); m.castShadow = true; m.position.y = y; gr.add(m); }); gr.rotation.y = ry; };
-      metti(cg, ['elmetto'], 0, 0.5); if (!C.dpiKit) metti(imb, C.abito ? [C.abito] : ['imbracatura', 'cordino'], 0, 0.35);
+      metti(cg, ['elmetto'], 0, 0.5); if (CVR.Mezzi && CVR.Mezzi.dpiNuovi) { cg.clear(); CVR.Mezzi.banco('elmetto')(cg); } if (!C.dpiKit) metti(imb, C.abito ? [C.abito] : ['imbracatura', 'cordino'], 0, 0.35);
       S.aggiornaOmbre();
     }, undefined, () => { /* restano quelli semplici */ });
     G.dpiObj = { casco: cg, imbrac: imb };
@@ -1516,7 +1516,7 @@
       'Passaggi segnati giusti': st.giusti, 'Passaggi totali': st.totali,
       'Passaggi osservati da vicino': b.vicini + d.vicini,
       'Feedback correttivo efficace': G.fbCorr ? 'SÌ' : 'NO', 'Feedback positivo efficace': G.fbPos ? 'SÌ' : 'NO',
-      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + (G.tentazione ? ' · scorciatoia ' + (G.tentazione.scelta === 'bene' ? 'rifiutata' : 'presa') : '') + (st.rischiavano ? ' · ferma ' + st.inTempo + ' su ' + st.rischiavano + (st.secondi ? ' in ' + st.secondi.toFixed(1).replace('.', ',') + ' s' : '') + (st.daDire && !CVR.facileOra ? ' · così va bene ' + st.detti + ' su ' + st.daDire : '') : '') + (G.emergenza ? ' · primi minuti ' + G.emergenza.primi + ' su ' + G.emergenza.tot + (G.emergenza.pronto ? ', soccorso pronto' : ', soccorso non pronto') : '') + (CVR.Rischio.trattenute ? ' · cadute trattenute ' + CVR.Rischio.trattenute : '') + ' · definizione ' + CVR.definizione() + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
+      'Esito': G.esito || '', 'Note': Array.from(G.note || []).join('; '), 'Versione gioco': CVR.VERSIONE + (CVR.facileOra ? ' · FACILE ' + CVR.facileOra + ' min' : '') + ' · cantiere ' + C.k + (C.procedura && C.procedura().riassunto() ? ' · ' + C.procedura().riassunto() : '') + (G.tentazione ? ' · scorciatoia ' + (G.tentazione.scelta === 'bene' ? 'rifiutata' : 'presa') : '') + (st.rischiavano ? ' · ferma ' + st.inTempo + ' su ' + st.rischiavano + (st.secondi ? ' in ' + st.secondi.toFixed(1).replace('.', ',') + ' s' : '') + (st.daDire && !CVR.facileOra ? ' · così va bene ' + st.detti + ' su ' + st.daDire : '') : '') + (G.emergenza ? ' · primi minuti ' + G.emergenza.primi + ' su ' + G.emergenza.tot + (G.emergenza.pronto ? ', soccorso pronto' : ', soccorso non pronto') : '') + (CVR.Rischio.trattenute ? ' · cadute trattenute ' + CVR.Rischio.trattenute : '') + ' · definizione ' + CVR.definizione() + (CVR.Mezzi && CVR.Mezzi.attive ? ' con macchine nuove' : '') + (CVR.fluidita ? ' · ' + CVR.fluidita + ' fps' : ''),
       'Prima partita': G.primaPartita === null || CVR.facileOra ? '' : (G.primaPartita ? 'SÌ' : 'NO'), 'Giorno': G.giornoNome || '',
       'Domande a memoria giuste': G.memoria ? G.memoria.giuste : '', 'Domande a memoria fatte': G.memoria ? G.memoria.fatte : 0,
       'Risposte sicure': st.risposteSicure, 'Errori sicuri': st.erroriSicuri,
