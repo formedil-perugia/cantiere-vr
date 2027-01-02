@@ -66,7 +66,7 @@
       [[-24, 0.5], [0.5, 25]].forEach(([a, b]) => [-0.6, 0, 0.6].forEach((d) => { let p = null; for (let k = 0; k <= 10; k++) { const u = k / 10, q = [a + (b - a) * u, 8.35 - 4 * 0.55 * u * (1 - u), 26.6 + d]; if (p) h.aggiungi('scuro', h.tubo(p, q, 0.014, 4), '#1d2024'); p = q; } }));
       // macchine: quella della squadra è ferma in quota (una sola mesh per materiale), quella del corsista si muove
       PLE.modelli(h.macchine);
-      const B = new PLE.Macchina(XB, ZT); B.s = Object.assign({}, SB); B.applica(); B.g.remove(B.cesto); const gB = new THREE.Group(); gB.add(B.g, B.cesto); B.cancello.visible = false; B.gambe[1].piastra.visible = B.gambe[3].piastra.visible = false; h.root.add(gB); gB.traverse((o) => { if (o.isMesh && !visibile(o)) o.visible = false; }); CVR.fondi(gB);
+      const B = new PLE.Macchina(XB, ZT); B.s = Object.assign({}, SB); B.applica(); B.g.remove(B.cesto); const gB = new THREE.Group(); gB.add(B.g, B.cesto); B.cancello.visible = false; B.gambe[1].piastra.visible = B.gambe[3].piastra.visible = false; h.root.add(gB); gB.traverse((o) => { if (o.isMesh && !visibile(o)) o.visible = false; }); if (CVR.Mezzi && CVR.Mezzi.ha('ple')) CVR.Mezzi.cuoci(gB); CVR.fondi(gB);
       PLE.costruisci(h, XA, ZT);
       [XA, XB].forEach((x) => { h.ostacolo(2.0, 2.1, 1.8, x, 1.05, ZT + 1.75); h.ostacolo(1.9, 1.4, 4.1, x, 0.7, ZT - 1.15); [-2, 2].forEach((d) => [0.72, -2.72].forEach((z) => h.ostacolo(0.5, 0.9, 0.5, x + d, 0.45, ZT + z))); });
       // area della squadra e della PLE del corsista

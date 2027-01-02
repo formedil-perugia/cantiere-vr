@@ -909,7 +909,7 @@
   function lanciaEvento(ev) {
     const O = CVR.S.oss;
     ev.iniziato = true; ev.tInizio = CVR.tempo;
-    const op = CVR.nuovoOperaio(Object.assign({ aspetto: ev.chi, secchio: ev.previsto === 'NA' && !O.senzaSecchio, pos: O.inizio.clone(), direzione: O.direzione }, O.operaio));
+    const op = CVR.nuovoOperaio(Object.assign({ aspetto: ev.chi, osservato: true, secchio: ev.previsto === 'NA' && !O.senzaSecchio, pos: O.inizio.clone(), direzione: O.direzione }, O.operaio));
     op.ruoloTempo2 = true;
     ev.op = op;
     // chi sale su una macchina passa di fianco; chi porta solo il materiale resta a terra

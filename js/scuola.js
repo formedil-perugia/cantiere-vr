@@ -24,7 +24,7 @@
   const verso = (da, a) => Math.atan2(a[0] - da[0], a[2] - da[2]);
   /* Rosa gira sempre dal lato del quadro: esce sulla corsia, la percorre, rientra al posto nuovo */
   function porta(st, mira, fine) {
-    const da = rosa.g.position, passi = [], v = 2.6; const a = P3(st[0], 0, st[1]);
+    const da = rosa.g.position, passi = [], v = 2.6; const a = CVR.Strada ? CVR.Strada.posto(P3(st[0], 0, st[1]), rosa) : P3(st[0], 0, st[1]);
     if (Q.diretto) { if (da.distanceTo(a) > 0.25) passi.push({ tipo: 'vai', a, vel: v }); } else if (da.distanceTo(a) > 0.25) { if (da.distanceTo(a) > 1.4) passi.push({ tipo: 'vai', a: P3(3.2, 0, da.z), vel: v }, { tipo: 'vai', a: P3(3.2, 0, Math.min(9, a.z)), vel: v }); passi.push({ tipo: 'vai', a, vel: v }); }
     const n = turno; passi.push({ tipo: 'chiama', fn: () => { if (n === turno) fine(); } }, { tipo: 'posa', posa: 'lavoro', dur: 2.4, verso: verso([a.x, 0, a.z], mira) }, { tipo: 'posa', posa: 'fermo', dur: 0.2, verso: verso([a.x, 0, a.z], mira) }); rosa.sequenza(passi);
   }

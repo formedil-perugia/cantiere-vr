@@ -14,13 +14,14 @@
   let modelli = null;
   const mats = {};
   P.modelli = function (macchine) {
-    modelli = {};
+    modelli = CVR.Mezzi && CVR.Mezzi.ha('ple') ? null : {};   // null = parti della macchina nuova
     (macchine || []).forEach((m) => {
       const k = m.name; mats[k] = mats[k] || m.material; m.material = mats[k];
       (modelli[m.userData.parte] = modelli[m.userData.parte] || []).push(m);
     });
   };
   P.pezzo = function (nome) {   // copia di una parte, da mettere dove serve
+    if (modelli === null && CVR.Mezzi && CVR.Mezzi.ha('ple')) return CVR.Mezzi.pezzo('ple', nome);
     const g = new THREE.Group();
     ((modelli && modelli[nome]) || []).forEach((m) => { const c = new THREE.Mesh(m.geometry, m.material); c.castShadow = c.receiveShadow = true; c.name = m.name; g.add(c); });
     return g;
@@ -37,6 +38,7 @@
         return o;
       });
       this.torretta = new THREE.Group(); this.torretta.add(P.pezzo('torretta')); this.mezzo.add(this.torretta);
+      if (modelli === null) this.alza = ['cilB', 'cilS'].map((n) => { const q = P.pezzo(n); q.matrixAutoUpdate = false; this.torretta.add(q); return q; });
       this.braccio = new THREE.Group(); this.braccio.position.y = PERNO; this.torretta.add(this.braccio);
       this.b2 = P.pezzo('b2'); this.b3 = P.pezzo('b3'); this.braccio.add(P.pezzo('b1'), this.b2, this.b3);
       this.cesto = cesto || new THREE.Group(); this.cesto.add(P.pezzo('cestello'));
@@ -52,6 +54,7 @@
         o.trave.position.x = -0.98 * (1 - f); o.piede.position.y = 0.40 - 0.34 * giu - s.su; o.piastra.visible = s.piastre === undefined ? q > 0.02 : s.piastre;
       });
       this.torretta.rotation.y = s.r; this.braccio.rotation.x = s.a; this.b2.position.z = -s.l / 2; this.b3.position.z = -s.l;
+      if (this.alza) { const c = Math.cos(s.a), q = Math.sin(s.a), a = P3(0, 1.42, -0.27), b = P3(0, PERNO - 0.225 * c + q, -0.225 * q - c), { verso } = CVR.Mezzi.attrezzi; this.alza[0].matrix.copy(verso(a, b)); this.alza[1].matrix.copy(verso(b, a)); this.alza.forEach((g) => { g.matrixWorldNeedsUpdate = true; }); }
       this.cesto.position.copy(this.punta(s)); this.cancello.rotation.y = s.cancello * 1.45;
     }
     dentro(dx, dz) { const c = this.cesto.position; return P3(c.x + (dx || 0), c.y + PIANO + 0.025, c.z - 0.45 + (dz || 0)); }

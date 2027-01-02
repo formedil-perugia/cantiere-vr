@@ -12,6 +12,7 @@
 .passo h2 i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--blu); color: #fff; font: 700 16px/30px Montserrat, Arial, sans-serif; text-align: center; }
 .passo h3 { margin: 20px 0 8px; font-size: 15px; font-weight: 700; color: var(--blu); letter-spacing: 0; text-transform: none; }
 .aiuto { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--soft); } .aiuto a, .elenco a { color: var(--blu2); font-weight: 600; } .aiuto:empty { display: none; }
+.elmetti { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 14px; font-size: 14px; color: var(--soft); } .elmetti li { display: flex; align-items: center; gap: 8px; } .elmetti i { flex: none; width: 20px; height: 12px; border-radius: 11px 11px 3px 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(15, 30, 55, .28); }
 .etichetta, .campi label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--testo); }
 
 /* passo 1: Scuola o Comportamenti */
