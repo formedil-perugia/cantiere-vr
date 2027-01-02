@@ -36,6 +36,7 @@
     U.geo(g, h, '#e8711a', h.posa(new THREE.CylinderGeometry(0.17, 0.17, 0.07, 18, 1, false, 0, Math.PI), X, y - 0.06, Z, rx, 0, Math.PI / 2)); U.tb(g, h, '#5a6168', [X, 0.9, Z - 0.30], [X, 1.24, Z - 0.30], 0.014); U.tb(g, h, '#5a6168', [X, 1.24, Z - 0.30], [X, y, Z - 0.02], 0.012);
   };
 
+  const cuffiaN = (giu) => (g, h) => { const K = CVR.Kit; (K.se ? K.se('muratore', K.posto(K.cuffiaSega(!giu), 5.2, 0, 9.0), cuffia(giu)) : cuffia(giu))(g, h); };   // con i modelli nuovi la cuffia è quella della sega vera
   CVR.Siti.solaio = {
     fisse: { Base: ['A21', 'A22', 'A25', 'A27', 'A23'], Intermedio: ['A21', 'A24', 'A25', 'A26', 'A23', 'A27'], Avanzato: ['A22', 'A24', 'A25', 'A26', 'A28', 'A23'] },
     scena(h, S) {
@@ -111,8 +112,8 @@
       { id: 'A25', regola: 'R25', livello: 'Base', tipo: 'Gesto', chi: 'ardit', nome: T_('Cammina sulle pignatte'), si: { posa: 'rovescia' }, no: { posa: 'rovescia' },
         varianti: [{ si: { x: 4.25, y: Y2 + 0.24, z: -1.7, r: 0.4 }, no: { x: 5.75, y: Y2 + 0.2, z: -1.9, r: -0.5 }, sugg: T_('Guarda dove cammina chi posa le pignatte.') }],
         correggi: (op, p, P) => [{ tipo: 'vai', a: P(p.x, p.y, p.z), vel: 0.8 }, { tipo: 'posa', posa: 'rovescia', dur: 0.1, verso: p.r }] },
-      { id: 'A26', regola: 'R26', livello: 'Intermedio', tipo: 'Gesto', chi: 'paolo', nome: T_('Taglia con la cuffia alzata'), si: { posa: 'lavoro' }, no: { posa: 'lavoro' }, zonaOperaio: [1.3, 1.9, 1.1],
-        varianti: [{ no: { x: 5.2, y: 0, z: 9.72, r: Math.PI }, oggettoSi: cuffia(true), oggettoNo: cuffia(false), sugg: T_('Guarda la sega circolare: la lama è protetta durante il taglio?') }],
+      { id: 'A26', regola: 'R26', livello: 'Intermedio', tipo: 'Gesto', chi: 'paolo', nome: T_('Taglia con la cuffia alzata'), si: { posa: 'regge' }, no: { posa: 'regge' }, zonaOperaio: [1.3, 1.9, 1.1],
+        varianti: [{ no: { x: 5.2, y: 0, z: 9.72, r: Math.PI }, oggettoSi: cuffiaN(true), oggettoNo: cuffiaN(false), sugg: T_('Guarda la sega circolare: la lama è protetta durante il taglio?') }],
         correggi: () => [{ tipo: 'posa', posa: 'appoggia', dur: 1.2 }, { tipo: 'posa', posa: 'lavoro', dur: 0.1 }] },
       { id: 'A27', regola: 'R27', livello: 'Base', tipo: 'Gesto', chi: 'luca', nome: T_('Sottogola slacciato'), si: { posa: 'lavoro' }, no: { posa: 'lavoro', sottogola: false },
         varianti: [{ no: { x: -5.6, y: Y2, z: -1.8, r: Math.PI }, sugg: T_('Guarda gli elmetti di chi lavora sul solaio.') }, { no: { x: -3.2, y: Y1, z: 3.4, r: Math.PI }, sugg: T_('Guarda gli elmetti di chi lavora tra i puntelli.') }],

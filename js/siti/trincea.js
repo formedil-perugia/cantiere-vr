@@ -5,12 +5,12 @@
   const P3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const FONDO = -2.5, Z0 = 2.65, Z1 = 4.35, BLU = '#5a87ae', GI = '#eeab28', ZN = '#b0b5b8', SC = -1.6;
   /* modulo di blindaggio: due pannelli con montanti e puntoni regolabili (uguale a quelli fissi) */
-  const modulo = (x0) => (g, h) => {
+  const modulo = (x0) => (g, h) => {   // i puntoni stanno in alto: sotto si cammina e passano i tubi
     [[2.70, 1], [4.30, -1]].forEach(([z, s]) => {
       U.sc(g, h, BLU, 2.92, 2.84, 0.07, x0 + 1.5, -1.05, z + s * 0.05); [0.12, 1.5, 2.88].forEach((x) => U.sc(g, h, BLU, 0.14, 2.84, 0.07, x0 + x, -1.05, z + s * 0.11));
       [0.32, -2.42].forEach((y) => U.sc(g, h, BLU, 2.92, 0.09, 0.06, x0 + 1.5, y, z + s * 0.10));
     });
-    [0.12, 2.88].forEach((x) => [-0.35, -1.75].forEach((y) => { U.tb(g, h, GI, [x0 + x, y, 2.86], [x0 + x, y, 4.14], 0.045, 12); U.tb(g, h, ZN, [x0 + x, y, 3.35], [x0 + x, y, 3.65], 0.062, 12); }));
+    [0.12, 2.88].forEach((x) => [0.1, -0.5].forEach((y) => { U.tb(g, h, GI, [x0 + x, y, 2.86], [x0 + x, y, 4.14], 0.045, 12); U.tb(g, h, ZN, [x0 + x, y, 3.35], [x0 + x, y, 3.65], 0.062, 12); }));
   };
   const zolle = (x0) => (g, h) => {   // tratto nudo: un po' di terra franata sul fondo
     for (let k = 0; k < 9; k++) U.geo(g, h, k % 2 ? '#6d4f38' : '#7d5c42', new THREE.IcosahedronGeometry(0.13 + (k % 3) * 0.07, 0).translate(x0 + 0.4 + k * 0.27, FONDO + 0.1, (k % 2 ? 2.95 : 4.05) + (k % 3) * 0.06));
@@ -32,6 +32,8 @@
   CVR.Siti.trincea = {
     fisse: { Base: ['A31', 'A32', 'A36', 'A37', 'A34'], Intermedio: ['A31', 'A35', 'A36', 'A38', 'A32', 'A37'], Avanzato: ['A31', 'A33', 'A35', 'A36', 'A38', 'A34'] },
     scena(h, S) {
+      // nel modello i puntoni dei blindaggi fissi stanno a 75 cm dal fondo: si alzano come gli altri, così nello scavo si passa sotto
+      (h.macchine || []).forEach((m) => { const q = m.geometry; if (q.userData.alzati) return; q.userData.alzati = true; const v = q.attributes.position, a = v.array; for (let i = 0; i < v.count; i++) { const x = Math.abs(a[i * 3]), y = a[i * 3 + 1], z = a[i * 3 + 2]; if (z < 2.84 || z > 4.16 || ![0.12, 2.88, 6.12, 8.88].some((c) => Math.abs(x - c) < 0.08)) continue; if (Math.abs(y + 1.75) < 0.085) a[i * 3 + 1] += 1.25; else if (Math.abs(y + 0.35) < 0.085) a[i * 3 + 1] += 0.45; } v.needsUpdate = true; });
       S.livelli = { terra: 0, scavo: FONDO }; S.ancora = P3(SC, 1.25, 4.85); S.lineaVita = S.lineaAccesso = { a: S.ancora.clone(), b: P3(0, 1.25, 4.85) };
       U.sole(h, 2, 0, 5, 17, 12);
       U.terreno(h, [['erba', -220, -9, -220, 220, -0.012], ['erba', 9, 220, -220, 220, -0.012], ['erba', -9, 9, -220, Z0, -0.012], ['erba', -9, 9, Z1, 220, -0.012],
@@ -82,7 +84,7 @@
       { id: 'A33', regola: 'R33', livello: 'Avanzato', tipo: 'Cantiere', nome: T_('Scala troppo corta'), varianti: [{ si: scala(1.05), no: scala(0.05), zona: [0.6, 1.4, 0.5, SC, 0.1, 4.15], centro: [SC, 0.7, 4.2], sugg: T_('Guarda la scala dello scavo: dove ti tieni quando arrivi in cima?') }] },
       { id: 'A34', regola: 'R34', livello: 'Base', tipo: 'Cantiere', mani: 'porta', nome: T_('Ciglio senza barriera'), varianti: [[-4.7, -2.5], [3.1, 5]].map(([a, b]) => ({ si: barriera(a, b, 5.5), no: niente, zona: [b - a, 1.1, 0.3, (a + b) / 2, 0.55, 5.5], centro: [(a + b) / 2, 0.6, 5.5], scalaMano: 0.45, sugg: T_('Fai il giro dello scavo: le barriere sul ciglio sono complete?') })) },
       { id: 'A35', regola: 'R35', livello: 'Intermedio', tipo: 'Cantiere', mani: 'porta', nome: T_('Passerella senza parapetti'), varianti: [{ si: parapettiPass, no: niente, zona: [1.1, 1.2, 3.6, -7.49, 0.95, 3.5], centro: [-7.49, 0.95, 4.6], presa: [-7.49, 0.95, 3.5], scalaMano: 0.3, sugg: T_('Guarda la passerella sopra lo scavo.') }] },
-      { id: 'A36', regola: 'R36', livello: 'Base', tipo: 'Gesto', chi: 'mihai', nome: T_('Nello scavo sotto il tubo sospeso'), si: { posa: 'fermo' }, no: { posa: 'aggancia' }, varianti: [{ si: { x: 5.6, y: 0, z: 6.4, r: 2.7 }, no: { x: 6.9, y: FONDO, z: 3.5, r: 1.2 }, sugg: T_('Guarda sotto il tubo sospeso all\'escavatore.') }],
+      { id: 'A36', regola: 'R36', livello: 'Base', tipo: 'Gesto', chi: 'mihai', nome: T_('Nello scavo sotto il tubo sospeso'), si: { posa: 'fermo' }, no: { posa: 'aggancia' }, varianti: [{ tappe: [[SC, FONDO, 3.4, null, null, 2.2], [SC, 0, 4.75, 'arrampica', 0, 0.9]], si: { x: 5.6, y: 0, z: 6.4, r: 2.7 }, no: { x: 6.9, y: FONDO, z: 3.5, r: 1.2 }, sugg: T_('Guarda sotto il tubo sospeso all\'escavatore.') }],
         correggi: (op, p, P) => [{ tipo: 'vai', a: P(p.x, p.y, p.z), vel: 3 }, { tipo: 'posa', posa: 'fermo', dur: 0.4, verso: p.r }] },
       { id: 'A37', regola: 'R37', livello: 'Base', tipo: 'Gesto', chi: 'luca', nome: T_('Elmetto in mano nello scavo'), si: { posa: 'fermo' }, no: { posa: 'fermo', elmetto: 'mano' }, varianti: [{ no: { x: 1.6, y: FONDO, z: 3.4, r: -0.9 }, sugg: T_('Guarda le teste di chi lavora nello scavo.') }, { no: { x: -0.6, y: FONDO, z: 3.2, r: 0.5 }, sugg: T_('Guarda le teste di chi lavora nello scavo.') }],
         correggi: () => [{ tipo: 'posa', posa: 'sottogola', dur: 1.8, meta: (o) => { o.impostaElmetto(true); o.impostaSottogola(true); } }, { tipo: 'posa', posa: 'fermo', dur: 0.1 }] },

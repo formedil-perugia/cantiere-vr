@@ -126,7 +126,7 @@
       const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeGeometries(v.geos, false), mat);
       m.castShadow = v.ombra; m.receiveShadow = true; gruppo.add(m);
     });
-    return gruppo;
+    return CVR.Mezzi && CVR.Mezzi.attive ? CVR.Mezzi.compatta(gruppo) : gruppo;
   };
   /* pezzi che compaiono e scompaiono, fusi in una sola mesh che si ricostruisce quando cambiano */
   class Lotto {
@@ -191,7 +191,7 @@
     // A2: griglia del lucernario (già nella scena)
     obj.A2 = { griglia: S.grigliaLucernario, zona: S.zonaLucernario };
     // A6: tratti della recinzione sul marciapiede, in piedi o a terra
-    const matRete = new THREE.MeshLambertMaterial({ map: h.TX.rete, alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide });
+    const matRete = new THREE.MeshLambertMaterial({ map: h.TX.rete, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     const pali = new THREE.Group(); root.add(pali);
     obj.A6 = S.CAND.A6.map(([xa, xb]) => {
       const len = xb - xa, geo = new THREE.PlaneGeometry(len, 1.9);

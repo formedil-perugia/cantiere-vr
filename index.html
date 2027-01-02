@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#E8711A">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icona-192.png">
-  <link rel="stylesheet" href="css/stile.css?v=1.5">
-  <link rel="stylesheet" href="css/console.css?v=1.5">
-  <script src="js/config.js?v=1.5"></script>
-  <script src="js/accesso.js?v=1.5" defer></script>
+  <link rel="stylesheet" href="css/stile.css?v=1.6">
+  <link rel="stylesheet" href="css/console.css?v=1.6">
+  <script src="js/config.js?v=1.6"></script>
+  <script src="js/accesso.js?v=1.6" defer></script>
 </head>
 <body>
   <div id="caricamento">Cantiere VR</div>
@@ -94,7 +94,10 @@
           <p class="aiuto" id="def-nota">Se nel visore l'immagine scatta, scendi di un grado.</p>
           <h3>Macchine e DPI</h3>
           <div class="seg" role="radiogroup" aria-label="Macchine e DPI"><label><input type="radio" name="c-nuovi" value="si" checked><span>Nuovi</span></label><label><input type="radio" name="c-nuovi" value="no"><span>Di prima</span></label></div>
-          <p class="aiuto">In prova nelle scene 33, 58 e 63, con la qualità Media o Alta. Nelle altre scene non cambia niente.</p>
+          <p class="aiuto">Macchine, attrezzi e DPI come quelli dei cantieri italiani, in tutte le 100 scene, con la qualità Media o Alta. «Di prima» riporta i disegni semplici.</p>
+          <p class="aiuto" id="elmetti-t">Con «Nuovi» il colore dell'elmetto dice il ruolo:</p>
+          <ul class="elmetti" aria-labelledby="elmetti-t"><li><i style="--c:#ffffff"></i>bianco, preposto e tecnici</li><li><i style="--c:#f5c400"></i>giallo, chi lavora</li><li><i style="--c:#ee7a1b"></i>arancione, chi guida o segnala</li><li><i style="--c:#c9241f"></i>rosso, addetto antincendio</li><li><i style="--c:#2f8f4a"></i>verde, primo soccorso</li><li><i style="--c:#2b63ad"></i>blu, elettricisti e impiantisti</li></ul>
+          <p class="aiuto">È un uso di molti cantieri, non un obbligo di legge: spiegalo prima di cominciare.</p>
           <p class="aiuto" id="nuovi-nota"></p>
           <label class="in-riga con-facile-no">Pericoli per partita <select id="c-nanom"><option value="0">come da livello</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
           <div id="board-gruppi" class="board-gruppi"></div>

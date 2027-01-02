@@ -177,12 +177,12 @@
       const vai = (p, vel, verso, posa) => { const q = { tipo: 'vai', a: P3(...p), vel: vel || 1.2 }; if (verso !== undefined && verso !== null) q.verso = verso; if (posa || o.posaVai) q.posa = posa || o.posaVai; passi.push(q); }, via = o.uscita || [-6.0, 0, 6.4];
       if (ev.reale === 'NA') { if (o.na) { o.na(passi, op, vai); vai(via, 1.4, o.versoVia); return; } passi.push({ tipo: 'posa', posa: 'appoggia', dur: 1.2, verso: Math.PI, meta: (q) => { if (q.secchio) q.secchio.visible = false; secchio(); } }); vai(via, 1.4); return; }
       if (ev.reale === 'S') o.gesto(passi, op, vai); else passi.push({ tipo: 'posa', posa: 'fermo', dur: 0.6, verso: o.verso || Math.PI });
-      o.lavoro(passi, op, vai, ev.reale); if (o.via) vai(o.via); vai(via, 1.4, o.versoVia);   // chi è salito su una macchina scende di fianco
+      o.lavoro(passi, op, vai, ev.reale); if (o.viaU || o.via) vai(o.viaU || o.via); vai(via, 1.4, o.versoVia);   // chi è salito su una macchina scende di fianco
     } });
   /* ================= DPI e attrezzi addosso agli operai: dpi: ['maschera', …], attrezzo: fn(g, h) ================= */
   const nuovo = CVR.nuovoOperaio;
   CVR.nuovoOperaio = function (o) {
-    const op = nuovo(o); if (o.nascosto) op.g.children.forEach((c) => { c.visible = false; }); if (!o.dpi && !o.attrezzo && !o.prese) return op; op.congela = niente; (o.dpi || []).forEach((x) => Kit.indossa(op, x, true));
+    const op = nuovo(o); if (o.tasto) op.tasto = new THREE.Vector3(...o.tasto); if (o.nascosto) op.g.children.forEach((c) => { c.visible = false; }); if (!o.dpi && !o.attrezzo && !o.prese) return op; op.congela = niente; (o.dpi || []).forEach((x) => Kit.indossa(op, x, true));
     if (o.prese) op.prese = o.prese;
     if (o.attrezzo) { const g = new THREE.Group(); o.attrezzo(g, CVR.S.h); CVR.fondi(g); op.g.add(g); op.attrezzo = g; } return op;
   };

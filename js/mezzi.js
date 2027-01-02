@@ -28,7 +28,7 @@
   }
   M.prepara = function (alta) {
     if (pronte) return pronte;
-    return (pronte = new Promise((ok, no) => new THREE.TextureLoader().load(DIR + (alta ? 'superfici' : 'superfici-media') + '.webp', ok, undefined, no)).then((t) => {
+    return (pronte = new Promise((ok, no) => new THREE.TextureLoader().load(DIR + (alta ? 'superfici2' : 'superfici2-media') + '.webp', ok, undefined, no)).then((t) => {
       t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const e = riflesso();
       const base = { map: t, vertexColors: true, envMap: e, combine: THREE.MixOperation };
       opaco = ritocca(new THREE.MeshPhongMaterial(Object.assign({ shininess: 46, specular: 0x6a6a66, reflectivity: 0.62 }, base)), false);
@@ -73,11 +73,13 @@
   function unisci(l, hex) {
     let nv = 0, ni = 0; l.forEach(([p]) => { nv += p.pos.length / 3; ni += p.ind.length; });
     const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), col = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), ind = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v0 = 0, i0 = 0;
+    const N3 = new THREE.Matrix3();
     l.forEach(([p, m]) => {
-      const e = m.elements, n = p.pos.length / 3;
+      const e = m.elements, n = p.pos.length / 3, f = N3.getNormalMatrix(m).elements;   // i pezzi allungati hanno bisogno della matrice delle normali
       for (let i = 0; i < n; i++) {
-        const x = p.pos[i * 3], y = p.pos[i * 3 + 1], z = p.pos[i * 3 + 2], a = p.nor[i * 4], b = p.nor[i * 4 + 1], c = p.nor[i * 4 + 2], q = (v0 + i) * 3, w = (v0 + i) * 4;
-        for (let j = 0; j < 3; j++) { pos[q + j] = e[j] * x + e[4 + j] * y + e[8 + j] * z + e[12 + j]; nor[w + j] = Math.round(e[j] * a + e[4 + j] * b + e[8 + j] * c); }
+        const x = p.pos[i * 3], y = p.pos[i * 3 + 1], z = p.pos[i * 3 + 2], a = p.nor[i * 4], b = p.nor[i * 4 + 1], c = p.nor[i * 4 + 2], q = (v0 + i) * 3, w = (v0 + i) * 4, A = f[0] * a + f[3] * b + f[6] * c, B = f[1] * a + f[4] * b + f[7] * c, C = f[2] * a + f[5] * b + f[8] * c, k = 127 / (Math.sqrt(A * A + B * B + C * C) || 1);
+        for (let j = 0; j < 3; j++) pos[q + j] = e[j] * x + e[4 + j] * y + e[8 + j] * z + e[12 + j];
+        nor[w] = Math.round(A * k); nor[w + 1] = Math.round(B * k); nor[w + 2] = Math.round(C * k);
       }
       col.set(tinta(p, (hex || p.tinta || '').toLowerCase()), v0 * 4); uv.set(p.uv, v0 * 2); for (let i = 0; i < p.ind.length; i++) ind[i0 + i] = p.ind[i] + v0; v0 += n; i0 += p.ind.length;
     });
@@ -86,6 +88,19 @@
   M.ferma = function (chiave, pezzi, hex) {
     const k = chiave + '|' + (hex || ''); if (!cotte[k]) { const l = [[], []]; pezzi().forEach(([nome, mosse, solo]) => Object.entries(M.dati[nome].parti).forEach(([n, p]) => { const m = mosse && mosse[n]; if (m === null || (solo && !solo(n))) return; const t = m || riposo(p); p.pezzi.forEach((q) => l[q.vetro ? 1 : 0].push([q, mosse && mosse._ ? mosse._.clone().multiply(t) : t])); })); cotte[k] = l.map((x) => (x.length ? unisci(x, hex) : null)); }
     const g = new THREE.Group(); cotte[k].forEach((geo, v) => geo && g.add(mesh(geo, v))); return g;
+  };
+  /* un gruppo montato a pezzi che non si muove più: le mesh dei mezzi visibili diventano due sole */
+  M.cuoci = function (g) {
+    g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), l = [[], []], via = [], visto = (o) => { for (let p = o; p && p !== g.parent; p = p.parent) if (!p.visible) return false; return true; };
+    g.traverse((o) => { if (!o.isMesh || (o.material !== opaco && o.material !== vetro)) return; via.push(o); if (!visto(o)) return; const a = o.geometry.attributes; l[o.material === vetro ? 1 : 0].push([{ pos: a.position.array, nor: a.normal.data.array, col: a.color.array, uv: a.uv.array, ind: o.geometry.index.array }, new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)]); });
+    via.forEach((o) => o.parent.remove(o)); l.forEach((x, v) => x.length && g.add(mesh(unisci(x), v))); return g;
+  };
+  /* gli oggetti piccoli fermi dello stesso gruppo diventano due superfici sole: si chiama da CVR.fondi */
+  M.compatta = function (g) {
+    const l = [[], []], via = []; g.traverse((o) => { if (o.isMesh && o.visible && o.userData.piccolo) via.push(o); }); if (via.length < 2) return g;
+    g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+    via.forEach((o) => { const a = o.geometry.attributes; l[o.material === vetro ? 1 : 0].push([{ pos: a.position.array, nor: a.normal.data.array, col: a.color.array, uv: a.uv.array, ind: o.geometry.index.array }, new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)]); });
+    via.forEach((o) => o.parent.remove(o)); l.forEach((x, v) => { if (x.length) { const m = mesh(unisci(x), v); m.userData.piccolo = true; g.add(m); } }); return g;
   };
   /* una parte pronta da appendere, già al suo posto nella macchina; hex cambia il colore della carrozzeria */
   M.pezzo = function (nome, parte, hex) {
@@ -171,20 +186,30 @@
   M.posto = (fn, x, y, z, r, rz) => (g, h) => { const q = new THREE.Group(); q.add(fn()); q.position.set(x, y, z); q.rotation.set(0, r || 0, rz || 0, 'YXZ'); g.add(q); return h; };
 
   /* ---------- DPI nuovi: un file per persona, cuciti sul suo corpo; il foglio delle superfici entra nella texture della persona ---------- */
-  M.vuole = () => ['media', 'alta'].includes(CVR.definizione()) && CVR.opz('nuovi') && !!(CVR.Cantiere && CVR.Cantiere.fase && CVR.Cantiere.fase.mezzi);
-  M.dpiNuovi = false; const CASCHI = { G: 0, B: 128 / 1536, A: 256 / 1536 };
+  M.vuole = () => ['media', 'alta'].includes(CVR.definizione()) && CVR.opz('nuovi');
+  M.dpiNuovi = false;
+  /* il colore dell'elmetto dice il ruolo: G giallo chi lavora, B bianco preposto e tecnici, A arancione chi guida o segnala, R rosso addetto antincendio, V verde primo soccorso, L blu elettricisti e impiantisti */
+  const CASCHI = { G: [0, 0], B: [0, 128 / 1536], A: [0, 256 / 1536], R: [0, 384 / 1536], V: [256 / 2048, 384 / 1536], L: [512 / 2048, 384 / 1536] };
+  const RUOLI = { fuoco: 'R', tuttifuori: 'R', appeso: 'V', folgorato: 'V', nonrisponde: 'V', frana: 'V' }, IMPIANTI = ['elettrico', 'fotovoltaico', 'gas', 'fibra', 'lampioni', 'batterie', 'caldaia', 'ascensore'];
+  M.ruolo = (chi, o) => {
+    const k = CVR.Cantiere && CVR.Cantiere.k; if (chi === 'rosa') return 'B'; if (o.alVolante || o.posa === 'guida' || o.posa === 'segnala') return 'A';
+    if (o.osservato && RUOLI[k]) return RUOLI[k]; return IMPIANTI.includes(k) && chi !== 'mihai' ? 'L' : 'G';   // dove si fanno gli impianti, solo il manovale porta il giallo
+  };
+  /* con la tuta addosso del corpo si vedono solo testa e mani: il resto non si disegna */
+  function senzaAbiti(g, ossa) { const ok = ossa.map((b) => /Head|Hand|Finger|Neck/.test(b.nome)), si = g.attributes.skinIndex, sw = g.attributes.skinWeight, i = g.index.array, o = []; const cap = (v) => { let m = 0, k = 0; for (let j = 0; j < 4; j++) { const w = sw.getComponent(v, j); if (w > m) { m = w; k = si.getComponent(v, j); } } return ok[k]; }; for (let k = 0; k < i.length; k += 3) if (cap(i[k]) || cap(i[k + 1]) || cap(i[k + 2])) o.push(i[k], i[k + 1], i[k + 2]); const e = g.clone(); e.setIndex(new THREE.BufferAttribute(new Uint16Array(o), 1)); return e; }
   const figura = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
   async function cuci(nome, X, fogli, fine) {
-    const r = await fetch(DIR + 'dpi-' + nome + fine + '.bin'); if (!r.ok) throw new Error(nome + ' ' + r.status);
+    const r = await fetch(DIR + 'dpi2-' + nome + fine + '.bin'); if (!r.ok) throw new Error(nome + ' ' + r.status);
     const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), t = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, osso = t.ossa.map((q) => X.i[q] || 0); X.parti = Object.assign({}, X.parti);
     t.m.forEach((d) => {
       const g = new THREE.BufferGeometry(), q = new Int16Array(b.slice(o + d.pos, o + d.pos + d.nv * 6)), no = new Int8Array(b.slice(o + d.nor, o + d.nor + d.nv * 4)), uv = new Uint16Array(b.slice(o + d.uv, o + d.uv + d.nv * 4)), si = new Uint8Array(b.slice(o + d.si, o + d.si + d.nv * 4)), sw = new Uint8Array(b.slice(o + d.sw, o + d.sw + d.nv * 4)), N3 = new Float32Array(d.nv * 3);
       for (let i = 0; i < d.nv; i++) for (let j = 0; j < 3; j++) N3[i * 3 + j] = no[i * 4 + j] / 127;
       g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(q, (v) => v / 10000), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N3, 3)); g.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from(uv, (v) => v / 65535), 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si.map((v) => osso[v]), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(Float32Array.from(sw, (v) => v / 255), 4)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o + d.ind, o + d.ind + d.ni * 2)), 1));
       if (d.parte !== 'elmetto') { X.parti[d.parte] = { geometry: g }; return; }
-      // lo stesso elmetto in tre colori: cambia solo il pezzo di foglio da cui prende la calotta
-      Object.entries(CASCHI).forEach(([c, dv]) => { const e = g.clone(), u = e.attributes.uv; for (let i = 0; i < u.count; i++) if (u.getX(i) < 0.1251 && u.getY(i) > 0.66 && u.getY(i) < 0.751) u.setY(i, u.getY(i) + dv); X.parti['elmetto' + c] = { geometry: e }; }); X.parti.elmetto = X.parti.elmettoG;
+      // lo stesso elmetto in sei colori: cambia solo il pezzo di foglio da cui prende la calotta
+      Object.entries(CASCHI).forEach(([c, [du, dv]]) => { const e = g.clone(), u = e.attributes.uv; for (let i = 0; i < u.count; i++) if (u.getX(i) < 0.1251 && u.getY(i) > 0.66 && u.getY(i) < 0.751) u.setXY(i, u.getX(i) + du, u.getY(i) + dv); X.parti['elmetto' + c] = { geometry: e }; }); X.parti.elmetto = X.parti.elmettoG;
     });
+    if (X.parti.corpo) X.parti.corpoTuta = { geometry: senzaAbiti(X.parti.corpo.geometry, X.ossa) };
     const map = X.mat.map, im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.drawImage(fogli[t.gilet], 0, c.height * 2 / 3, c.width / 2, c.height / 3);
     const tx = new THREE.CanvasTexture(c); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; X.mat = new THREE.MeshLambertMaterial({ map: tx }); X.geo = {};
   }
@@ -192,7 +217,7 @@
   M.lente = () => lente || (lente = new THREE.MeshPhongMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.3, shininess: 120, specular: 0xffffff, envMap: riflesso(), combine: THREE.MixOperation, reflectivity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
   M.vesti = async function (alta) {
     M.dpiNuovi = false; const P = CVR.Persone; if (!P.pronte || !M.vuole()) return false;
-    try { const f = {}; await Promise.all(['arancio', 'giallo'].map(async (n) => { f[n] = await figura(DIR + 'dpi-' + n + '.webp'); })); await Promise.all(Object.keys(P.modelli).map((k) => cuci(k, P.modelli[k], f, alta ? '' : '-media'))); M.dpiNuovi = true; } catch (e) { console.warn('DPI nuovi non caricati, restano quelli di prima:', e && e.message); }
+    try { const f = {}; await Promise.all(['arancio', 'giallo'].map(async (n) => { f[n] = await figura(DIR + 'dpi2-' + n + '.webp'); })); await Promise.all(Object.keys(P.modelli).map((k) => cuci(k, P.modelli[k], f, alta ? '' : '-media'))); M.dpiNuovi = true; } catch (e) { console.warn('DPI nuovi non caricati, restano quelli di prima:', e && e.message); }
     return M.dpiNuovi;
   };
   /* i DPI del banco all'ingresso e del tavolino della scuola */
@@ -200,14 +225,25 @@
   M.banco = (cosa, x, y, z, r, k) => (g) => { const X = CVR.Persone.modelli.paolo; telo = telo || Object.assign(new THREE.MeshLambertMaterial({ map: X.mat.map, side: THREE.DoubleSide })); const q = new THREE.Group(); [cosa].concat(cosa === 'occhiali' ? ['lente'] : []).forEach((n) => { const m = new THREE.Mesh(X.parti['b_' + n].geometry, n === 'lente' ? M.lente() : telo); m.castShadow = n !== 'lente'; m.userData.intero = true; if (n === 'lente') m.renderOrder = 4; q.add(m); }); q.position.set(x || 0, y || 0, z || 0); q.rotation.y = r || 0; if (k) q.scale.setScalar(k); g.add(q); };
 
   /* ---------- le stesse funzioni di prima, con le macchine nuove quando ci sono ---------- */
+  M.attrezzi = { V3, M4, giu, verso, metti, SI };   // per macchine.js e attrezzi.js
   const K = CVR.Kit, prima = { caricatore: K.caricatore, ribaltabile: K.ribaltabile, autogru: K.autogru, piede: K.piede, ripartitore: K.ripartitore };
   K.caricatore = (x, z, r, o) => { o = o || {}; return M.scegli('pala', M.posto(() => M.pala(o.posa || (o.alta ? 'alta' : 'trasporto'), !!o.carico), x, 0, z, r), prima.caricatore(x, z, r, o)); };
   K.autogru = (x, z, r, o) => M.scegli('autogru', M.posto(() => M.autogru(o), x, 0, z, r), prima.autogru(x, z, r, o));
   K.piede = (x, z) => M.scegli('autogru', M.posto(M.piede, x, 0, z), prima.piede(x, z));
   K.ripartitore = (x, z, l) => M.scegli('autogru', M.posto(M.ripartitore, x, 0, z), prima.ripartitore(x, z, l));
-  /* occhiali, cuffie, maschera e stivali: con i DPI nuovi fanno parte della persona */
-  const indossa = K.indossa; K.indossa = (op, cosa, si) => (M.dpiNuovi && op.reale && ['maschera', 'cuffie', 'occhiali', 'stivali'].includes(cosa) ? op.porta(cosa, si) : indossa(op, cosa, si));
+  /* occhiali, cuffie, maschera, tuta e gli altri: con i DPI nuovi fanno parte della persona */
+  M.ADDOSSO = ['maschera', 'cuffie', 'occhiali', 'stivali', 'tuta', 'cappuccio', 'pieno', 'visiera', 'ginocchiere', 'cappello', 'saldatore'];
+  const indossa = K.indossa; K.indossa = (op, cosa, si) => { if (!(M.dpiNuovi && op.reale && M.ADDOSSO.includes(cosa))) return indossa(op, cosa, si); op.porta(cosa === 'pieno' && CVR.Cantiere.k === 'saldatura' ? 'saldatore' : cosa, si); };   // chi salda porta la maschera da saldatore
   const mensola = (g, h) => { const U = CVR.SitoComune; U.sc(g, h, '#8a9097', 0.75, 0.03, 0.26, 0, -0.62, 0); U.tb(g, h, '#8a9097', [0, -0.62, 0], [0, 0, 0], 0.012); }, banco = (nome, ripiano, ...pezzi) => { const vecchio = K[nome]; K[nome] = (g, h) => { if (!M.dpiNuovi) return vecchio(g, h); if (ripiano) mensola(g, h); pezzi.forEach((p) => M.banco(...p)(g)); }; };
+  /* un pezzo addosso a Paolo (maschera, ginocchiere…) staccato e appoggiato: gira = [x, y, z] in radianti; y è la quota del piano */
+  M.appoggia = (parti, x, y, z, gira, k) => (g) => {
+    const X = CVR.Persone.modelli.paolo, q = new THREE.Group(), c = V3(), b = new THREE.Box3(), R = M4().makeRotationFromEuler(new THREE.Euler(...(gira || [0, 0, 0]))); parti.forEach((n) => { const e = X.parti[n].geometry; if (!e.boundingBox) e.computeBoundingBox(); b.union(e.boundingBox); }); b.getCenter(c);
+    let giu_ = 1e9; parti.forEach((n) => { const p = X.parti[n].geometry.attributes.position, v = V3(); for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i).sub(c).applyMatrix4(R); giu_ = Math.min(giu_, v.y); } });
+    parti.forEach((n) => { const vetro = /^lente/.test(n), m = new THREE.Mesh(X.parti[n].geometry, vetro ? M.lente() : X.mat); m.position.copy(c).negate(); m.castShadow = !vetro; m.userData.intero = true; if (vetro) m.renderOrder = 4; q.add(m); });
+    const f = new THREE.Group(); f.add(q); q.rotation.set(...(gira || [0, 0, 0])); q.position.y = -giu_; f.position.set(x, y, z); if (k) f.scale.setScalar(k); g.add(f);
+  };
+  const scatolaTuta = (g, h) => { const U = CVR.SitoComune; U.sc(g, h, '#f2f4f5', 0.3, 0.05, 0.22, -0.2, -0.58, 0); U.sc(g, h, '#e4e8ea', 0.285, 0.03, 0.21, -0.2, -0.54, 0.002); U.sc(g, h, '#2f6fb0', 0.12, 0.002, 0.08, -0.2, -0.524, 0.03); };
+  [['dpiPosa', () => [M.appoggia(['ginocchiere'], -0.2, -0.605, 0.0, [-Math.PI / 2, 0, 0]), M.banco('occhiali', 0.06, -0.6, 0.02), M.banco('cuffie', 0.28, -0.6, 0)]], ['dpiAmianto', () => [scatolaTuta, M.appoggia(['pieno', 'lentePieno'], 0.16, -0.605, 0.0, [-0.5, 0.35, 0])]]].forEach(([nome, pezzi]) => { const vecchio = K[nome]; K[nome] = (g, h) => { if (!M.dpiNuovi) return vecchio(g, h); mensola(g, h); pezzi().forEach((f) => f(g, h)); }; });
   banco('dpiViso', true, ['maschera', -0.24, -0.6, 0], ['occhiali', 0, -0.6, 0.02], ['cuffie', 0.24, -0.6, 0]); banco('dpiTesta', true, ['guanti', -0.26, -0.6, 0.02], ['occhiali', 0, -0.6, 0.02], ['cuffie', 0.26, -0.6, 0]);
   const tavolino = K.mensola; K.mensola = (x, z) => (g, h) => { if (!M.dpiNuovi) return tavolino(x, z)(g, h); const U = CVR.SitoComune; U.legno(g, h, 1.0, 0.05, 0.5, x, 0.9, z); [[-0.42, -0.2], [0.42, -0.2], [-0.42, 0.2], [0.42, 0.2]].forEach(([a, b]) => U.tb(g, h, '#8a9097', [x + a, 0, z + b], [x + a, 0.88, z + b], 0.016)); M.banco('maschera', x - 0.26, 0.926, z)(g); M.banco('occhiali', x, 0.926, z + 0.04)(g); M.banco('cuffie', x + 0.26, 0.926, z)(g); };
   banco('dpiVista', false, ['gilet', 0, -0.01, 0.02, 0.2], ['guanti', -0.56, -0.69, 0.07, -0.25]); banco('dpiMani', true, ['guanti', -0.18, -0.6, 0.02], ['occhiali', 0.18, -0.6, 0.02]);

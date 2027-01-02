@@ -257,7 +257,7 @@
       const op = ruoli[id];
       if (op && CVR.operai.has(op)) {
         pos.copy(op.g.position).add(P3(0, 1.6, 0));
-        const v = d.varianti[k]; op.sequenza(d.correggi(op, v.si || v.no, P3));
+        const v = d.varianti[k], tappe = (v.tappe || d.tappe || []).map(([x, y, z, posa, verso, vel]) => Object.assign({ tipo: 'vai', a: P3(x, y, z), vel: vel || 1.6 }, posa ? { posa, verso } : {})); op.sequenza(tappe.concat(d.correggi(op, v.si || v.no, P3)));   // tappe: da dove si esce (scala, portiera) prima di andare al posto giusto
         A.zoneOperai().forEach((el) => { if (el.dataset.zona === id) { el.dataset.corretta = '1'; el.dataset.zona = d.regola; } });
       }
       S.aggiornaOmbre();

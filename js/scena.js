@@ -46,7 +46,7 @@
   function textureDisegnate() {
     TX.rete = tela(256, 256, (c, w, h) => {
       // rete arancione da cantiere: maglie ovali più larghe che alte, fili sottili (si ripete senza giunte)
-      c.clearRect(0, 0, w, h); c.strokeStyle = '#ef7a1c'; c.lineWidth = 4.5;
+      c.clearRect(0, 0, w, h); c.strokeStyle = '#ef7a1c'; c.lineWidth = 7;
       for (let i = -2 * w; i <= w; i += 32) {
         c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 2 * w, h); c.stroke();
         c.beginPath(); c.moveTo(i + 2 * w, 0); c.lineTo(i, h); c.stroke();
@@ -254,9 +254,9 @@
   /* ---------- costruzione ---------- */
   S.costruisci = async function () {
     const grado = CVR.definizione(), leggera = grado === 'minima', ricca = grado === 'media' || grado === 'alta';
-    let macchine = null; const nuove = CVR.Mezzi && CVR.Mezzi.vuole() && CVR.Cantiere.fase.mezzi;
+    let macchine = null; const nuove = CVR.Mezzi && CVR.Mezzi.vuole() && CVR.Mezzi.servono();
     if (CVR.Mezzi) { CVR.Mezzi.attive = false; if (nuove) await CVR.Mezzi.carica(nuove, grado === 'alta'); }
-    await Promise.all([S.caricaTexture(), (CVR.Cantiere.fase ? CVR.Cantiere.modello && !(CVR.Mezzi && CVR.Mezzi.attive) : ricca || CVR.Cantiere.k !== 'copertura') ? S.caricaMacchine(CVR.Cantiere.k === 'copertura' ? 'cantiere' : (CVR.Cantiere.modello || CVR.Cantiere.k) + (ricca ? '' : '-bassa')).then((m) => { macchine = m; }) : null]);
+    await Promise.all([S.caricaTexture(), !(CVR.Mezzi && CVR.Mezzi.attive && CVR.Mezzi.SENZA.includes(CVR.Cantiere.k)) && (CVR.Cantiere.fase ? CVR.Cantiere.modello : ricca || CVR.Cantiere.k !== 'copertura') ? S.caricaMacchine(CVR.Cantiere.k === 'copertura' ? 'cantiere' : (CVR.Cantiere.modello || CVR.Cantiere.k) + (ricca ? '' : '-bassa')).then((m) => { macchine = m; }) : null]);
     textureDisegnate();
     const root = CVR.scena.object3D;
     const rend = CVR.scena.renderer;
@@ -337,6 +337,7 @@
     S.anello = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 32), new THREE.MeshBasicMaterial({ color: 0xE8711A, transparent: true, fog: false }));
     S.anello.visible = false; root.add(S.anello);
     S.h = { scatola, tubo, posa, colora, uvMondo, lambert, variaz, zona, ostacolo, TX, root, ang: 0, tela, piano, aggiungi, lotto, navPiano, palazzo, albero, ricca, leggera, sole, macchine };
+    if (CVR.Mezzi && CVR.Mezzi.attive) CVR.Mezzi.arreda(S.h, macchine);
     if (CVR.Cantiere.k !== 'copertura') {   // gli altri cantieri stanno in cantieri.js e siti/
       if (macchine) macchine.forEach((m) => { if (!m.userData.parte) root.add(m); });   // le parti mobili le monta il cantiere
       CVR.Cantiere.sito.scena(S.h, S);
@@ -553,7 +554,7 @@
         semplice('vari', scatola(0.88, 0.07, 0.28, x, 0.18 + r * 0.075, z - 0.3 + c * 0.3), variaz(i === 2 ? '#a54c29' : '#b8613a', 0.1));
       ostacolo(1.0, 0.8, 1.0, x, 0.4, z);
     });
-    aggiungi('vari', posa(new THREE.ConeGeometry(1.2, 0.9, 14), 9.8, 0.45, 11.6), '#cdb98e');   // mucchio di sabbia
+    if (!(macchine && CVR.Mezzi && CVR.Mezzi.ha('arredi') && CVR.Mezzi.ha('muratore'))) aggiungi('vari', posa(new THREE.ConeGeometry(1.2, 0.9, 14), 9.8, 0.45, 11.6), '#cdb98e');   // mucchio di sabbia
     // betoniera
     semplice('vari', posa(new THREE.CylinderGeometry(0.42, 0.5, 0.75, 14), 5.6, 1.0, 11.1, 0, 0, 0.6), '#e9a21b');
     semplice('vari', posa(new THREE.ConeGeometry(0.42, 0.35, 14), 5.95, 1.48, 11.1, 0, 0, 0.6 - Math.PI / 2 + Math.PI), '#e9a21b');
@@ -582,7 +583,7 @@
 
     /* recinzione con rete arancione, cancello, cartelli */
     // rete senza trasparenza da ordinare: taglio netto con copertura alfa (più leggero nel visore)
-    const matRete = new THREE.MeshLambertMaterial({ map: TX.rete, alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide });
+    const matRete = new THREE.MeshLambertMaterial({ map: TX.rete, transparent: true, depthWrite: false, side: THREE.DoubleSide });   // sfumata: da lontano resta un velo arancione, senza puntini
     // i tratti candidati all'anomalia A6 (recinzione abbattuta) li costruisce anomalie.js
     const tratti = [[-7.8, 12.6, -1.4, 12.6], [1.4, 12.6, 7.8, 12.6], [11, 12.6, 11, -8], [11, -8, -11, -8], [-11, -8, -11, 12.6]];
     const geosRete = [];

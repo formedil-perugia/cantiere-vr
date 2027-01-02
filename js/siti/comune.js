@@ -21,7 +21,7 @@
   };
   U.terreno = (h, pezzi) => pezzi.forEach(([tx, x0, x1, z0, z1, y, s]) => h.piano(U['_' + tx] = U['_' + tx] || lam({ map: h.TX[tx] }), x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2, y, s || 2.2, s || 2.2));
   U.rete = (h, tratti) => {
-    const mat = lam({ map: h.TX.rete, alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide }), gs = [];
+    const mat = lam({ map: h.TX.rete, transparent: true, depthWrite: false, side: THREE.DoubleSide }), gs = [];
     tratti.forEach(([xa, za, xb, zb]) => {
       const len = Math.hypot(xb - xa, zb - za), g = new THREE.PlaneGeometry(len, 1.9), uv = g.attributes.uv;
       for (let i = 0; i < uv.count; i++) { uv.setX(i, uv.getX(i) * len / 0.8); uv.setY(i, uv.getY(i) * 1.9 / 0.8); }
@@ -67,7 +67,7 @@
     U.terreno(h, [['marciapiede', -80, 80, 12.7, 17.6, 0.03, 1], ['asfalto', -220, 220, 17.6, 25.6, 0.005, 2.4]]);
     h.aggiungi('vari', h.scatola(160, 0.14, 0.18, 0, 0.07, 17.62), '#a8a49b'); h.aggiungi('vari', h.scatola(160, 0.12, 0.25, 0, 0.06, 12.7), '#9d9990');
     for (let x = -60; x <= 60; x += 6) h.aggiungi('vari', h.scatola(3, 0.012, 0.14, x, 0.012, 21.6), '#e9e6df');
-    U.rete(h, reteDavanti || [[-11, 12.6, -1.4, 12.6], [1.4, 12.6, 11, 12.6], [11, 12.6, 11, -8], [11, -8, -11, -8], [-11, -8, -11, 12.6]]);
+    const zf = (CVR.Mezzi && CVR.Mezzi.attive && CVR.Mezzi.FONDO[CVR.Cantiere.k]) || -8; U.rete(h, reteDavanti || [[-11, 12.6, -1.4, 12.6], [1.4, 12.6, 11, 12.6], [11, 12.6, 11, zf], [11, zf, -11, zf], [-11, zf, -11, 12.6]]);
     U.cartelloCantiere(h, titolo, righe);
     const seg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.6), lam({ map: h.TX.segnali })); seg.position.set(-3.0, 1.5, 12.68); h.root.add(seg);
     [-3.85, -2.15].forEach((x) => h.aggiungi('metallo', h.tubo([x, 0, 12.63], [x, 1.85, 12.63], 0.025, 6), '#8a9097'));

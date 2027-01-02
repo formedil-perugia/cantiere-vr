@@ -22,9 +22,11 @@
   CVR.ASPETTI = ASPETTI;
 
   const matVC = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const matOmbra = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.26, depthWrite: false });
+  /* la macchia d'ombra ai piedi: scura al centro, sfumata al bordo */
+  const sfuma = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, 1], [0.35, 0.82], [0.7, 0.3], [1, 0]].forEach(([a, b]) => g.addColorStop(a, 'rgba(0,0,0,' + b + ')')); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const matOmbra = new THREE.MeshBasicMaterial({ map: sfuma, color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false });
   const matCordino = new THREE.MeshLambertMaterial({ color: 0xf2c200, emissive: 0x3a2c00 });
-  const geoOmbra = new THREE.CircleGeometry(0.4, 18);
+  const geoOmbra = new THREE.PlaneGeometry(1.05, 1.05);
 
   const colBase = (g, hex) => col(g, hex);
   /* ---------- cordino vero: nastro che pende, assorbitore, gancio da ponteggio, dispositivo retrattile o guidato ----------
@@ -67,7 +69,7 @@
       geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
       const ix = []; for (let i = 0; i < this.n; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); geo.setIndex(ix);
       this.nastro = new THREE.Mesh(geo, matNastro); this.nastro.frustumCulled = false;
-      this.g = new THREE.Group(); this.g.add(this.nastro); this.g.visible = false;
+      this.g = new THREE.Group(); this.g.add(this.nastro); this.g.visible = false; this.g.userData.passa = true;
       this.testa = new THREE.Mesh(C.blocco ? g.blocco : C.cursore ? g.cursore : g.gancio, matFerro); this.g.add(this.testa);
       if (C.assorbitore) { this.ass = new THREE.Mesh(g.assorbitore, matNastro); this.g.add(this.ass); }
       this.v = Array.from({ length: 8 }, () => new THREE.Vector3()); this.pos = Array.from({ length: this.n + 1 }, () => new THREE.Vector3());
@@ -313,7 +315,7 @@
     /* fa questi passi e poi riprende da dov'era: il gesto già fatto non si ripete */
     interrompi(passi) {
       const p = this.attuale; let r = null;
-      if (p) { r = Object.assign({}, p, { inizio: null }); if (p.tipo === 'posa' && p.fatto) { r.dur = Math.max(0.2, p.dur - p.t); r.meta = null; } }
+      if (p) { r = Object.assign({}, p, { inizio: null, giro: false }); if (p.tipo === 'posa' && p.fatto) { r.dur = Math.max(0.2, p.dur - p.t); r.meta = null; } }
       this.passi = passi.concat(r ? [r] : [], this.passi); this.attuale = null;
     }
     get libero() { return !this.attuale && !this.passi.length; }
@@ -329,7 +331,7 @@
     }
     aggiorna(dt) {
       const s = dt / 1000;
-      if (!this.attuale && this.passi.length) { this.attuale = this.passi.shift(); this.attuale.t = 0; if (this.attuale.inizio) this.attuale.inizio(this); }
+      if (!this.attuale && this.passi.length) { this.attuale = this.passi.shift(); this.attuale.t = 0; if (this.attuale.inizio) this.attuale.inizio(this); if (CVR.Strada && this.attuale) CVR.Strada.piega(this); }
       const p = this.attuale;
       let cammina = false;
       if (p) {
@@ -413,6 +415,7 @@
         dxR = -2.9; dxG = -1.7; dxZ = -0.35; sxR = 0.1; busto = 0.04; testa = 0.05;
       } else if (this.posa === 'segnala') {
         dxR = -2.6 + Math.sin(this.tLavoro * 2.6) * 0.3; dxG = -0.3; sxR = -0.3; busto = 0; testa = 0;
+      } else if (this.posa === 'preme') { dxR = -1.2; dxG = -0.3; dxZ = 0.2; busto = 0.1; testa = 0.1;
       } else if (this.posa === 'regge') { sxR = -0.62; dxR = -0.62; sxG = -0.75; dxG = -0.75; sxZ = -0.12; dxZ = 0.12; busto = 0.06; testa = 0;
       } else if (this.posa === 'guida') {
         if (CVR.Mezzi && CVR.Mezzi.attive) { anca = 0.5; gsR = -1.42; gdR = -1.42; gsK = 1.3; gdK = 1.3; gs.s.rotation.z = 0.1; gd.s.rotation.z = -0.1; sxR = -0.95; dxR = -0.95; sxG = -0.7; dxG = -0.7; busto = -0.06 + respiro; testa = Math.sin(this.tLavoro * 0.55) * 0.3; }
@@ -423,6 +426,7 @@
       } else if (this.posa === 'parla') {
         sxR = this.aspetto.cartellina ? -0.5 : -0.9; sxG = this.aspetto.cartellina ? -1.05 : -1.2; dxR = -0.35 + Math.sin(this.tLavoro * 2.2) * 0.25; dxG = -0.7; testa = Math.sin(this.tLavoro * 0.9) * 0.15;
       }
+      if (this.sedile && this.posa !== 'guida') { anca = 0.5; gsR = -1.42; gdR = -1.42; gsK = 1.3; gdK = 1.3; busto = Math.min(busto, 0.1); }   // seduto al posto di guida
       if (this.rastrello) this.rastrello.position.z = Math.sin(this.tLavoro * 1.7) * 0.12;
       const k = Math.min(1, s * 10);
       const lerp = (o, prop, v) => { o[prop] += (v - o[prop]) * k; };

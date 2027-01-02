@@ -231,12 +231,13 @@
   }
   /* scene in prova: la fluidità con le macchine nuove e con quelle di prima, una accanto all'altra nella console */
   function confronta(fps) {
-    const f = CVR.Cantiere && CVR.Cantiere.fase; if (!f || !f.mezzi || !['media', 'alta'].includes(CVR.definizione())) return;
+    const f = CVR.Cantiere; if (!f || !['media', 'alta'].includes(CVR.definizione())) return;
     const c = CVR.leggiLocale('cvr_confronto', null) || {}; c[f.k] = Object.assign({}, c[f.k], { [CVR.Mezzi && CVR.Mezzi.attive ? 'nuovi' : 'prima']: fps }); CVR.scriviLocale('cvr_confronto', c);
   }
   function notaNuovi() {
-    const c = CVR.leggiLocale('cvr_confronto', null) || {}, l = Object.keys(c).map((k) => [CVR.Percorso.numero(k), c[k]]).filter(([n]) => n > 0).sort((a, b) => a[0] - b[0]);
-    if (l.length) $('nuovi-nota').textContent = 'Fotogrammi al secondo in questo visore: ' + l.map(([n, r]) => `scena ${n}, ` + [r.nuovi && `nuovi ${r.nuovi}`, r.prima && `di prima ${r.prima}`].filter(Boolean).join(' e ')).join('; ') + '. Da 65 in su è fluido.';
+    // solo le cinque scene più pesanti tra quelle provate nel visore
+    const c = CVR.leggiLocale('cvr_confronto', null) || {}, basso = (r) => Math.min(r.nuovi || 999, r.prima || 999), t = Object.keys(c).map((k) => [CVR.Percorso.numero(k), c[k]]).filter(([n]) => n > 0), l = t.sort((a, b) => basso(a[1]) - basso(b[1])).slice(0, 5);
+    if (l.length) $('nuovi-nota').textContent = (t.length > 5 ? 'Le cinque scene più pesanti provate in questo visore, in fotogrammi al secondo: ' : 'Fotogrammi al secondo in questo visore: ') + l.map(([n, r]) => `scena ${n}, ` + [r.nuovi && `nuovi ${r.nuovi}`, r.prima && `di prima ${r.prima}`].filter(Boolean).join(' e ')).join('; ') + '. Da 65 in su è fluido.';
   }
   function notaFluidita() {
     notaNuovi();
